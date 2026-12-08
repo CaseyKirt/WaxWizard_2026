@@ -125,6 +125,13 @@ app.UseRouting();
 app.UseAuthorization();
 
 
+// The admin sections open on their list page, so /SkiAreas works without /Index.
+// (The default route below fills in the wizard's start page as the action, which
+// these controllers don't have.)
+app.MapControllerRoute(
+    name: "admin-lists",
+    pattern: "{controller:regex(^(SkiAreas|SkiShop|SkiEvents)$)}/{action=Index}/{id?}");
+
 app.MapControllerRoute(
     name: "default",
    // pattern: "{controller=SkiAreas}/{action=Index}/{id?}");
