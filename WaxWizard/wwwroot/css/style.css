@@ -1,4 +1,4 @@
-/*======================
+﻿/*======================
 	00.  fonts
 ========================*/
 
@@ -1022,3 +1022,42 @@ textarea:focus {
 }
 
  
+/* Professional tab: the box turns yellow, so its rounded inner corner must too
+   (the default corner is a blue image). Same approach as .style_area_yellow. */
+.wax-wrap.professional-bg::before {
+  background: var(--yellow);
+  background-image: none;
+  border-radius: 1rem 0 0 0;
+  z-index: 2;
+}
+.wax-wrap.professional-bg::after {
+  content: "";
+  position: absolute;
+  width: 3rem;
+  height: 3rem;
+  top: 4.7rem;
+  left: 0;
+  z-index: 1;
+  background: var(--body-bg);
+}
+
+/* Back button on the recommendation page */
+.back-btn {
+  display: inline-block;
+  padding: 10px 26px;
+  font-family: 'Work Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #fff;
+  background: #EC1C24;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+.back-btn:hover {
+  color: #fff;
+  background: #c8161d;
+}
