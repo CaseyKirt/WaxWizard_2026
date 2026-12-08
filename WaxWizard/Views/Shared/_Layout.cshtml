@@ -14,7 +14,19 @@
    
 
 @*     <link rel="stylesheet" href="/css/bootstrap.css" asp-append-version="true" /> *@
-    <link rel="stylesheet" href="/css/site.css" asp-append-version="true" /> 
+    <link rel="stylesheet" href="/css/site.css" asp-append-version="true" />
+    @{
+        // Admin sections get their own form and table styles; public pages are left as they are.
+        var adminControllers = new[] { "SkiAreas", "SkiEvents", "SkiShop", "Debug", "Simulation", "QRCode" };
+        var controller = ViewContext.RouteData.Values["controller"] as string;
+        var action = ViewContext.RouteData.Values["action"] as string;
+        var isAdmin = adminControllers.Contains(controller, StringComparer.OrdinalIgnoreCase)
+                      || (string.Equals(controller, "Home", StringComparison.OrdinalIgnoreCase) && action == "UsageReport7Day");
+    }
+    @if (isAdmin)
+    {
+        <link rel="stylesheet" href="/css/admin.css" asp-append-version="true" />
+    }
 </head>
 
 <body>
