@@ -30,7 +30,7 @@
         var m = System.Text.RegularExpressions.Regex.Match(name ?? "", @"(0|10|20|30|40)");
         if (!m.Success) return null;
         int mid = int.Parse(m.Value);
-        return $"{mid - 10}°F to {mid + 10}°F";
+        return $"{(mid == 0 ? -25 : mid - 10)}°F to {mid + 10}°F";   // HS 0 reaches down to −25°F
     }
     string? recName = Model.EventWaxRecommendationRecreationalLevel?.Name_1;
     if (string.IsNullOrWhiteSpace(recName) || recName == "Not Set") recName = null;
@@ -65,7 +65,7 @@
     // The recommended series and its stated range (the number in the name, ±10°F).
     int step = modifier <= -2 ? -2 : modifier < 0 ? -1 : modifier > 0 ? 1 : 0;
     int seriesIndex = Math.Clamp((int)(score?.WaxSeriesToUse ?? 0) + step, 0, 4);
-    int rangeMid = seriesIndex * 10, rangeLow = rangeMid - 10, rangeHigh = rangeMid + 10;
+    int rangeMid = seriesIndex * 10, rangeLow = rangeMid == 0 ? -25 : rangeMid - 10, rangeHigh = rangeMid + 10;
     int scaleLow = rangeLow - 15, scaleHigh = rangeHigh + 15;
     double Pos(int temp) => Math.Clamp((temp - scaleLow) * 100.0 / (scaleHigh - scaleLow), 0, 100);
     int startTemp = ViewData["StartTemp"] as int? ?? score?.TempAtStart ?? 0;

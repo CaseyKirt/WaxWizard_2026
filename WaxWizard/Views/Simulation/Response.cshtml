@@ -30,7 +30,7 @@
         var m = System.Text.RegularExpressions.Regex.Match(name ?? "", @"(0|10|20|30|40)");
         if (!m.Success) return null;
         int mid = int.Parse(m.Value);
-        return $"{mid - 10}°F to {mid + 10}°F";
+        return $"{(mid == 0 ? -25 : mid - 10)}°F to {mid + 10}°F";   // HS 0 reaches down to −25°F
     }
     string Chip(int w) => w > 0 ? "+" + w : w < 0 ? "−" + (-w) : "";
 

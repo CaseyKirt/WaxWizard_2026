@@ -200,7 +200,7 @@ public class WaxRangeTests
     [Fact]
     public void Stated_ranges_are_the_name_plus_or_minus_10()
     {
-        Assert.Equal((-10, 10), (Db.HS0Min_Card, Db.HS0Max_Card));
+        Assert.Equal((-25, 10), (Db.HS0Min_Card, Db.HS0Max_Card));
         Assert.Equal((0, 20), (Db.HS10Min_Card, Db.HS10Max_Card));
         Assert.Equal((10, 30), (Db.HS20Min_Card, Db.HS20Max_Card));
         Assert.Equal((20, 40), (Db.HS30Min_Card, Db.HS30Max_Card));

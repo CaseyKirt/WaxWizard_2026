@@ -30,7 +30,7 @@ namespace Wax_Wizard_Class.Wax_Logic.Wax
         public int UniMax { get; } = 140;
 
         // _Card is the range the customer sees: the number in the name, ±10°F.
-        public int HS0Min_Card { get; } = -10;
+        public int HS0Min_Card { get; } = -25;   // HS 0 is the coldest wax: it reaches down to −25°F
         public int HS0Max_Card { get; } = 10;
         public int HS10Min_Card { get; } = 0;
         public int HS10Max_Card { get; } = 20;

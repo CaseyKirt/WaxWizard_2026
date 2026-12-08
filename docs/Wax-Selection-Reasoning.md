@@ -6,17 +6,17 @@ The logic lives in `WaxWizardService/Wax Wizard Class/Wax Logic/WaxScorecard.cs`
 
 ## Core principles
 
-1. **The colder the snow, the harder the wax.** Each wax covers the number in its name ±10°F. That is the one range customers see, everywhere:
+1. **The colder the snow, the harder the wax.** Each wax covers the number in its name ±10°F, except HS 00, the coldest, which reaches down to −25°F. That is the one range customers see, everywhere:
 
    | Wax | Range (°F) | Picked at the start temperature (°F) |
    |---|---|---|
-   | HS 00 | −10 to 10 | below 5 |
+   | HS 00 | −25 to 10 | below 5 |
    | HS 10 | 0 to 20 | 5 to 14 |
    | HS 20 | 10 to 30 | 15 to 24 |
    | HS 30 | 20 to 40 | 25 to 34 |
    | HS 40 | 30 to 50 | 35 and up |
 
-   Neighbouring ranges overlap by 10°F. Where they do, the Wizard picks the wax whose name is nearest the temperature, so the recommended wax's range always contains the start temperature. Below −10°F HS 00 is still the coldest wax, and above 50°F HS 40 is still the warmest. Everything else nudges that choice colder or warmer.
+   Neighbouring ranges overlap by 10°F. Where they do, the Wizard picks the wax whose name is nearest the temperature, so the recommended wax's range always contains the start temperature. Below −25°F HS 00 is still the coldest wax, and above 50°F HS 40 is still the warmest. Everything else nudges that choice colder or warmer.
 
 2. **New snow needs harder wax, until it transforms.** Fresh crystals are sharp and abrasive. They round off ("transform") through warmth, sun (UV), wind, time and skier traffic. Near freezing that takes hours. Below about 15°F it can take days.
 
@@ -154,7 +154,7 @@ Votes alone never go further than one step colder. Two steps colder is deliberat
 
 When all three hold, the series two below the temperature's series leads (85), the series one below stays as the fallback (40), and the temperature's own series drops out. HS 00 is the floor.
 
-Every vote appears in the Reasons table with its weight, for example "(−2) Loose, sharp crystals…", followed by a final row with the total and the verdict.
+Every vote appears in the Reasons table with its weight, for example "(−2) Loose, sharp crystals…", followed by a final row with the total and the verdict. Discipline, event type and the requested level (recreational or race) are recorded with the results but are not listed as reasons: none of them changes the pick, so showing them would only confuse the reader.
 
 ## Where the inputs come from
 
@@ -203,12 +203,20 @@ The top tier is called **Race level** (it used to be "Professional level").
 The live results and the simulation results share one summary, "Our Pick":
 
 1. **A verdict line.** It says how far the conditions moved the choice and why, for example "One step colder than the temperature alone suggests, mainly because of new snow and dry air." It names up to three reasons from the winning side. When nothing moves the wax, it says so, or that the colder and warmer reasons balance out.
-2. **Both picks.** The recreational wax (the single wax on the Recreational Level tab, for example HS 20) and the race wax (the glide wax with the highest race-level certainty, for example Thunderbolt Plus 20). The simulation fills in race-level waxes only, so it shows just the race pick.
-3. **A range bar.** It shows the recommended series' stated range (the number in its name ±10°F), with a mark for the start temperature. In a simulation there's also a mark for the temperature 4 hours later.
+2. **Both picks, each with its range.** The recreational wax (the single wax on the Recreational Level tab, for example HS 20) and the race wax (the glide wax with the highest race-level certainty, for example Thunderbolt Plus 20). Each shows "Best from …" under its name. The simulation fills in race-level waxes only, so it shows just the race pick.
+3. **A range bar.** It shows the recommended series' stated range (the number in its name ±10°F; HS 0 reaches down to −25°F), with a black mark for the start temperature and a red mark for the end temperature, 4 hours after the start. Live, the end temperature is the forecast for the end of that window; in a simulation it is the "4 hours later" input. The legend lists both, for example "Start 30°F, End 22°F".
 
-4. **A "Why?" pop-up** beside the race wax. It lists the reasons to go colder and to go warmer, each with its vote (for example −2 for new snow in the last 4 hours), then the total and what it decided, then notes that didn't vote. It uses the short plain labels, and opens on a tap so it works on phones.
+4. **A "Why?" pop-up** beside the race wax. It lists the reasons to go colder and to go warmer, each with its vote (for example −2 for new snow in the last 4 hours), then the total and what it decided. It uses the short plain labels, and opens on a tap so it works on phones. Notes that don't vote are left out: they didn't help the reader.
 
-**Wax ranges on the tabs:** each glide wax shows "Best from …" under its name, using the same rule: the number in the name ±10°F (HS 30: 20°F to 40°F). Base prep and the additive have no temperature, so they get no range. The Recreational tab adds a tip explaining the rule, so customers can check a wax against their race temperature themselves.
+**Teaching the ranges:** every glide wax name, wherever it appears (Our Pick, both wax tabs, the simulation's wax table), has "Best from …" under it, using one rule: the number in the name ±10°F, except HS 0, the coldest wax, which reaches down to −25°F. Base prep and the additive have no temperature, so they get no range. The Recreational tab adds a tip explaining the rule, so customers can check a wax against their race temperature themselves.
+
+| Wax | Best from |
+|---|---|
+| HS 0 / Thunderbolt 0 | −25°F to 10°F |
+| HS 10 / Thunderbolt Plus 10 | 0°F to 20°F |
+| HS 20 / Thunderbolt Plus 20 | 10°F to 30°F |
+| HS 30 / Thunderbolt Plus 30 | 20°F to 40°F |
+| HS 40 / Thunderbolt Plus 40 | 30°F to 50°F |
 
 **Times:** start times show as hours and minutes. When a time comes from the server's clock (a quick search with no date, and the "Weather Forecast As Of" stamp), the page shows it in the visitor's own time zone. A scheduled event keeps its own start time, which is the time at the venue.
 
