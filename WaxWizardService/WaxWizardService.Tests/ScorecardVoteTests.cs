@@ -108,8 +108,7 @@ public class ScorecardVoteTests
     [Fact]
     public void Forecast_factors_can_be_simulated()
     {
-        Assert.Equal(-1, Run(m => m.SustainedWind = true).waxvotes);
-        Assert.Equal(-1, Run(m => m.WindGusts = true).waxvotes);
+        Assert.Equal(-1 - 2, Run(m => { m.SustainedWind = true; m.Snow4HoursBefore = 1; }).waxvotes);
         Assert.Equal(-1, Run(m => m.ClearNightBefore = true).waxvotes);
         Assert.Equal(1, Run(m => m.RainDuringEvent = true).waxvotes);
         Assert.Equal(-2, Run(m => m.IcyTrack = true).waxvotes);
@@ -177,6 +176,16 @@ public class ScorecardVoteTests
         Assert.Equal(1, Run(m => { m.Temperature = 19; m.TemperatureDuringEvent = 19; m.Sky = SkyCondition.Clear; m.SimulationDate = mar; }).waxvotes);
         Assert.Equal(0, Run(m => { m.Temperature = 19; m.TemperatureDuringEvent = 19; m.Sky = SkyCondition.Clear; }).waxvotes); // midwinter needs 22F
         Assert.Equal(1, Run(m => { m.Sky = SkyCondition.PartlyCloudy; m.SimulationDate = mar; }).waxvotes);
+    }
+
+    [Fact]
+    public void Wind_only_matters_with_loose_snow_and_counts_once()
+    {
+        Assert.Equal(0, Run(m => m.SustainedWind = true).waxvotes);                                  // nothing to move
+        Assert.Equal(0, Run(m => { m.SustainedWind = true; m.WindGusts = true; }).waxvotes);
+        Assert.Equal(-3, Run(m => { m.SustainedWind = true; m.WindGusts = true; m.Snow4HoursBefore = 1; }).waxvotes); // -2 snow, -1 wind once
+        Assert.Equal(-1, Run(m => { m.WindGusts = true; m.Snow24to8HoursBefore = 1; }).waxvotes);     // groomed-in, 25F: not loose
+        Assert.Equal(-2, Run(m => { m.Temperature = 10; m.TemperatureDuringEvent = 10; m.WindGusts = true; m.Snow24to8HoursBefore = 1; }).waxvotes); // cold keeps it loose
     }
 
     [Fact]

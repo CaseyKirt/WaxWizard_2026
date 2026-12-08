@@ -21,7 +21,7 @@ The logic lives in `WaxWizardService/Wax Wizard Class/Wax Logic/WaxScorecard.cs`
 2. **New snow needs harder wax, until it transforms.** Fresh crystals are sharp and abrasive. They round off ("transform") through warmth, sun (UV), wind, time and skier traffic. Near freezing that takes hours. Below about 15°F it can take days.
 
 3. **Grooming matters as much as the time the snow fell.**
-   - Snow from 8 to 48 hours before the start gets milled and packed into the trail by the groomer, so it loses most of its bite.
+   - Snow from 8 to 48 hours before the start gets milled and packed into the trail by the groomer, so it loses most of its bite. The actual grooming time isn't known, so 8 hours before the start is used as a typical grooming time.
    - Snow that falls after grooming (the last 8 hours) or during the race sits loose on top of the hard pack, sharp and untouched.
 
 4. **Man-made snow is dense, icy and sharp,** and it stays that way longer than natural snow.
@@ -34,9 +34,11 @@ The logic lives in `WaxWizardService/Wax Wizard Class/Wax Logic/WaxScorecard.cs`
    - the race runs while the sun is high;
    - it's late enough in the season for the sun to be strong.
 
-7. **Contaminants are a dirt problem, not a hardness problem.** Road crossings, sap, pine needles and pollen are handled with an additive or a dirt-resistant wax, not by changing the series.
+7. **Wind works on the snow mechanically, not by chilling it.** Wind chill only affects things warmer than the air, so wind can't cool snow below the air temperature. What wind does is break loose snow into fine, packed, abrasive particles and drift it across the track. That only matters when there's loose new snow to move. Otherwise wind just blows needles, twigs and dirt onto the track.
 
-8. **The risk is asymmetric, so lean cold.** A cold wax on warm snow is just slower. A warm wax on cold snow is a disaster: soft wax gets abraded and drags. There are also more reasons to go colder than warmer. So the scoring takes less evidence to go colder than to go warmer.
+8. **Contaminants are a dirt problem, not a hardness problem.** Road crossings, sap, pine needles and pollen are handled with an additive or a dirt-resistant wax, not by changing the series.
+
+9. **The risk is asymmetric, so lean cold.** A cold wax on warm snow is just slower. A warm wax on cold snow is a disaster: soft wax gets abraded and drags. There are also more reasons to go colder than warmer. So the scoring takes less evidence to go colder than to go warmer.
 
 ## Why banded scoring instead of fine-grained ratings
 
@@ -75,10 +77,13 @@ Only the strongest window counts; the windows don't add up.
 | Man-made snow | −2 |
 | Icy track (rain or melt, then refreezing) | −2 |
 | Temperature falling during the event | −1 |
-| Sustained wind before the start | −1 |
-| Strong wind gusts in the 4 hours before | −1 |
+| Wind (steady or gusts, counted once) moving loose new snow | −1 |
 | Clear night before the event (radiational cooling) | −1 |
 | Humidity under 50% | −1 |
+
+Wind counts only when there's loose snow to move: fresh snow on top (the last 8 hours or during the race), or snow 8–48 hours old kept loose by temperatures below 15°F. Wind with no loose snow is a note in the Reasons table suggesting an additive for debris, not a vote.
+
+The clear-night vote stands on its own. Calm air makes a clear night colder still at the surface, but the wind data covers the hours before the start, not the night, so the scoring doesn't try to combine them.
 
 ### Reasons to go warmer
 
@@ -191,7 +196,6 @@ The Wax Wizard (live forecast) and the Simulation run the same scoring. Only the
 
 ## Known limits and future work
 
-- **There's no "last groomed" time yet.** The 8-hour grooming split is a typical stand-in. Now that the start time exists, a groomed-at time could set the split per race.
 - **Southern-hemisphere seasons aren't handled.** The months assume a northern-hemisphere ski season.
 - **Live forecasts can't know the course.** Shaded sections and man-made snow are assumed off until there's a way to record them per venue.
 - **Factors that aren't scored yet:**

@@ -616,11 +616,21 @@ namespace Wax_Wizard_Class.Wax_Logic
             if (_scorecard.TempSwing.Value == eTempTrend.sinking)
                 Vote(-1, "sinking", _scorecard.TempSwing.Description, "The temperature drops during the event: go harder", _scorecard.TempSwing.EffectScore, temperatureReason: true);
 
-            if (_scorecard.SustainedWindsUpToStart.Value)
-                Vote(-1, "True", _scorecard.SustainedWindsUpToStart.Description, _scorecard.SustainedWindsUpToStart.Effect, _scorecard.SustainedWindsUpToStart.EffectScore);
+            // Wind does not chill snow below the air temperature; its effect is mechanical. It breaks loose snow into
+            // fine, packed, abrasive particles and drifts it across the track. Steady wind and gusts count once together,
+            // and only when there is loose snow to move: fresh snow on top, or recent snow kept loose by cold below 15°F.
+            bool windy = _scorecard.SustainedWindsUpToStart.Value || _scorecard.ChanceOfHighWindGusts4BeforeEvent.Value;
+            string windValue = _scorecard.SustainedWindsUpToStart.Value && _scorecard.ChanceOfHighWindGusts4BeforeEvent.Value
+                ? "Steady wind and gusts"
+                : _scorecard.SustainedWindsUpToStart.Value ? "Steady wind" : "Gusts";
+            bool looseSnowToMove = freshOnTop || (groomedIn && temp < 15);
+            if (windy && looseSnowToMove)
+                Vote(-1, windValue, "Wind moving loose new snow",
+                     "Wind breaks loose snow into fine, packed, abrasive particles and drifts it across the track: go harder", 70);
+            else if (windy)
+                Note(windValue, "Wind with no loose new snow to move",
+                     "No change to the wax. Wind may blow needles, twigs and dirt onto the track: consider an additive", 50);
 
-            if (_scorecard.ChanceOfHighWindGusts4BeforeEvent.Value)
-                Vote(-1, "True", _scorecard.ChanceOfHighWindGusts4BeforeEvent.Description, _scorecard.ChanceOfHighWindGusts4BeforeEvent.Effect, _scorecard.ChanceOfHighWindGusts4BeforeEvent.EffectScore);
 
             if (_scorecard.CloudlessNightBeforeEvent.Value)
                 Vote(-1, "True", _scorecard.CloudlessNightBeforeEvent.Description, _scorecard.CloudlessNightBeforeEvent.Effect, _scorecard.CloudlessNightBeforeEvent.EffectScore, temperatureReason: true);
