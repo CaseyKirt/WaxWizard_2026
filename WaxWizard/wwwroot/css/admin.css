@@ -164,3 +164,242 @@
 .page-body a.btn.btn-default {
     margin-top: 14px;
 }
+
+/* ---- Wax simulation (Views/Simulation) ------------------------------------ */
+
+.sim-page {
+    margin: 0 auto;
+}
+
+.sim-page .sim-intro,
+.sim-page .sim-note {
+    margin: 0 0 20px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #555;
+}
+
+.sim-page form.sim-form {
+    max-width: none;
+}
+
+.sim-page .sim-section {
+    margin: 0 0 20px;
+    padding: 18px 20px 4px;
+    border: 1px solid #e3e7ee;
+    border-left: 4px solid #00b4eb;
+    border-radius: 8px;
+    background: #fafbfd;
+}
+
+.sim-page fieldset.sim-section legend,
+.sim-page .sim-heading {
+    margin: 0 0 12px;
+    padding: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #130c0e;
+}
+
+.sim-page fieldset.sim-section legend {
+    float: left;
+    width: 100%;
+}
+
+.sim-page fieldset.sim-section legend + * {
+    clear: both;
+}
+
+.sim-page .sim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0 18px;
+}
+
+.sim-page .sim-grid-snow {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+
+.sim-page .sim-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    margin-bottom: 16px;
+}
+
+.sim-page .sim-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    color: #333;
+    cursor: pointer;
+}
+
+.sim-page .sim-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.sim-page .sim-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.sim-page .sim-header .page-title {
+    flex: 1 1 auto;
+    margin: 0;
+}
+
+.sim-page .btn.sim-btn-secondary {
+    color: #130c0e;
+    background: #fff;
+    border: 2px solid #130c0e;
+}
+
+.sim-page .btn.sim-btn-secondary:hover {
+    background: #ffc10e;
+}
+
+.sim-page .sim-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.sim-page .sim-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #e3e7ee;
+    border-radius: 6px;
+}
+
+.sim-page .sim-stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #666;
+}
+
+.sim-page .sim-stat-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: #130c0e;
+}
+
+.sim-page .sim-stat-value small {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    color: #555;
+}
+
+.sim-page .sim-table {
+    margin-bottom: 16px;
+}
+
+.sim-page .sim-col-score {
+    width: 260px;
+}
+
+.sim-page .sim-col-num {
+    width: 80px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.sim-page .sim-meter {
+    height: 10px;
+    margin-bottom: 4px;
+    background: #e3e7ee;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.sim-page .sim-meter-fill {
+    display: block;
+    height: 100%;
+    background: #00b4eb;
+    border-radius: 5px;
+}
+
+.sim-page .sim-meter-text {
+    font-size: 13px;
+    color: #333;
+}
+
+.sim-page .sim-up {
+    color: #b3261e;
+    font-weight: 700;
+}
+
+.sim-page .sim-down {
+    color: #0072a3;
+    font-weight: 700;
+}
+
+.sim-page .sim-empty {
+    margin: 0 0 16px;
+    color: #666;
+    font-style: italic;
+}
+
+/* Keep inputs inside their grid columns: grid items default to min-width:auto, so a wide input pushed past its box. */
+.sim-page .sim-grid > .form-group {
+    /* site.css gives every .form-group a fixed 300px width; let the grid size these instead. */
+    width: auto;
+    min-width: 0;
+    padding: 0 5px;
+    align-items: stretch;
+}
+
+.sim-page .sim-grid .form-control {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Fresh snow: snowfall windows inside 48 hours stay greyed out until the box is ticked. */
+.sim-page .sim-subheading {
+    clear: both;
+    margin: 4px 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+.sim-page .sim-grid .form-control:disabled {
+    color: #999;
+    background: #eef1f5;
+    cursor: not-allowed;
+}
+/* Darker greyed-out look for snowfall boxes locked by Fresh snow. The id beats the general admin input rule, which sets a white background. */
+.sim-page #fresh-snow-inputs input:disabled {
+    color: #6b7280;
+    background: #d5dae1;
+    border-color: #b8c0cb;
+    cursor: not-allowed;
+}
+
+.sim-page #fresh-snow-inputs .form-group:has(input:disabled) label {
+    color: #8a929e;
+}
+/* Line up a row's boxes even when one label wraps to two lines: push each box to the bottom of its cell. */
+.sim-page .sim-grid > .form-group {
+    justify-content: flex-end;
+}
+
+.sim-page .sim-fresh-toggle {
+    margin-bottom: 8px;
+}

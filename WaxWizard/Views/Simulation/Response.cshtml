@@ -3,126 +3,113 @@
 @model WaxWizard.ViewModels.WaxRecommendationViewModel
 
 @{
-    ViewData["Title"] = "Details";
-    var userdata = ViewBag.ScorecardManualModel as ScorecardManualModel;
+    ViewData["Title"] = "Simulation Results";
+    var inputs = ViewBag.ScorecardManualModel as ScorecardManualModel;
+    var pro = Model.EventWaxRecommendationProLevel;
+    // Base prep first, glide waxes 00–40, then the optional additive.
+    var waxes = new[]
+    {
+        (Name: pro.Name_0, Url: pro.URL_0, Description: pro.Description_0, Confidence: pro.Confidence_0, Statement: pro.Confidence_Statement_0, Kind: "Base prep"),
+        (Name: pro.Name_1, Url: pro.URL_1, Description: pro.Description_1, Confidence: pro.Confidence_1, Statement: pro.Confidence_Statement_1, Kind: "Glide wax"),
+        (Name: pro.Name_2, Url: pro.URL_2, Description: pro.Description_2, Confidence: pro.Confidence_2, Statement: pro.Confidence_Statement_2, Kind: "Glide wax"),
+        (Name: pro.Name_3, Url: pro.URL_3, Description: pro.Description_3, Confidence: pro.Confidence_3, Statement: pro.Confidence_Statement_3, Kind: "Glide wax"),
+        (Name: pro.Name_4, Url: pro.URL_4, Description: pro.Description_4, Confidence: pro.Confidence_4, Statement: pro.Confidence_Statement_4, Kind: "Glide wax"),
+        (Name: pro.Name_5, Url: pro.URL_5, Description: pro.Description_5, Confidence: pro.Confidence_5, Statement: pro.Confidence_Statement_5, Kind: "Glide wax"),
+        (Name: pro.Name_6, Url: pro.URL_6, Description: pro.Description_6, Confidence: pro.Confidence_6, Statement: pro.Confidence_Statement_6, Kind: "Additive (optional)"),
+    }.Where(x => x.Confidence > 0).ToList();
+    string Trend(ScorecardManualModel m) => m.TemperatureDuringEvent > m.Temperature ? "warming" : m.TemperatureDuringEvent < m.Temperature ? "cooling" : "steady";
+    int NewSnow(ScorecardManualModel m) => m.SnowDuringEvent + m.Snow4HoursBefore + m.Snow8to4HoursBefore + m.Snow24to8HoursBefore + m.Snow48to25HoursBefore + m.Snow72to48HoursBefore;
 }
 
-
-<div class="page-body" style="width:750px">
-    <h1 class="page-title">Simulation Output</h1>
-    <div class="header-ctas">
-       
-    </div>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Event & Disipline</th>
-                <th>Temp</th>
-                <th>Humidity</th>
-                <th>New Snow</th>
-                <th>Total Score</th>
-
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
- 
-                <td>@userdata.EventType.ToString() - @userdata.Discipline.ToString()</td>
-                <td>@userdata.Temperature</td>
-                <td>@userdata.Humidity</td>
-                <td>@(userdata.SnowDuringEvent > 0 ? "True" : "False")</td>
-                <td>@Model.ScorecardResults.waxmodifiertotalscore</td>
-            </tr>
-        </tbody>
-
-
-    </table>
-
-
-     <table>
-        <thead>
-            <tr>
-               <th>Score</th>
-                <th>Wax</th>
-            </tr>
-        </thead>
-        <tbody>
-
-            @if (@Model.EventWaxRecommendationProLevel.Confidence_0 > 0)
-            {<tr>
-                <td>@Model.EventWaxRecommendationProLevel.Confidence_0 / @Model.EventWaxRecommendationProLevel.Confidence_Statement_0</td>
-                <td><a href="@Model.EventWaxRecommendationProLevel.URL_0" title=@Model.EventWaxRecommendationProLevel.Description_0> @Model.EventWaxRecommendationProLevel.Name_0</a></td>
-            </tr>}
-
-
-            @if (@Model.EventWaxRecommendationProLevel.Confidence_1 > 0)
-            {<tr>
-                <td>@Model.EventWaxRecommendationProLevel.Confidence_1 / @Model.EventWaxRecommendationProLevel.Confidence_Statement_1</td>
-                <td><a href="@Model.EventWaxRecommendationProLevel.URL_1" title=@Model.EventWaxRecommendationProLevel.Description_1> @Model.EventWaxRecommendationProLevel.Name_1</a></td>
-            </tr>}
-
-            @if (@Model.EventWaxRecommendationProLevel.Confidence_2 > 0)
-                {<tr>
-                <td>@Model.EventWaxRecommendationProLevel.Confidence_2 / @Model.EventWaxRecommendationProLevel.Confidence_Statement_2</td>
-                <td><a href="@Model.EventWaxRecommendationProLevel.URL_2" title=@Model.EventWaxRecommendationProLevel.Description_2> @Model.EventWaxRecommendationProLevel.Name_2</a></td>
-            </tr>}
-
-
-            @if (@Model.EventWaxRecommendationProLevel.Confidence_3 > 0)
-            {<tr>
-                    <td>@Model.EventWaxRecommendationProLevel.Confidence_3 / @Model.EventWaxRecommendationProLevel.Confidence_Statement_3</td>
-                <td><a href="@Model.EventWaxRecommendationProLevel.URL_3" title=@Model.EventWaxRecommendationProLevel.Description_3> @Model.EventWaxRecommendationProLevel.Name_3</a></td>
-            </tr>}
-
-
-            @if (@Model.EventWaxRecommendationProLevel.Confidence_4 > 0)
-            {<tr>
-                <td>@Model.EventWaxRecommendationProLevel.Confidence_4 / @Model.EventWaxRecommendationProLevel.Confidence_Statement_4</td>
-                <td><a href="@Model.EventWaxRecommendationProLevel.URL_4" title=@Model.EventWaxRecommendationProLevel.Description_4> @Model.EventWaxRecommendationProLevel.Name_4</a></td>
-            </tr>}
-
-
-            @if (@Model.EventWaxRecommendationProLevel.Confidence_5 > 0)
-            {<tr>
-                <td>@Model.EventWaxRecommendationProLevel.Confidence_5 / @Model.EventWaxRecommendationProLevel.Confidence_Statement_5</td>
-                <td><a href="@Model.EventWaxRecommendationProLevel.URL_5" title=@Model.EventWaxRecommendationProLevel.Description_5> @Model.EventWaxRecommendationProLevel.Name_5</a></td>
-            </tr>}
-
-            @if (@Model.EventWaxRecommendationProLevel.Confidence_6 > 0)
-            {<tr>
-                 <td>@Model.EventWaxRecommendationProLevel.Confidence_6 / @Model.EventWaxRecommendationProLevel.Confidence_Statement_6</td>
-                <td><a href="@Model.EventWaxRecommendationProLevel.URL_6" title=@Model.EventWaxRecommendationProLevel.Description_6> @Model.EventWaxRecommendationProLevel.Name_6</a></td>
-            </tr>}
-
-
-        </tbody>
-    </table>
-
-
-
-        <table>
-            <thead>
-                <tr>
-                <th>Score</th>
-                <th>Wax Effect</th>
-                <th>Input Value</th>
-                    
-                 
-                </tr>
-            </thead>
-            <tbody>
-        @foreach (var reason in Model.ScorecardResults.Reasons)
+<div class="page-body sim-page">
+    <div class="sim-header">
+        <h1 class="page-title">Simulation Results</h1>
+        @if (inputs is not null)
         {
-            <tr>
-                    <td>@reason.EffectScore</td>
-                    <td>@reason.Effect</td>
-                    <td>@reason.Value</td>
-            </tr>
+            <a class="btn sim-btn-secondary" asp-controller="Simulation" asp-action="Index"
+               asp-all-route-data="@(new Dictionary<string, string>
+               {
+                   ["Discipline"] = ((int)inputs.Discipline).ToString(), ["EventType"] = ((int)inputs.EventType).ToString(), ["RecType"] = ((int)inputs.RecType).ToString(),
+                   ["Temperature"] = inputs.Temperature.ToString(), ["TemperatureDuringEvent"] = inputs.TemperatureDuringEvent.ToString(),
+                   ["ColdestTemp8HoursBefore"] = inputs.ColdestTemp8HoursBefore.ToString(), ["Humidity"] = inputs.Humidity.ToString(),
+                   ["ManMadeSnow"] = inputs.ManMadeSnow.ToString(), ["EventSize"] = inputs.EventSize.ToString(), ["EnvironmentalFriction"] = inputs.EnvironmentalFriction.ToString(),
+                   ["SnowDuringEvent"] = inputs.SnowDuringEvent.ToString(), ["Snow4HoursBefore"] = inputs.Snow4HoursBefore.ToString(),
+                   ["Snow8to4HoursBefore"] = inputs.Snow8to4HoursBefore.ToString(), ["Snow24to8HoursBefore"] = inputs.Snow24to8HoursBefore.ToString(),
+                   ["Snow48to25HoursBefore"] = inputs.Snow48to25HoursBefore.ToString(), ["Snow72to48HoursBefore"] = inputs.Snow72to48HoursBefore.ToString(),
+               })">Adjust inputs</a>
         }
-            </tbody>
-        </table>
-
-
+        <a class="btn" asp-controller="Simulation" asp-action="Index">New simulation</a>
     </div>
- </div>
+
+    @if (inputs is not null)
+    {
+        <section class="sim-section">
+            <h2 class="sim-heading">Conditions</h2>
+            <div class="sim-stats">
+                <div class="sim-stat"><span class="sim-stat-label">Event</span><span class="sim-stat-value">@inputs.EventType · @inputs.Discipline</span></div>
+                <div class="sim-stat"><span class="sim-stat-label">Start temperature</span><span class="sim-stat-value">@inputs.Temperature°F <small>(@Trend(inputs) to @inputs.TemperatureDuringEvent°F)</small></span></div>
+                <div class="sim-stat"><span class="sim-stat-label">Humidity</span><span class="sim-stat-value">@inputs.Humidity%</span></div>
+                <div class="sim-stat"><span class="sim-stat-label">New snow (72 h)</span><span class="sim-stat-value">@NewSnow(inputs)″</span></div>
+                <div class="sim-stat"><span class="sim-stat-label">Wax modifier score</span><span class="sim-stat-value">@Model.ScorecardResults.waxmodifiertotalscore</span></div>
+            </div>
+        </section>
+    }
+
+    <section class="sim-section">
+        <h2 class="sim-heading">Professional level recommendation</h2>
+        <p class="sim-note"><strong>How sure we are (%)</strong>: the glide waxes share 100%; base prep is always 100%. Take these as a guide, not a guarantee.</p>
+        @if (waxes.Count == 0)
+        {
+            <p class="sim-empty">No wax scored for these conditions.</p>
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="sim-table">
+                    <thead><tr><th>Wax</th><th>Type</th><th class="sim-col-score">How sure we are</th></tr></thead>
+                    <tbody>
+                        @foreach (var wax in waxes)
+                        {
+                            <tr>
+                                <td><a href="@wax.Url" title="@wax.Description">@wax.Name</a></td>
+                                <td>@wax.Kind</td>
+                                <td class="sim-col-score">
+                                    <div class="sim-meter" role="img" aria-label="@wax.Confidence percent, @wax.Statement">
+                                        <span class="sim-meter-fill" style="width:@(Math.Clamp(wax.Confidence ?? 0, 0, 100))%"></span>
+                                    </div>
+                                    <span class="sim-meter-text">@wax.Confidence% · @wax.Statement</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="sim-section">
+        <h2 class="sim-heading">Why: what moved the score</h2>
+        @if (Model.ScorecardResults.Reasons is not { Count: > 0 } reasons)
+        {
+            <p class="sim-empty">No adjustments: the start temperature alone decided the wax.</p>
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="sim-table">
+                    <thead><tr><th class="sim-col-num">Score</th><th>Effect on wax</th><th>Input value</th></tr></thead>
+                    <tbody>
+                        @foreach (var reason in reasons)
+                        {
+                            <tr>
+                                <td class="sim-col-num @(reason.EffectScore > 0 ? "sim-up" : reason.EffectScore < 0 ? "sim-down" : "")">@reason.EffectScore</td>
+                                <td>@reason.Effect</td>
+                                <td>@reason.Value</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

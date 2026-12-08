@@ -22,11 +22,17 @@ namespace WaxWizard.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        public IActionResult Index()
+        public IActionResult Index([FromQuery] ScorecardManualModel? inputs)
         {
             PopulateSelectLists();
 
-            return View("~/Views/Simulation/Simulator.cshtml");
+            // "Adjust inputs" on the results page comes back here with the last run's values in the query string.
+            // A first visit starts from a cold, dry day: 5°F, 70% humidity, no new snow.
+            var model = Request.Query.Count > 0 && inputs is not null
+                ? inputs
+                : new ScorecardManualModel { Temperature = 5, TemperatureDuringEvent = 5, Humidity = 70 };
+            ModelState.Clear();
+            return View("~/Views/Simulation/Simulator.cshtml", model);
         }
 
 
@@ -47,7 +53,7 @@ namespace WaxWizard.Controllers
         {
             ScorecardManualModel _model = new ScorecardManualModel();
 
-            if (ModelState.IsValid)
+            // Fill the model even when validation fails, so the form comes back with what was typed.
             {
                 _model.Temperature = Temperature;
                 _model.Humidity = Humidity;
@@ -110,8 +116,12 @@ namespace WaxWizard.Controllers
 
             ViewBag.RecTypes = new SelectList(Enum.GetValues(typeof(WaxRecType))
                        .Cast<WaxRecType>()
-                       .Select(x => new { Id = (int)x, Name = x.ToString() }), "Id", "Name");
+                       .Select(x => new { Id = (int)x, Name = Capitalize(x.ToString()) }), "Id", "Name");
         }
+
+        // The enum names are lower case (recreational, amateur, pro); show them as "Recreational" etc.
+        private static string Capitalize(string name) =>
+            name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name[1..];
 
         
 

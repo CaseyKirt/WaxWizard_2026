@@ -5,300 +5,124 @@
     ViewData["Title"] = "Simulation";
 }
 
+<div class="page-body sim-page">
+    <h1 class="page-title">Wax Simulation</h1>
+    <p class="sim-intro">Enter race-day conditions to see which wax the Wizard recommends and why. Temperatures are in °F, snowfall in inches.</p>
 
+    <form asp-controller="Simulation" asp-action="RunSimulation" method="post" class="sim-form">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-<style>
-    /* wrapper keeps everything on one line and allows horizontal scroll */
-    .inline-form-wrapper {
-        overflow-x: auto;
-        white-space: nowrap;
-        padding-bottom: 0.5rem;
-    }
+        <fieldset class="sim-section">
+            <legend>Event</legend>
+            <div class="sim-grid">
+                <div class="form-group">
+                    <label asp-for="Discipline" class="control-label">Discipline</label>
+                    <select asp-for="Discipline" class="form-control" asp-items="ViewBag.Discipline"></select>
+                </div>
+                <div class="form-group">
+                    <label asp-for="EventType" class="control-label">Event type</label>
+                    <select asp-for="EventType" class="form-control" asp-items="ViewBag.EventType"></select>
+                </div>
+                <div class="form-group">
+                    <label asp-for="RecType" class="control-label">Recommendation level</label>
+                    <select asp-for="RecType" class="form-control" asp-items="ViewBag.RecTypes"></select>
+                </div>
+            </div>
+        </fieldset>
 
-    /* make each control a compact inline block */
-    .inline-form-wrapper .form-group {
-        display: inline-block;
-        vertical-align: top;
-        margin-right: 0.75rem;
-        min-width: 140px; /* adjust per your needs */
-    }
+        <fieldset class="sim-section">
+            <legend>Temperature and humidity</legend>
+            <div class="sim-grid">
+                <div class="form-group">
+                    <label asp-for="Temperature" class="control-label">At the start (°F)</label>
+                    <input asp-for="Temperature" class="form-control" type="number" />
+                    <span asp-validation-for="Temperature" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="TemperatureDuringEvent" class="control-label">4 hours after the start (°F)</label>
+                    <input asp-for="TemperatureDuringEvent" class="form-control" type="number" />
+                    <span asp-validation-for="TemperatureDuringEvent" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ColdestTemp8HoursBefore" class="control-label">Coldest, 8 h before (°F)</label>
+                    <input asp-for="ColdestTemp8HoursBefore" class="form-control" type="number" />
+                    <span asp-validation-for="ColdestTemp8HoursBefore" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Humidity" class="control-label">Humidity (%)</label>
+                    <input asp-for="Humidity" class="form-control" type="number" min="0" max="100" />
+                    <span asp-validation-for="Humidity" class="text-danger"></span>
+                </div>
+            </div>
+        </fieldset>
 
-    .inline-form-wrapper label {
-        display: block;
-        margin-bottom: 0.25rem;
-        white-space: nowrap;
-        font-weight: 500;
-    }
-
-    /* prevent bootstrap from expanding inputs to full width */
-    .inline-form-wrapper .form-control {
-        width: 140px; /* match min-width or set a smaller value */
-        max-width: 180px;
-    }
-
-    .inline-form-wrapper input[type="checkbox"] {
-        width: auto;
-        margin-top: 0.35rem;
-        display: inline-block;
-    }
-
-    .inline-form-wrapper .btn {
-        margin-top: 1.25rem; /* align button with inputs */
-        vertical-align: top;
-    }
-</style>
-
-<div class="page-body" style="width:950px">
-    <h1 class="page-title">Simulation</h1>
-
-    <div>
-        <form asp-controller="Simulation" asp-action="RunSimulation" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <input type="hidden" asp-for="TempSwing" value="0"/>
-
-            <!-- Single-line form container -->
-            <div class="inline-form-wrapper">
-
-                <div class="form-group mb-0"><label asp-for="Discipline" class="control-label">Discipline</label></div>
-                <div class="form-group mb-0"><select asp-for="Discipline" class="form-control" asp-items="ViewBag.Discipline" style="width:200px;">
-                        <option value="">Select Discipline</option>
-                    </select> </div>               
+        @{
+            var freshSnow = Model.Snow48to25HoursBefore + Model.Snow24to8HoursBefore + Model.Snow8to4HoursBefore + Model.Snow4HoursBefore + Model.SnowDuringEvent > 0;
+        }
+        <fieldset class="sim-section">
+            <legend>Snow conditions</legend>
+            <div class="sim-checks">
+                <label class="sim-check"><input asp-for="ManMadeSnow" /> <span>Man-made snow</span></label>
+                <label class="sim-check"><input asp-for="EventSize" /> <span>Snow beaten up by lots of other skiers</span></label>
+                <label class="sim-check"><input asp-for="EnvironmentalFriction" /> <span>Environmental friction (dirt, pollen, debris)</span></label>
             </div>
 
-            <div class="inline-form-wrapper">
-                <div class="form-group mb-0"><label asp-for="EventType" class="control-label">Event Type</label></div>
-                <div class="form-group mb-0"><select asp-for="EventType" class="form-control" asp-items="ViewBag.EventType" style="width:200px;">
-                <option value="">Select Event Type</option>  </select>  </div>
+            <h3 class="sim-subheading">Snowfall (inches)</h3>
+            <div class="sim-checks sim-fresh-toggle">
+                <label class="sim-check"><input type="checkbox" id="FreshSnow" checked="@freshSnow" aria-controls="fresh-snow-inputs" /> <span>Fresh snow in the last 48 hours: tick to enter snowfall from 48 hours before onward</span></label>
             </div>
-
-            <div class="inline-form-wrapper">
-                <div class="form-group mb-0"><label asp-for="RecType" class="control-label">Recommendation Type</label></div>
-                <div class="form-group mb-0"><select asp-for="RecType" asp-items="ViewBag.RecTypes" class="form-control" style="width:200px;"></select> </div>
-
+            <div class="sim-grid sim-grid-snow" id="fresh-snow-inputs">
+                <div class="form-group">
+                    <label asp-for="Snow72to48HoursBefore" class="control-label">72–48 h before</label>
+                    <input asp-for="Snow72to48HoursBefore" class="form-control" type="number" min="0" />
+                    <span asp-validation-for="Snow72to48HoursBefore" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Snow48to25HoursBefore" class="control-label">48–24 h before</label>
+                    <input asp-for="Snow48to25HoursBefore" class="form-control" type="number" min="0" data-fresh-snow />
+                    <span asp-validation-for="Snow48to25HoursBefore" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Snow24to8HoursBefore" class="control-label">24–8 h before</label>
+                    <input asp-for="Snow24to8HoursBefore" class="form-control" type="number" min="0" data-fresh-snow />
+                    <span asp-validation-for="Snow24to8HoursBefore" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Snow8to4HoursBefore" class="control-label">8–4 h before</label>
+                    <input asp-for="Snow8to4HoursBefore" class="form-control" type="number" min="0" data-fresh-snow />
+                    <span asp-validation-for="Snow8to4HoursBefore" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Snow4HoursBefore" class="control-label">Last 4 h before</label>
+                    <input asp-for="Snow4HoursBefore" class="form-control" type="number" min="0" data-fresh-snow />
+                    <span asp-validation-for="Snow4HoursBefore" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="SnowDuringEvent" class="control-label">During the event</label>
+                    <input asp-for="SnowDuringEvent" class="form-control" type="number" min="0" data-fresh-snow />
+                    <span asp-validation-for="SnowDuringEvent" class="text-danger"></span>
+                </div>
             </div>
+        </fieldset>
 
-
-                <div class="inline-form-wrapper">
-                    <div class="form-group mb-0"><label asp-for="Temperature" class="control-label">Temperature (F)</label></div>
-                <div class="form-group mb-0"><input asp-for="Temperature" class="form-control" value="5" style="width:100px;" />
-                <span asp-validation-for="Temperature" class="text-danger"></span></div>
-            </div>
-
-            <div class="inline-form-wrapper">
-                <div class="form-group mb-0"> <label asp-for="TemperatureDuringEvent" class="control-label" style="width:400px;">Temperature 4 hours after event start? (F)</label></div>
-                <div class="form-group mb-0">
-                    <input asp-for="TemperatureDuringEvent" class="form-control" value="5" style="width:100px;" />
-                <span asp-validation-for="TemperatureDuringEvent" class="text-danger"></span></div>
-            </div>
-
-
-            <div class="inline-form-wrapper">
-
-                <div class="form-group mb-0"><label asp-for="Humidity" class="control-label"></label></div>
-                <div class="form-group mb-0">
-                    <input asp-for="Humidity" class="form-control" value="70" style="width:100px;" />
-                <span asp-validation-for="Humidity" class="text-danger"></span></div>
-            </div>
-
-            <div class="inline-form-wrapper">
-                 <div class="form-group mb-0">
-                        <label asp-for="EnvironmentalFriction" class="control-label">Will there be environmental friction?</label></div>
-                <div class="form-group mb-0">
-                    <input type="checkbox" asp-for="EnvironmentalFriction" class="form-control" style="width:100px;" />
-                <span asp-validation-for="EnvironmentalFriction" class="text-danger"></span></div>
-            </div>
-
-             <div class="inline-form-wrapper">
-                  <div class="form-group mb-0"><label asp-for="EventSize" class="control-label">Will the snow be beat up by lots of other skiers?</label></div>
-
-                <div class="form-group mb-0">
-                    <input type="checkbox" asp-for="EventSize" class="form-control" />
-                <span asp-validation-for="EventSize" class="text-danger"></span></div>
-            </div>
-
-            <div class="inline-form-wrapper">
-                <div class="form-group mb-0"><label asp-for="ManMadeSnow" class="control-label">Man Made Snow?</label></div>
-                <div class="form-group mb-0">
-                    <input type="checkbox" asp-for="ManMadeSnow" class="form-control" />
-                <span asp-validation-for="ManMadeSnow" class="text-danger"></span></</div>
-            </div>
-
-            <div class="inline-form-wrapper">
-                <div class="form-group mb-0"> <label asp-for="SnowDuringEvent" class="control-label">Amount of snow expected during event? (inches)</label></div>
-                <div class="form-group mb-0"> <input asp-for="SnowDuringEvent" class="form-control" value="0" />
-                <span asp-validation-for="SnowDuringEvent" class="text-danger"></span></div>
-            </div>
-            
-            <div class="inline-form-wrapper">
-                <div class="form-group mb-0"><label asp-for="Snow4HoursBefore" class="control-label">Amount of snow expected 4 hours before event? (inches)</label></div>
-                <div class="form-group mb-0">
-                    <input asp-for="Snow4HoursBefore" class="form-control" value="0" />
-                <span asp-validation-for="Snow4HoursBefore" class="text-danger"></span></div>
-            </div>
-
-            <div class="inline-form-wrapper">
-                <div class="form-group mb-0"><label asp-for="Snow8to4HoursBefore" class="control-label">Amount of snow expected 4 - 8 hours before event? (inches)</label></div>
-                <div class="form-group mb-0">
-                    <input asp-for="Snow8to4HoursBefore" class="form-control" value="0" />
-                <span asp-validation-for="Snow8to4HoursBefore" class="text-danger"></span></div>
-            </div>
-                   
-            <div class="inline-form-wrapper">
-                <div class="form-group mb-0"> <label asp-for="Snow24to8HoursBefore" class="control-label">Amount of snow expected 8 - 24 hours before event? (inches)</label></div>
-                <div class="form-group mb-0"> <input asp-for="Snow24to8HoursBefore" class="form-control" value="0" />
-                <span asp-validation-for="Snow24to8HoursBefore" class="text-danger"></span></div>
-            </div>
-
-            <div class="inline-form-wrapper">
-                <div class="form-group mb-0"><label asp-for="Snow48to25HoursBefore" class="control-label">Amount of snow expected 24 - 48 hours before event? (inches)</label></div>
-                <div class="form-group mb-0"><input asp-for="Snow48to25HoursBefore" class="form-control" value="0" />
-                <span asp-validation-for="Snow48to25HoursBefore" class="text-danger"></span></div>
-            </div>
-
-            <div class="inline-form-wrapper">
-                <div class="form-group mb-0"><label asp-for="Snow72to48HoursBefore" class="control-label">Amount of snow expected 48 - 72 hours before event? (inches)</label></div>
-                <div class="form-group mb-0"><input asp-for="Snow72to48HoursBefore" class="form-control" value="0" />
-                <span asp-validation-for="Snow72to48HoursBefore" class="text-danger"></span></div>
-            </div>
-
-            <div class="inline-form-wrapper">
-                <div class="form-group mb-0"><label asp-for="ColdestTemp8HoursBefore" class="control-label">Coldest temp 8 hours before event? (F) </label></div>
-                <div class="form-group mb-0"><input asp-for="ColdestTemp8HoursBefore" class="form-control" value="0" />
-                <span asp-validation-for="ColdestTemp8HoursBefore" class="text-danger"></span></div>
-            </div>
-
-
-
-            <div class="form-group mb-0">
-                <input type="submit" value="Run" class="btn btn-primary" />
-            </div>
-
-
-        </form>
-    </div>
-
+        <div class="sim-actions">
+            <button type="submit" class="btn">Run simulation</button>
+        </div>
+    </form>
 </div>
 
-
-
-@*
-
-<div class="page-body" style="width:750px">
-    <h1 class="page-title">Simulation</h1>
-
-    <div class="col-md-4">
-        <form asp-controller="Simulation" asp-action="RunSimulation" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <input type="hidden" asp-for="TempSwing" value="0"/>
-
-            <div class="form-group">
-                <label asp-for="Discipline" class="control-label">Discipline</label>
-                <select asp-for="Discipline" class="form-control" asp-items="ViewBag.Discipline">
-                    <option value="">Select Discipline</option>
-                </select>
-            </div>
-
-
-            <div class="form-group">
-                <label asp-for="EventType" class="control-label">Event Type</label>
-                <select asp-for="EventType" class="form-control" asp-items="ViewBag.EventType">
-                    <option value="">Select Event Type</option>
-
-                </select>
-            </div>
-
-
-            <div class="form-group">
-                <label asp-for="RecType" class="control-label">Recommendation Type</label>
-                <select asp-for="RecType" asp-items="ViewBag.RecTypes" class="form-control"></select>
-                
-            </div>
-
-
-            <div class="form-group col-md-4">
-                <label asp-for="Temperature" class="control-label">Temperature (F)</label>
-                <input asp-for="Temperature" class="form-control" value="5" width="15"/>
-                <span asp-validation-for="Temperature" class="text-danger"></span>
-            </div>
-
-            <div class="form-group col-md-4">
-                <label asp-for="TemperatureDuringEvent" class="control-label">Temperature 4 hours after event start? (F)</label>
-                <input asp-for="TemperatureDuringEvent" class="form-control" value="5" />
-                <span asp-validation-for="TemperatureDuringEvent" class="text-danger" ></span>
-            </div>
-
-            <div class="form-group col-md-4">
-                <label asp-for="Humidity" class="control-label"></label>
-                <input asp-for="Humidity" class="form-control" value="70" />
-                <span asp-validation-for="Humidity" class="text-danger"></span>
-            </div>
-
-            <div class="form-group col-md-2">
-                <label asp-for="EnvironmentalFriction" class="control-label">Will there be environmental friction?</label>
-                <input type="checkbox" asp-for="EnvironmentalFriction" class="form-control" />
-                <span asp-validation-for="EnvironmentalFriction" class="text-danger"></span>
-            </div>
-
-            <div class="form-group col-md-2">
-                <label asp-for="EventSize" class="control-label">Will the snow be beat up by lots of other skiers?</label>
-                <input type="checkbox" asp-for="EventSize" class="form-control" />
-                <span asp-validation-for="EventSize" class="text-danger"></span>
-            </div>
-
-            <div class="form-group col-md-2">
-                <label asp-for="ManMadeSnow" class="control-label">Man Made Snow?</label>
-                <input type="checkbox" asp-for="ManMadeSnow" class="form-control" />
-                <span asp-validation-for="ManMadeSnow" class="text-danger"></span>
-            </div>
-
-            <div class="form-group col-md-4">
-                <label asp-for="SnowDuringEvent" class="control-label">Amount of snow expected during event? (inches)</label>
-                <input asp-for="SnowDuringEvent" class="form-control" value="0" />
-                <span asp-validation-for="SnowDuringEvent" class="text-danger"></span>
-            </div>
-            <div class="form-group col-md-4">
-                <label asp-for="Snow4HoursBefore" class="control-label">Amount of snow expected 4 hours before event? (inches)</label>
-                <input asp-for="Snow4HoursBefore" class="form-control" value="0" />
-                <span asp-validation-for="Snow4HoursBefore" class="text-danger"></span>
-            </div>
-            <div class="form-group col-md-4">
-                <label asp-for="Snow8to4HoursBefore" class="control-label">Amount of snow expected 4 - 8 hours before event? (inches)</label>
-                <input asp-for="Snow8to4HoursBefore" class="form-control" value="0" />
-                <span asp-validation-for="Snow8to4HoursBefore" class="text-danger"></span>
-            </div>
-            <div class="form-group col-md-4">
-                <label asp-for="Snow24to8HoursBefore" class="control-label">Amount of snow expected 8 - 24 hours before event? (inches)</label>
-                <input asp-for="Snow24to8HoursBefore" class="form-control" value="0" />
-                <span asp-validation-for="Snow24to8HoursBefore" class="text-danger"></span>
-            </div>
-
-            <div class="form-group col-md-4">
-                <label asp-for="Snow48to25HoursBefore" class="control-label">Amount of snow expected 24 - 48 hours before event? (inches)</label>
-                <input asp-for="Snow48to25HoursBefore" class="form-control" value="0" />
-                <span asp-validation-for="Snow48to25HoursBefore" class="text-danger"></span>
-            </div>
-
-            <div class="form-group col-md-4">
-                <label asp-for="Snow72to48HoursBefore" class="control-label">Amount of snow expected 48 - 72 hours before event? (inches)</label>
-                <input asp-for="Snow72to48HoursBefore" class="form-control" value="0" />
-                <span asp-validation-for="Snow72to48HoursBefore" class="text-danger"></span>
-            </div>
-
-            <div class="form-group col-md-4">
-                <label asp-for="ColdestTemp8HoursBefore" class="control-label">Coldest temp 8 hours before event? (F) </label>
-                <input asp-for="ColdestTemp8HoursBefore" class="form-control" value="0" />
-                <span asp-validation-for="ColdestTemp8HoursBefore" class="text-danger"></span>
-            </div>
-
-
-
-
-            <div class="form-group">
-                <input type="submit" value="Run" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
-
-</div> *@
+<script>
+    // Fresh snow unlocks the snowfall boxes from 48 hours before onward. Disabled boxes are not sent, so they count as no snow.
+    (function () {
+        var toggle = document.getElementById('FreshSnow');
+        var inputs = document.querySelectorAll('[data-fresh-snow]');
+        function apply() {
+            inputs.forEach(function (input) {
+                input.disabled = !toggle.checked;
+                if (!toggle.checked) input.value = 0;
+            });
+        }
+        toggle.addEventListener('change', apply);
+        apply();
+    })();
+</script>
