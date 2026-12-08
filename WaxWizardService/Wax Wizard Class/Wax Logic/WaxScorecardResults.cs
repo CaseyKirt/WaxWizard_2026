@@ -57,6 +57,13 @@ namespace Wax_Wizard_Class.Wax_Logic
         public string Effect { get; set; }
         public int EffectScore { get; set; }
 
+        // Which way this reason pushes the wax, and by how much (-2, -1, +1). Notes have weight 0.
+        public ReasonKind Kind { get; set; } = ReasonKind.Note;
+        public int Weight { get; set; }
+
+        // A few words for the one-line verdict, e.g. "fresh snow on top of the track".
+        public string? Label { get; set; }
+
         public Reasoning(string _value, string _description, string _effect, int _score)
         {
              Value = _value;
@@ -66,4 +73,9 @@ namespace Wax_Wizard_Class.Wax_Logic
         }
  }
 
+}
+
+namespace Wax_Wizard_Class.Wax_Logic
+{
+    public enum ReasonKind { Note = 0, Colder = 1, Warmer = 2, Total = 3 }
 }

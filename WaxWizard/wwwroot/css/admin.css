@@ -431,3 +431,44 @@
     line-height: 1.3;
     color: #6b7280;
 }
+
+/* Simulation results: one-line verdict */
+.sim-page .sim-verdict { border-left-color: #16a34a; }
+.sim-page .sim-verdict-text { font-size: 1.15em; line-height: 1.45; margin: 0 0 14px; }
+
+/* Range bar: the recommended wax's range with the start and later temperatures */
+.sim-page .sim-range { margin-top: 4px; }
+.sim-page .sim-range-track { position: relative; height: 26px; background: #e5e7eb; border-radius: 13px; }
+.sim-page .sim-range-fill {
+    position: absolute; top: 0; bottom: 0; border-radius: 13px;
+    background: linear-gradient(90deg, #93c5fd, #2563eb);
+    display: flex; align-items: center; justify-content: center;
+}
+.sim-page .sim-range-name { color: #fff; font-weight: 700; font-size: 0.8em; letter-spacing: 0.03em; }
+.sim-page .sim-range-mark {
+    position: absolute; top: -5px; width: 4px; height: 36px; margin-left: -2px; border-radius: 2px;
+}
+.sim-page .sim-range-start { background: #111827; }
+.sim-page .sim-range-later { background: #dc2626; }
+.sim-page .sim-range-scale { position: relative; height: 18px; font-size: 0.78em; color: #6b7280; margin-top: 6px; }
+.sim-page .sim-range-scale span { position: absolute; transform: translateX(-50%); }
+.sim-page .sim-range-legend { font-size: 0.85em; color: #374151; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.sim-page .sim-key { display: inline-block; width: 4px; height: 14px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+.sim-page .sim-key-start { background: #111827; }
+.sim-page .sim-key-later { background: #dc2626; }
+.sim-page .sim-range-note { color: #6b7280; }
+
+/* Grouped reasons */
+.sim-page .sim-reason-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 760px) { .sim-page .sim-reason-groups { grid-template-columns: 1fr; } }
+.sim-page .sim-reasons { list-style: none; margin: 0; padding: 0; }
+.sim-page .sim-reasons li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid #eef0f3; line-height: 1.4; }
+.sim-page .sim-reasons li:last-child { border-bottom: 0; }
+.sim-page .sim-chip {
+    flex: 0 0 auto; min-width: 34px; text-align: center; font-weight: 700; font-size: 0.82em;
+    padding: 2px 7px; border-radius: 10px;
+}
+.sim-page .sim-chip-cold { background: #dbeafe; color: #1d4ed8; }
+.sim-page .sim-chip-warm { background: #fee2e2; color: #b91c1c; }
+.sim-page .sim-notes { margin-top: 10px; }
+.sim-page .sim-notes summary { cursor: pointer; color: #374151; font-weight: 600; }

@@ -18,6 +18,47 @@
         (Name: pro.Name_6, Url: pro.URL_6, Description: pro.Description_6, Confidence: pro.Confidence_6, Statement: pro.Confidence_Statement_6, Kind: "Additive (optional)"),
     }.Where(x => x.Confidence > 0).ToList();
     string Trend(ScorecardManualModel m) => m.TemperatureDuringEvent > m.Temperature ? "warming" : m.TemperatureDuringEvent < m.Temperature ? "cooling" : "steady";
+    var score = Model.ScorecardResults;
+    var allReasons = score.Reasons ?? new List<Wax_Wizard_Class.Wax_Logic.Reasoning>();
+    var colder = allReasons.Where(r => r.Kind == Wax_Wizard_Class.Wax_Logic.ReasonKind.Colder).OrderBy(r => r.Weight).ToList();
+    var warmer = allReasons.Where(r => r.Kind == Wax_Wizard_Class.Wax_Logic.ReasonKind.Warmer).OrderByDescending(r => r.Weight).ToList();
+    var notes = allReasons.Where(r => r.Kind == Wax_Wizard_Class.Wax_Logic.ReasonKind.Note).ToList();
+
+    // The leading glide wax (highest certainty) is the recommendation.
+    string? leadName = waxes.Where(w => w.Kind == "Glide wax").OrderByDescending(w => w.Confidence ?? 0).Select(w => w.Name).FirstOrDefault();
+
+    string Direction(int m) => m switch
+    {
+        <= -2 => "two steps colder than the temperature alone suggests",
+        -1 => "one step colder than the temperature alone suggests",
+        0 => "the wax for the temperature",
+        _ => "one step warmer than the temperature alone suggests",
+    };
+
+    string JoinLabels(IEnumerable<string?> labels)
+    {
+        var l = labels.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().Take(3).ToList();
+        return l.Count switch { 0 => "", 1 => l[0]!, 2 => $"{l[0]} and {l[1]}", _ => $"{l[0]}, {l[1]} and {l[2]}" };
+    }
+
+    string Because()
+    {
+        if (score.waxmodifier < 0) return "mainly because of " + JoinLabels(colder.Select(r => r.Label));
+        if (score.waxmodifier > 0) return "mainly because of " + JoinLabels(warmer.Select(r => r.Label));
+        if (colder.Count + warmer.Count == 0) return "nothing in the conditions moves it";
+        if (colder.Count == 0) return "the reasons to go warmer aren't strong enough on their own (" + JoinLabels(warmer.Select(r => r.Label)) + ")";
+        return "the reasons to go colder and warmer balance out";
+    }
+
+    // The recommended series and its stated range (the number in the name, ±10°F).
+    int seriesIndex = Math.Clamp((int)score.WaxSeriesToUse + (score.waxmodifier <= -2 ? -2 : score.waxmodifier < 0 ? -1 : score.waxmodifier > 0 ? 1 : 0), 0, 4);
+    int rangeMid = seriesIndex * 10, rangeLow = rangeMid - 10, rangeHigh = rangeMid + 10;
+    int scaleLow = rangeLow - 15, scaleHigh = rangeHigh + 15;
+    double Pos(int temp) => Math.Clamp((temp - scaleLow) * 100.0 / (scaleHigh - scaleLow), 0, 100);
+    int startTemp = inputs?.Temperature ?? score.TempAtStart;
+    int? laterTemp = inputs?.TemperatureDuringEvent;
+    string Chip(int w) => w > 0 ? "+" + w : w < 0 ? "−" + (-w) : "";
+
     decimal NewSnow(ScorecardManualModel m) => m.SnowDuringEvent + m.Snow4HoursBefore + m.Snow8to4HoursBefore + m.Snow24to8HoursBefore + m.Snow48to25HoursBefore + m.Snow72to48HoursBefore;
 }
 
@@ -44,6 +85,42 @@
         }
         <a class="btn" asp-controller="Simulation" asp-action="Index">New simulation</a>
     </div>
+
+    <section class="sim-section sim-verdict">
+        <p class="sim-verdict-text">
+            @if (!string.IsNullOrEmpty(leadName))
+            {
+                <strong>@leadName</strong><span> — </span>
+            }
+            <span>@Direction(score.waxmodifier), @Because().</span>
+        </p>
+
+        <div class="sim-range" role="img"
+             aria-label="HS @rangeMid covers @rangeLow to @rangeHigh °F. Start @startTemp °F@(laterTemp is null ? "" : $", 4 hours later {laterTemp} °F").">
+            <div class="sim-range-track">
+                <span class="sim-range-fill" style="left:@Pos(rangeLow)%; width:@(Pos(rangeHigh) - Pos(rangeLow))%">
+                    <span class="sim-range-name">HS @rangeMid</span>
+                </span>
+                <span class="sim-range-mark sim-range-start" style="left:@Pos(startTemp)%" title="Start: @startTemp°F"></span>
+                @if (laterTemp is int later && later != startTemp)
+                {
+                    <span class="sim-range-mark sim-range-later" style="left:@Pos(later)%" title="4 hours later: @later°F"></span>
+                }
+            </div>
+            <div class="sim-range-scale">
+                <span style="left:@Pos(rangeLow)%">@rangeLow°F</span>
+                <span style="left:@Pos(rangeHigh)%">@rangeHigh°F</span>
+            </div>
+            <p class="sim-range-legend">
+                <span class="sim-key sim-key-start"></span> Start @startTemp°F
+                @if (laterTemp is int l2 && l2 != startTemp)
+                {
+                    <span class="sim-key sim-key-later"></span><span> 4 hours later @l2°F</span>
+                }
+                <span class="sim-range-note">HS @rangeMid covers @rangeLow to @rangeHigh°F</span>
+            </p>
+        </div>
+    </section>
 
     @if (inputs is not null)
     {
@@ -93,28 +170,56 @@
     </section>
 
     <section class="sim-section">
-        <h2 class="sim-heading">Why: what moved the score</h2>
-        @if (Model.ScorecardResults.Reasons is not { Count: > 0 } reasons)
+        <h2 class="sim-heading">Why</h2>
+        @if (colder.Count + warmer.Count + notes.Count == 0)
         {
             <p class="sim-empty">No adjustments: the start temperature alone decided the wax.</p>
         }
         else
         {
-            <div class="table-scroll">
-                <table class="sim-table">
-                    <thead><tr><th class="sim-col-num">Score</th><th>Effect on wax</th><th>Input value</th></tr></thead>
-                    <tbody>
-                        @foreach (var reason in reasons)
-                        {
-                            <tr>
-                                <td class="sim-col-num @(reason.EffectScore > 0 ? "sim-up" : reason.EffectScore < 0 ? "sim-down" : "")">@reason.EffectScore</td>
-                                <td>@reason.Effect</td>
-                                <td>@reason.Value</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+            <div class="sim-reason-groups">
+                <div class="sim-reason-group">
+                    <h3 class="sim-subheading">Pushing colder</h3>
+                    @if (colder.Count == 0) { <p class="sim-empty">Nothing.</p> }
+                    else
+                    {
+                        <ul class="sim-reasons">
+                            @foreach (var r in colder)
+                            {
+                                <li><span class="sim-chip sim-chip-cold">@(r.Weight == 0 ? "2 steps" : Chip(r.Weight))</span>
+                                    <span><strong>@r.Value</strong> — @r.Effect</span></li>
+                            }
+                        </ul>
+                    }
+                </div>
+                <div class="sim-reason-group">
+                    <h3 class="sim-subheading">Pushing warmer</h3>
+                    @if (warmer.Count == 0) { <p class="sim-empty">Nothing.</p> }
+                    else
+                    {
+                        <ul class="sim-reasons">
+                            @foreach (var r in warmer)
+                            {
+                                <li><span class="sim-chip sim-chip-warm">@Chip(r.Weight)</span>
+                                    <span><strong>@r.Value</strong> — @r.Effect</span></li>
+                            }
+                        </ul>
+                    }
+                </div>
             </div>
+            <p class="sim-note">Total @(score.waxvotes > 0 ? "+" : "")@score.waxvotes. One warmer reason on its own isn't enough to go warmer; any net colder total goes colder.</p>
+            @if (notes.Count > 0)
+            {
+                <details class="sim-notes">
+                    <summary>Notes that didn't change the wax (@notes.Count)</summary>
+                    <ul class="sim-reasons">
+                        @foreach (var r in notes)
+                        {
+                            <li><span><strong>@r.Value</strong> — @r.Effect</span></li>
+                        }
+                    </ul>
+                </details>
+            }
         }
     </section>
 </div>
