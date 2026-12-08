@@ -58,9 +58,8 @@ builder.Services.AddScoped<ISimulationRespository, SimulationRepository>();
 builder.Services.AddScoped<ISkiShopRepository, SkiShopRepository> ();
 builder.Services.AddScoped<IQRCodeRepository,  QRCodeRepository>();
 
-builder.Services.AddEndpointsApiExplorer();
-
-builder.Services.AddSwaggerGen();
+// Built-in OpenAPI document (replaces Swashbuckle). Served at /openapi/v1.json in development.
+builder.Services.AddOpenApi();
 
 
 var app = builder.Build();
@@ -95,9 +94,8 @@ else
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-};
+    app.MapOpenApi();
+}
 
 
 app.UseHttpsRedirection();
