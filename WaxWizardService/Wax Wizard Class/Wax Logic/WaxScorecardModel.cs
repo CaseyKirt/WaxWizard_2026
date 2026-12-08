@@ -81,6 +81,9 @@ namespace Wax_Wizard_Class.Wax_Logic
         // Local start time; null when unknown (the sun rules then assume a midday race).
         public TimeOnly? EventStart { get; set; }
 
+        // How far the temperature falls from the start to its lowest point during the event (°F); null when unknown.
+        public int? TempDropDuringEvent { get; set; }
+
         public IEnumerator<KeyValuePair<string, object>> GetEnumerator()
         {
             // Use reflection to get all properties of the class
@@ -226,6 +229,15 @@ namespace Wax_Wizard_Class.Wax_Logic
 
     }
 
+    public static class SnowAmounts
+    {
+        // 1/8 inch or less of new snow is a trace: too little to change the wax.
+        public const decimal Trace = 0.125m;
+
+        // 2 inches or more falling during the race: the skis have to push and compact it as well as glide on it.
+        public const decimal HeavyDuringRace = 2m;
+    }
+
     public class SkyCover
     {
         public Scorecard.Model.SkyCondition Value { get; set; } = Scorecard.Model.SkyCondition.Overcast;
@@ -235,8 +247,8 @@ namespace Wax_Wizard_Class.Wax_Logic
 
     public class SnowDuringEvent
     {
-        public bool Value { get { return AmtSnowDuringEvent > 0; } }
-        public int AmtSnowDuringEvent { get; set; } = 0;
+        public bool Value { get { return AmtSnowDuringEvent > SnowAmounts.Trace; } }
+        public decimal AmtSnowDuringEvent { get; set; } = 0;
         public string Description = "During the event period how much snow will fall";
         public string Effect = "Drop a wax level due to the increase in friction";
         public int EffectScore = 80;
@@ -263,8 +275,8 @@ namespace Wax_Wizard_Class.Wax_Logic
 
     public class Snow4HoursBeforeEvent
     {
-        public bool Value {get { return AmtSnow4HoursBeforeEvent > 0; } }
-        public int AmtSnow4HoursBeforeEvent { get; set; } = 0;
+        public bool Value { get { return AmtSnow4HoursBeforeEvent > SnowAmounts.Trace; } }
+        public decimal AmtSnow4HoursBeforeEvent { get; set; } = 0;
         public string Description = "Will there be new snow 4 hours before the event";
         public string Effect = "Drop a wax level due to the increase in friction";
         public int EffectScore = 80;
@@ -272,8 +284,8 @@ namespace Wax_Wizard_Class.Wax_Logic
 
     public class Snow8to4HoursBeforeEvent
     {
-        public bool Value { get { return AmtSnow8to4HoursBeforeEvent > 0; } }
-        public int AmtSnow8to4HoursBeforeEvent { get; set; } = 0;
+        public bool Value { get { return AmtSnow8to4HoursBeforeEvent > SnowAmounts.Trace; } }
+        public decimal AmtSnow8to4HoursBeforeEvent { get; set; } = 0;
         public string Description = "Groomers like to groom the trail for an event with enough time for it to sit and set up for a few hours before the event. " +
                 " Snow that falls during this grooming time will sit on the hard pack trail below and cause dry friction";
         public string Effect = "Drop a wax level due to the increase in friction";
@@ -282,8 +294,8 @@ namespace Wax_Wizard_Class.Wax_Logic
     
     public class Snow24to8HoursBeforeEvent
     {
-        public bool Value { get { return AmtSnow24to8HoursBeforeEvent > 0; } }
-        public int AmtSnow24to8HoursBeforeEvent { get; set; } = 0;
+        public bool Value { get { return AmtSnow24to8HoursBeforeEvent > SnowAmounts.Trace; } }
+        public decimal AmtSnow24to8HoursBeforeEvent { get; set; } = 0;
         public string Description = "Snow at this time will be incorporated into the trail and will most likely be untransformed";
         public string Effect = "Drop a wax level if there was new snow 24 hours before the event";
         public int EffectScore = 70;
@@ -291,8 +303,8 @@ namespace Wax_Wizard_Class.Wax_Logic
 
     public class Snow48to25HoursBeforeEvent
     {
-        public bool Value { get { return AmtSnow48to25HoursBeforeEvent > 0; } }
-        public int AmtSnow48to25HoursBeforeEvent { get; set; } = 0;
+        public bool Value { get { return AmtSnow48to25HoursBeforeEvent > SnowAmounts.Trace; } }
+        public decimal AmtSnow48to25HoursBeforeEvent { get; set; } = 0;
         public string Description = "Unless there are other factors, like high winds, or lots of sun this snow will remain sharp and increase dry friction";
         public string Effect = "Drop a wax level due to the increase in friction";
         public int EffectScore = 30;
@@ -300,8 +312,8 @@ namespace Wax_Wizard_Class.Wax_Logic
  
     public class Snow72to48HoursBeforeEvent
     {
-        public bool Value { get { return AmtSnow72to48HoursBeforeEvent > 0; } }
-        public int AmtSnow72to48HoursBeforeEvent { get; set; } = 0;
+        public bool Value { get { return AmtSnow72to48HoursBeforeEvent > SnowAmounts.Trace; } }
+        public decimal AmtSnow72to48HoursBeforeEvent { get; set; } = 0;
         public string Description = "This is enough time for the sharpness of the snow to lessen and reduce the amount of dry friction";
         public string Effect = "Stay at temp level";
         public int EffectScore = 30;

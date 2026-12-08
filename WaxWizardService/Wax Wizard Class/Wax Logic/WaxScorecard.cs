@@ -76,6 +76,7 @@ namespace Wax_Wizard_Class.Wax_Logic
                 _scorecard.Sky.Value                                                = _userdata.Sky;
                 _scorecard.Sky.Shaded                                               = _userdata.ShadedCourse;
                 _scorecard.EventStart                                               = _userdata.EventStartTime;
+                _scorecard.TempDropDuringEvent                                      = _userdata.Temperature - _userdata.TemperatureDuringEvent;
                 _scorecard.WarmestTemp72HoursBeforeEvent.Value                      = _userdata.WarmestTemp72HoursBefore;
                 _scorecard.SustainedWindsUpToStart.Value                            = _userdata.SustainedWind;
                 _scorecard.ChanceOfHighWindGusts4BeforeEvent.Value                  = _userdata.WindGusts;
@@ -107,17 +108,26 @@ namespace Wax_Wizard_Class.Wax_Logic
             // calculated Values 
             _scorecard.TempAtStart.Value = (Int16)(_weather?.Forecast?._periodLimits?._upToEventStart?._temperature?.EndValue ?? 0);
             _scorecard.HumidityAtStart.Value = (Int32)(_weather?.Forecast._periodLimits._upToEventStart._humidity.EndValue ?? 0);
-            _scorecard.SnowDuringEvent.AmtSnowDuringEvent = (Int32)(_weather?.Forecast._periodLimits._afterEventStart._precipitationamount.EndValue ?? 0);
-            _scorecard.Snow4HoursBeforeEvent.AmtSnow4HoursBeforeEvent = (Int32)(_weather?.Forecast._periodLimits._upToEventStart._snowfallamount.EndValue ?? 0);
-            _scorecard.Snow8to4HoursBeforeEvent.AmtSnow8to4HoursBeforeEvent = (Int32)(_weather?.Forecast._periodLimits._upToEventStart._snowfallamount.EndValue ?? 0);
-            _scorecard.Snow24to8HoursBeforeEvent.AmtSnow24to8HoursBeforeEvent = (Int32)(_weather?.Forecast._periodLimits._Day1._snowfallamount.PeriodTotalAmt ?? 0);
-            _scorecard.Snow48to25HoursBeforeEvent.AmtSnow48to25HoursBeforeEvent = (Int32)(_weather?.Forecast._periodLimits._Day2._snowfallamount.PeriodTotalAmt ?? 0);
-            _scorecard.Snow72to48HoursBeforeEvent.AmtSnow72to48HoursBeforeEvent = (Int32)(_weather?.Forecast._periodLimits._Day3._snowfallamount.PeriodTotalAmt ?? 0);
+            // NWS forecast amounts arrive in millimetres; the scorecard works in inches of snow.
+            // Snow during the event uses the forecast snowfall for the race, not total precipitation, so rain is not counted as snow.
+            var limits = _weather?.Forecast?._periodLimits;
+            _scorecard.SnowDuringEvent.AmtSnowDuringEvent = MillimetresToInches(limits?._afterEventStart?._snowfallamount?.PeriodTotalAmt);
+            _scorecard.Snow4HoursBeforeEvent.AmtSnow4HoursBeforeEvent = MillimetresToInches(limits?._upToEventStart?._snowfallamount?.EndValue);
+            _scorecard.Snow8to4HoursBeforeEvent.AmtSnow8to4HoursBeforeEvent = MillimetresToInches(limits?._upToEventStart?._snowfallamount?.EndValue);
+            _scorecard.Snow24to8HoursBeforeEvent.AmtSnow24to8HoursBeforeEvent = MillimetresToInches(limits?._Day1?._snowfallamount?.PeriodTotalAmt);
+            _scorecard.Snow48to25HoursBeforeEvent.AmtSnow48to25HoursBeforeEvent = MillimetresToInches(limits?._Day2?._snowfallamount?.PeriodTotalAmt);
+            _scorecard.Snow72to48HoursBeforeEvent.AmtSnow72to48HoursBeforeEvent = MillimetresToInches(limits?._Day3?._snowfallamount?.PeriodTotalAmt);
             _scorecard.TempSwing.Value = _weather?.Forecast?._periodLimits?._upToEventStart?._temperature.Trend ?? eTempTrend.stable;
             _scorecard.ColdestTemp8HoursBeforeEvent.Value = (Int32)(_weather?.Forecast._periodLimits._upToEventStart._temperature.PeriodMin ?? 0.0);
+            var lowestDuringEvent = _weather?.Forecast?._periodLimits?._afterEventStart?._temperature?.PeriodMin;
+            _scorecard.TempDropDuringEvent = lowestDuringEvent is null ? null : _scorecard.TempAtStart.Value - (int)lowestDuringEvent.Value;
 
 
         }
+
+        /// <summary>Forecast millimetres to inches, to the nearest thousandth; missing data is no snow.</summary>
+        public static decimal MillimetresToInches(double? mm)
+            => mm is null ? 0m : Math.Round((decimal)mm.Value / 25.4m, 3);
 
         public void RunCalculations()
         {
@@ -320,16 +330,45 @@ namespace Wax_Wizard_Class.Wax_Logic
 
 
         /// <summary>
-        /// Turns the weighted vote total into a wax step: -3 or less = strongly colder (-2), -1 to -2 = colder (-1),
-        /// 0 to +1 = stay at temp (0), +2 or more = warmer (+1). The series classes act on the sign.
+        /// Turns the weighted vote total into a wax step: any colder total = one step colder (-1),
+        /// 0 to +1 = stay at temp (0), +2 or more = warmer (+1).
+        /// Two steps colder is never reached by votes alone; see <see cref="TwoStepsColder"/>.
         /// </summary>
         public static int BandVotes(int votes) => votes switch
         {
-            <= -3 => -2,
             <= -1 => -1,
             >= 2 => 1,
             _ => 0,
         };
+
+        // How close to the bottom of its series the start temperature must be to count as "the lower edge" (°F).
+        public const int LowerEdgeBand = 3;
+
+        // How far the temperature must fall from the start during the event to count as a crash (°F, more than this).
+        public const int TempCrashDegrees = 19;
+
+        /// <summary>
+        /// Two steps colder is deliberately rare. All three must hold:
+        /// the start temperature sits on the lower edge of HS 20, 30 or 40 (within <see cref="LowerEdgeBand"/>°F of its bottom);
+        /// the temperature crashes by more than <see cref="TempCrashDegrees"/>°F during the event;
+        /// and at least one reason to go colder has nothing to do with temperature (snow, man-made snow, ice, wind, dry air, dirt).
+        /// </summary>
+        public static bool TwoStepsColder(int tempAtStart, WaxSeriesBase series, int? tempDrop, bool nonTempColderReason)
+        {
+            var ranges = new WaxDataBase();
+            int? seriesMin = series switch
+            {
+                WaxSeriesBase.Twenty => ranges.HS20Min,
+                WaxSeriesBase.Thirty => ranges.HS30Min,
+                WaxSeriesBase.Forty => ranges.HS40Min,
+                _ => null, // HS 00 and HS 10 have no series two steps colder
+            };
+
+            return seriesMin is not null
+                && tempAtStart - seriesMin.Value <= LowerEdgeBand
+                && (tempDrop ?? 0) > TempCrashDegrees
+                && nonTempColderReason;
+        }
 
         /// <summary>
         /// True when at least 2 hours of a 4-hour race starting at <paramref name="start"/> fall between 10:00 and 15:00.
@@ -432,9 +471,13 @@ namespace Wax_Wizard_Class.Wax_Logic
             int votes = 0;
             int temp = _scorecard.TempAtStart.Value;
 
-            void Vote(int weight, string value, string description, string effect, int effectScore)
+            // Set when a colder vote comes from something other than temperature (snow, ice, wind, dry air...).
+            bool nonTempColderReason = _scorecard.EnvironmentalFriction.Value;
+
+            void Vote(int weight, string value, string description, string effect, int effectScore, bool temperatureReason = false)
             {
                 votes += weight;
+                if (weight < 0 && !temperatureReason) nonTempColderReason = true;
                 _score.waxmodifiertotalscore += effectScore;
                 string sign = weight > 0 ? "+" + weight : weight.ToString();
                 reasoningHandler.AddReasoning(Reasons, value, description, $"({sign}) {effect}", effectScore);
@@ -493,7 +536,11 @@ namespace Wax_Wizard_Class.Wax_Logic
                 string amounts = $"{_scorecard.SnowDuringEvent.AmtSnowDuringEvent}\" during, "
                                + $"{_scorecard.Snow4HoursBeforeEvent.AmtSnow4HoursBeforeEvent}\" 0–4 h, "
                                + $"{_scorecard.Snow8to4HoursBeforeEvent.AmtSnow8to4HoursBeforeEvent}\" 4–8 h";
-                if (snowTransforms)
+                bool heavyDuringRace = _scorecard.SnowDuringEvent.AmtSnowDuringEvent >= SnowAmounts.HeavyDuringRace;
+                if (heavyDuringRace)
+                    Vote(-2, amounts, "2 inches or more of snow during the race",
+                         "Fresh snow keeps landing on the track faster than sun or warmth can round it off, and the skis have to push and compact it as well as glide: go harder, and expect a slower track whatever the wax", _scorecard.SnowDuringEvent.EffectScore);
+                else if (snowTransforms)
                     Vote(-1, amounts, "New snow after grooming or during the event",
                          "Loose new snow on top of the groomed track, though warmth or sun is rounding it off: go one step harder", _scorecard.Snow4HoursBeforeEvent.EffectScore);
                 else
@@ -526,7 +573,7 @@ namespace Wax_Wizard_Class.Wax_Logic
                 Vote(-2, "True", _scorecard.ChanceOfIcyTrack.Description, _scorecard.ChanceOfIcyTrack.Effect, _scorecard.ChanceOfIcyTrack.EffectScore);
 
             if (_scorecard.TempSwing.Value == eTempTrend.sinking)
-                Vote(-1, "sinking", _scorecard.TempSwing.Description, "The temperature drops during the event: go harder", _scorecard.TempSwing.EffectScore);
+                Vote(-1, "sinking", _scorecard.TempSwing.Description, "The temperature drops during the event: go harder", _scorecard.TempSwing.EffectScore, temperatureReason: true);
 
             if (_scorecard.SustainedWindsUpToStart.Value)
                 Vote(-1, "True", _scorecard.SustainedWindsUpToStart.Description, _scorecard.SustainedWindsUpToStart.Effect, _scorecard.SustainedWindsUpToStart.EffectScore);
@@ -535,7 +582,7 @@ namespace Wax_Wizard_Class.Wax_Logic
                 Vote(-1, "True", _scorecard.ChanceOfHighWindGusts4BeforeEvent.Description, _scorecard.ChanceOfHighWindGusts4BeforeEvent.Effect, _scorecard.ChanceOfHighWindGusts4BeforeEvent.EffectScore);
 
             if (_scorecard.CloudlessNightBeforeEvent.Value)
-                Vote(-1, "True", _scorecard.CloudlessNightBeforeEvent.Description, _scorecard.CloudlessNightBeforeEvent.Effect, _scorecard.CloudlessNightBeforeEvent.EffectScore);
+                Vote(-1, "True", _scorecard.CloudlessNightBeforeEvent.Description, _scorecard.CloudlessNightBeforeEvent.Effect, _scorecard.CloudlessNightBeforeEvent.EffectScore, temperatureReason: true);
 
             // ---- Reasons to go warmer (each worth at most 1) ---------------------------------
             if (_scorecard.TempSwing.Value == eTempTrend.rising)
@@ -576,9 +623,18 @@ namespace Wax_Wizard_Class.Wax_Logic
             _score.waxvotes = votes;
             _score.waxmodifier = BandVotes(votes);
 
+            if (_score.waxmodifier < 0
+                && TwoStepsColder(temp, _score.WaxSeriesToUse, _scorecard.TempDropDuringEvent, nonTempColderReason))
+            {
+                _score.waxmodifier = -2;
+                reasoningHandler.AddReasoning(Reasons, $"{temp}°F, drops {_scorecard.TempDropDuringEvent}°F",
+                    "Start on the lower edge of the series, a temperature crash and a non-temperature reason to go colder",
+                    "By the end of the race the snow will be far colder and sharper than at the start: go two steps colder", 90);
+            }
+
             string verdict = _score.waxmodifier switch
             {
-                <= -2 => "Strong case for a harder wax: go colder",
+                <= -2 => "Go two steps colder",
                 -1 => "Go one step colder",
                 0 => "Stay with the wax for the temperature",
                 _ => "Go one step warmer",

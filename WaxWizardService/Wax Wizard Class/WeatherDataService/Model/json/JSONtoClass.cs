@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Xml;
 using WaxRequest.Weather;
@@ -86,8 +86,7 @@ namespace Wax_Wizard_Class.WeatherDataService.Model.json
                 p._WindDirection.Add(new ValueAtTimeInt { ValidTime = time, Value = RoundToInt(value) });
 
             // Daily extremes and accumulated amounts are stored once, at the start of their span.
-            // Amounts stay in millimetres: the scorecard rounds them to whole numbers, so inches would turn
-            // most snowfall into 0 and hide it.
+            // Amounts stay in millimetres here; the scorecard converts snowfall to inches (WaxScorecard.MillimetresToInches).
             ReadOnce("maxTemperature", Temperature, p._MaxTemperature);
             ReadOnce("minTemperature", Temperature, p._MinTemperature);
             ReadOnce("iceAccumulation", v => v, p._IceAccumulation);

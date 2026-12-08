@@ -103,32 +103,32 @@
             <div class="sim-grid sim-grid-snow" id="fresh-snow-inputs">
                 <div class="form-group">
                     <label asp-for="Snow72to48HoursBefore" class="control-label">72–48 h before</label>
-                    <input asp-for="Snow72to48HoursBefore" class="form-control" type="number" min="0" />
+                    <input asp-for="Snow72to48HoursBefore" class="form-control" type="number" min="0" step="0.125" />
                     <span asp-validation-for="Snow72to48HoursBefore" class="text-danger"></span>
                 </div>
                 <div class="form-group">
                     <label asp-for="Snow48to25HoursBefore" class="control-label">48–24 h before</label>
-                    <input asp-for="Snow48to25HoursBefore" class="form-control" type="number" min="0" data-fresh-snow />
+                    <input asp-for="Snow48to25HoursBefore" class="form-control" type="number" min="0" step="0.125" data-fresh-snow />
                     <span asp-validation-for="Snow48to25HoursBefore" class="text-danger"></span>
                 </div>
                 <div class="form-group">
                     <label asp-for="Snow24to8HoursBefore" class="control-label">24–8 h before</label>
-                    <input asp-for="Snow24to8HoursBefore" class="form-control" type="number" min="0" data-fresh-snow />
+                    <input asp-for="Snow24to8HoursBefore" class="form-control" type="number" min="0" step="0.125" data-fresh-snow />
                     <span asp-validation-for="Snow24to8HoursBefore" class="text-danger"></span>
                 </div>
                 <div class="form-group">
                     <label asp-for="Snow8to4HoursBefore" class="control-label">8–4 h before</label>
-                    <input asp-for="Snow8to4HoursBefore" class="form-control" type="number" min="0" data-fresh-snow />
+                    <input asp-for="Snow8to4HoursBefore" class="form-control" type="number" min="0" step="0.125" data-fresh-snow />
                     <span asp-validation-for="Snow8to4HoursBefore" class="text-danger"></span>
                 </div>
                 <div class="form-group">
                     <label asp-for="Snow4HoursBefore" class="control-label">Last 4 h before</label>
-                    <input asp-for="Snow4HoursBefore" class="form-control" type="number" min="0" data-fresh-snow />
+                    <input asp-for="Snow4HoursBefore" class="form-control" type="number" min="0" step="0.125" data-fresh-snow />
                     <span asp-validation-for="Snow4HoursBefore" class="text-danger"></span>
                 </div>
                 <div class="form-group">
                     <label asp-for="SnowDuringEvent" class="control-label">During the event</label>
-                    <input asp-for="SnowDuringEvent" class="form-control" type="number" min="0" data-fresh-snow />
+                    <input asp-for="SnowDuringEvent" class="form-control" type="number" min="0" step="0.125" data-fresh-snow />
                     <span asp-validation-for="SnowDuringEvent" class="text-danger"></span>
                 </div>
             </div>

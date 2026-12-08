@@ -1,4 +1,4 @@
-﻿using Wax_Wizard.Model;
+using Wax_Wizard.Model;
 using Wax_Wizard_Class.Wax_Logic;
 using Wax_Wizard_Class.Wax_Logic.Wax;
 
@@ -21,6 +21,7 @@ namespace Wax_Wizard.Wax_Logic
         WaxSeriesBase WaxSeries = WaxSeriesBase.Thirty;
         WaxSeriesBase WaxSeriesAbove = WaxSeriesBase.Forty;
         WaxSeriesBase WaxSeriesBelow = WaxSeriesBase.Twenty;
+        WaxSeriesBase? WaxSeriesTwoAbove = null;
 
         public Series30Wax()
         {
@@ -162,14 +163,29 @@ namespace Wax_Wizard.Wax_Logic
             }
 
 
-            if (_score.WaxSeriesToUse == WaxSeriesAbove && StayAtTemp > 0)
-            {
-                // We are at max temps 
-                myWaxRecord.ContainsData = true;
 
-                { myWaxRecord.Confidence = 100; }
+
+            // Two steps colder (waxmodifier -2 or lower): the series two below the temperature's series leads,
+            // the series one below stays as the fallback, and the temperature's own series drops out.
+            // The coldest series (00) is the floor: it keeps whatever it already has.
+            if (StayAtTemp <= -2 && WaxSeriesBelow != WaxSeries)
+            {
+                if (_score.WaxSeriesToUse == WaxSeries)
+                {
+                    myWaxRecord.Confidence = 0;
+                }
+                else if (_score.WaxSeriesToUse == WaxSeriesAbove)
+                {
+                    myWaxRecord.ContainsData = true;
+                    myWaxRecord.Confidence = 40;
+                }
             }
 
+            if (StayAtTemp <= -2 && WaxSeriesTwoAbove is not null && _score.WaxSeriesToUse == WaxSeriesTwoAbove)
+            {
+                myWaxRecord.ContainsData = true;
+                myWaxRecord.Confidence = 85;
+            }
         }
 
 

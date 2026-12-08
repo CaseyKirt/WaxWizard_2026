@@ -23,17 +23,17 @@ namespace Scorecard.Model
 
         public bool ManMadeSnow {  get; set; }
         
-        public int SnowDuringEvent { get; set; }
+        public decimal SnowDuringEvent { get; set; }
 
-        public int Snow4HoursBefore {  get; set; }
+        public decimal Snow4HoursBefore { get; set; }
 
-        public int Snow8to4HoursBefore { get; set; }
+        public decimal Snow8to4HoursBefore { get; set; }
 
-        public int Snow24to8HoursBefore { get; set; }
+        public decimal Snow24to8HoursBefore { get; set; }
 
-        public int Snow48to25HoursBefore { get; set; }
+        public decimal Snow48to25HoursBefore { get; set; }
 
-        public int Snow72to48HoursBefore { get; set; }
+        public decimal Snow72to48HoursBefore { get; set; }
 
         public eTempTrend TempSwing { get; set; }
 

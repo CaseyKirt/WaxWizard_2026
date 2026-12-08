@@ -44,9 +44,9 @@ namespace WaxWizard.Controllers
         
         int TemperatureDuringEvent, bool EventSize,bool ManMadeSnow, 
         
-        int SnowDuringEvent, int Snow4HoursBefore,int Snow8to4HoursBefore,
+        decimal SnowDuringEvent, decimal Snow4HoursBefore, decimal Snow8to4HoursBefore,
 
-        int Snow24to8HoursBefore, int Snow48to25HoursBefore, int Snow72to48HoursBefore, 
+        decimal Snow24to8HoursBefore, decimal Snow48to25HoursBefore, decimal Snow72to48HoursBefore, 
         
         int TempSwing, int ColdestTemp8HoursBefore, int Sky, bool ShadedCourse, TimeOnly? EventStartTime,
         int? WarmestTemp72HoursBefore, bool SustainedWind, bool WindGusts, bool ClearNightBefore, bool RainDuringEvent, bool IcyTrack)

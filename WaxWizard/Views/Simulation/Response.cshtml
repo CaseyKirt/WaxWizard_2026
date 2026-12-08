@@ -18,7 +18,7 @@
         (Name: pro.Name_6, Url: pro.URL_6, Description: pro.Description_6, Confidence: pro.Confidence_6, Statement: pro.Confidence_Statement_6, Kind: "Additive (optional)"),
     }.Where(x => x.Confidence > 0).ToList();
     string Trend(ScorecardManualModel m) => m.TemperatureDuringEvent > m.Temperature ? "warming" : m.TemperatureDuringEvent < m.Temperature ? "cooling" : "steady";
-    int NewSnow(ScorecardManualModel m) => m.SnowDuringEvent + m.Snow4HoursBefore + m.Snow8to4HoursBefore + m.Snow24to8HoursBefore + m.Snow48to25HoursBefore + m.Snow72to48HoursBefore;
+    decimal NewSnow(ScorecardManualModel m) => m.SnowDuringEvent + m.Snow4HoursBefore + m.Snow8to4HoursBefore + m.Snow24to8HoursBefore + m.Snow48to25HoursBefore + m.Snow72to48HoursBefore;
 }
 
 <div class="page-body sim-page">
@@ -55,7 +55,7 @@
                 <div class="sim-stat"><span class="sim-stat-label">Humidity</span><span class="sim-stat-value">@inputs.Humidity% <small>(@(inputs.Humidity >= 80 ? "leans warmer" : inputs.Humidity < 50 ? "leans colder" : "neutral"))</small></span></div>
                 <div class="sim-stat"><span class="sim-stat-label">New snow (72 h)</span><span class="sim-stat-value">@NewSnow(inputs)″</span></div>
                 <div class="sim-stat"><span class="sim-stat-label">Sky</span><span class="sim-stat-value">@inputs.Sky.Label()@(inputs.ShadedCourse ? " (shaded)" : "")</span></div>
-                <div class="sim-stat"><span class="sim-stat-label">Colder / warmer votes</span><span class="sim-stat-value">@(Model.ScorecardResults.waxvotes > 0 ? "+" : "")@Model.ScorecardResults.waxvotes <small>(@(Model.ScorecardResults.waxmodifier < 0 ? "go colder" : Model.ScorecardResults.waxmodifier > 0 ? "go warmer" : "stay at temp"))</small></span></div>
+                <div class="sim-stat"><span class="sim-stat-label">Colder / warmer votes</span><span class="sim-stat-value">@(Model.ScorecardResults.waxvotes > 0 ? "+" : "")@Model.ScorecardResults.waxvotes <small>(@(Model.ScorecardResults.waxmodifier <= -2 ? "two steps colder" : Model.ScorecardResults.waxmodifier < 0 ? "go colder" : Model.ScorecardResults.waxmodifier > 0 ? "go warmer" : "stay at temp"))</small></span></div>
             </div>
         </section>
     }

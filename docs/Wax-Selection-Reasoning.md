@@ -39,7 +39,7 @@ The logic lives in `WaxWizardService/Wax Wizard Class/Wax Logic/WaxScorecard.cs`
 
 ## Why banded scoring instead of fine-grained ratings
 
-The inputs are coarse: forecast snowfall in whole inches, a three-way temperature trend (falling, steady, rising), sky categories and yes/no flags. Precise per-factor weights or percentages would suggest more accuracy than the data has. Instead, each influence casts a small weighted **vote**, and the total is mapped to a few **bands**. This is simple enough to explain line by line in the Reasons table and honest about the data's resolution.
+The inputs are coarse: forecast snowfall to the nearest eighth of an inch, a three-way temperature trend (falling, steady, rising), sky categories and yes/no flags. Precise per-factor weights or percentages would suggest more accuracy than the data has. Instead, each influence casts a small weighted **vote**, and the total is mapped to a few **bands**. This is simple enough to explain line by line in the Reasons table and honest about the data's resolution.
 
 ## The votes
 
@@ -57,6 +57,9 @@ A coldest temperature of −10°F or lower in the 8 hours before the start count
 ### New snow
 
 Only the strongest window counts; the windows don't add up.
+
+- **Trace snow is ignored.** 1/8 inch (0.125") or less in a window doesn't count; it's too little to change the wax.
+- **Heavy snow during the race stays at −2.** With 2 inches or more falling during the race, new crystals keep landing on the track faster than sun or warmth can round them off. The skis also have to push and compact the snow as well as glide on it. No wax fixes that extra drag, so expect a slower track whatever you use.
 
 | Window | Where the snow is | Vote | If transforming |
 |---|---|---|---|
@@ -115,12 +118,21 @@ For live forecasts, the average forecast cloud cover over the race is rounded to
 
 | Vote total | Result |
 |---|---|
-| −3 or lower | Strong case for colder (−2) |
-| −1 to −2 | One step colder (−1) |
+| −1 or lower | One step colder (−1) |
 | 0 to +1 | Stay with the wax for the temperature (0) |
 | +2 or higher | One step warmer (+1) |
 
 A lone warmer reason (+1) is not enough to go warmer; it takes two. Any net colder vote goes colder. That is the asymmetric-risk rule in action.
+
+### Two steps colder
+
+Votes alone never go further than one step colder. Two steps colder is deliberately rare and needs all three of these:
+
+1. **The start temperature is on the lower edge of a warmer series:** within 3°F of the bottom of HS 20 (14°F), HS 30 (26°F) or HS 40 (36°F). HS 00 and HS 10 have nothing two steps below them.
+2. **The temperature crashes by more than 19°F during the event.** In a simulation that's the start temperature minus the temperature 4 hours after the start. For a live forecast it's the start temperature minus the lowest forecast temperature during the race.
+3. **At least one reason to go colder has nothing to do with temperature:** new snow, man-made snow, an icy track, wind or gusts, dry air, or environmental friction (dirt, debris). A falling temperature and a clear night don't count here, because they are temperature reasons.
+
+When all three hold, the series two below the temperature's series leads (85), the series one below stays as the fallback (40), and the temperature's own series drops out. HS 00 is the floor.
 
 Every vote appears in the Reasons table with its weight, for example "(−2) Loose, sharp crystals…", followed by a final row with the total and the verdict.
 
@@ -132,12 +144,10 @@ Every vote appears in the Reasons table with its weight, for example "(−2) Loo
 
 ## Known limits and future work
 
-- **The wax series act only on the direction of the result.** −2 currently means "one series colder", the same as −1. Going two series colder would need changes in the series classes.
 - **There's no "last groomed" time yet.** The 8-hour grooming split is a typical stand-in. Now that the start time exists, a groomed-at time could set the split per race.
 - **The event date isn't used yet.** Sun strength also depends on the season: March sun is far stronger than December sun.
 - **Live forecast mapping has gaps:**
   - The 0–4 h and 4–8 h snow windows read the same forecast value.
-  - Snow during the event comes from total precipitation, so rain is counted as snow.
 - **Factors that aren't scored yet:**
   - event on a lake, which keeps the snow slightly warmer;
   - event competitiveness;

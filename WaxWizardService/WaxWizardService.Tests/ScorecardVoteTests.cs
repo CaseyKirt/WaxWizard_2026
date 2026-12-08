@@ -2,6 +2,7 @@ using Scorecard.Model;
 using Wax_Wizard.Model;
 using Wax_Wizard_Class.Wax_Logic;
 using WaxWizard_Service.Request;
+using Wax_Wizard_Class.Wax_Logic.Wax;
 using Xunit;
 
 namespace WaxWizardService.Tests;
@@ -17,8 +18,8 @@ public class ScorecardVoteTests
     }
 
     [Theory]
-    [InlineData(-4, -2)]
-    [InlineData(-3, -2)]
+    [InlineData(-4, -1)] // votes alone never reach two steps colder
+    [InlineData(-3, -1)]
     [InlineData(-2, -1)]
     [InlineData(-1, -1)]
     [InlineData(0, 0)]
@@ -120,6 +121,34 @@ public class ScorecardVoteTests
         Assert.Equal(-2, Run(m => m.Snow4HoursBefore = 2).waxvotes);
         Assert.Equal(-1, Run(m => { m.Snow4HoursBefore = 2; m.WarmestTemp72HoursBefore = 36; }).waxvotes);
     }
+
+    [Fact]
+    public void Two_steps_colder_needs_lower_edge_a_crash_and_a_non_temperature_reason()
+    {
+        // HS 30 starts at 26°F. 28°F is on the lower edge; a 20° crash; fresh snow on top.
+        Assert.Equal(-2, Run(m => { m.Temperature = 28; m.TemperatureDuringEvent = 8; m.TempSwing = eTempTrend.sinking; m.Snow4HoursBefore = 2; }).waxmodifier);
+
+        // Not on the lower edge (32°F is 6° above the HS 30 bottom).
+        Assert.Equal(-1, Run(m => { m.Temperature = 32; m.TemperatureDuringEvent = 10; m.TempSwing = eTempTrend.sinking; m.Snow4HoursBefore = 2; }).waxmodifier);
+
+        // A 19° drop is not more than 19.
+        Assert.Equal(-1, Run(m => { m.Temperature = 28; m.TemperatureDuringEvent = 9; m.TempSwing = eTempTrend.sinking; m.Snow4HoursBefore = 2; }).waxmodifier);
+
+        // Only temperature reasons (the crash itself, a clear night).
+        Assert.Equal(-1, Run(m => { m.Temperature = 28; m.TemperatureDuringEvent = 8; m.TempSwing = eTempTrend.sinking; m.ClearNightBefore = true; }).waxmodifier);
+
+        // Environmental friction counts as a non-temperature reason.
+        Assert.Equal(-2, Run(m => { m.Temperature = 28; m.TemperatureDuringEvent = 8; m.TempSwing = eTempTrend.sinking; m.EnvironmentalFriction = true; }).waxmodifier);
+    }
+
+    [Theory]
+    [InlineData(14, WaxSeriesBase.Twenty, 20, true)]
+    [InlineData(17, WaxSeriesBase.Twenty, 20, true)]
+    [InlineData(18, WaxSeriesBase.Twenty, 20, false)] // 4° above the bottom
+    [InlineData(36, WaxSeriesBase.Forty, 25, true)]
+    [InlineData(5, WaxSeriesBase.Ten, 25, false)]     // nothing two steps below HS 10
+    public void Lower_edge_rule(int temp, WaxSeriesBase series, int drop, bool expected)
+        => Assert.Equal(expected, WaxScorecard.TwoStepsColder(temp, series, drop, true));
 
     [Fact]
     public void Man_made_snow_is_now_read_from_the_simulator()
