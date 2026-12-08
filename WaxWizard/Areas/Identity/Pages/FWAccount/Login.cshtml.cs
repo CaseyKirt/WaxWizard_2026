@@ -84,6 +84,10 @@ namespace WaxWizard.Areas.Identity.Pages.Account
             public bool RememberMe { get; set; }
         }
 
+        // This login is for admins, so after logging in go to the admin pages, not the public home page.
+        // A link that sent you here from a specific page still returns you to that page.
+        private string AdminHome => Url.Content("~/SkiAreas/Index");
+
         public async Task OnGetAsync(string returnUrl = null)
         {
             if (!string.IsNullOrEmpty(ErrorMessage))
@@ -91,7 +95,7 @@ namespace WaxWizard.Areas.Identity.Pages.Account
                 ModelState.AddModelError(string.Empty, ErrorMessage);
             }
 
-            returnUrl ??= Url.Content("~/");
+            returnUrl ??= AdminHome;
 
             // Clear the existing external cookie to ensure a clean login process
             await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
@@ -103,7 +107,7 @@ namespace WaxWizard.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
-            returnUrl ??= Url.Content("~/");
+            returnUrl ??= AdminHome;
 
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
