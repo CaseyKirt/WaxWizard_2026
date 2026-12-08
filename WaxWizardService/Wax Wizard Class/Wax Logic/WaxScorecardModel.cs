@@ -88,6 +88,9 @@ namespace Wax_Wizard_Class.Wax_Logic
         // How far the temperature falls from the start to its lowest point during the event (°F); null when unknown.
         public int? TempDropDuringEvent { get; set; }
 
+        // The temperature at the end of the event window (4 hours after the start, °F); null when unknown.
+        public int? TempAtEnd { get; set; }
+
         public IEnumerator<KeyValuePair<string, object>> GetEnumerator()
         {
             // Use reflection to get all properties of the class

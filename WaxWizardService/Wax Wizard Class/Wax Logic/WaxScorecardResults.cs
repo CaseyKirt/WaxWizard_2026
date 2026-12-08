@@ -15,10 +15,10 @@ namespace Wax_Wizard_Class.Wax_Logic
     {
 
         public int TempAtStart { get; set; } = 0;
+        public int? TempAtEnd { get; set; }
          
         public int waxmodifier { get; set; } = 0;
 
-        public int waxmodifiertotalscore { get; set; } = 0;
 
         // Sum of the weighted colder (-) and warmer (+) votes before they are banded into waxmodifier.
         public int waxvotes { get; set; } = 0;

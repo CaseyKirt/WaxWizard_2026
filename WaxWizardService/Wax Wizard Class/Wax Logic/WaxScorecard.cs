@@ -80,6 +80,7 @@ namespace Wax_Wizard_Class.Wax_Logic
                 _scorecard.Season = SunSeasons.For(_userdata.SimulationDate ?? DateOnly.FromDateTime(DateTime.Today), out bool simOutOfSeason);
                 _scorecard.SeasonOutOfRange = simOutOfSeason;
                 _scorecard.TempDropDuringEvent                                      = _userdata.Temperature - _userdata.TemperatureDuringEvent;
+                _scorecard.TempAtEnd                                                = _userdata.TemperatureDuringEvent;
                 _scorecard.WarmestTemp72HoursBeforeEvent.Value                      = _userdata.WarmestTemp72HoursBefore;
                 _scorecard.SustainedWindsUpToStart.Value                            = _userdata.SustainedWind;
                 _scorecard.ChanceOfHighWindGusts4BeforeEvent.Value                  = _userdata.WindGusts;
@@ -139,6 +140,8 @@ namespace Wax_Wizard_Class.Wax_Logic
             _scorecard.ColdestTemp8HoursBeforeEvent.Value = (Int32)(_weather?.Forecast._periodLimits._upToEventStart._temperature.PeriodMin ?? 0.0);
             var lowestDuringEvent = _weather?.Forecast?._periodLimits?._afterEventStart?._temperature?.PeriodMin;
             _scorecard.TempDropDuringEvent = lowestDuringEvent is null ? null : _scorecard.TempAtStart.Value - (int)lowestDuringEvent.Value;
+            var endOfEvent = _weather?.Forecast?._periodLimits?._afterEventStart?._temperature?.EndValue;
+            _scorecard.TempAtEnd = endOfEvent is null ? null : (int)Math.Round(endOfEvent.Value);
 
 
         }
@@ -420,43 +423,22 @@ namespace Wax_Wizard_Class.Wax_Logic
 
             _score.WaxSeriesToUse = WaxTempRange();
 
+            // Discipline, event type and request level are recorded for the results but aren't reasons:
+            // none of them changes the pick, so listing them would only confuse the reader.
             _score.disciplines = _scorecard.discipline.Value;
-            reasoningHandler.AddReasoning(Reasons,
-                      _scorecard.discipline.Value.ToString(),
-                      _scorecard.discipline.Description,
-                      _scorecard.discipline.Effect,
-                      _scorecard.discipline.EffectScore);
-                      _score.waxmodifiertotalscore += _scorecard.discipline.EffectScore;
-
-
             _score.eventType = _scorecard.eventType.Value;
-            reasoningHandler.AddReasoning(Reasons,
-                      _scorecard.eventType.Value.ToString(),
-                      _scorecard.eventType.Description,
-                      _scorecard.eventType.Effect,
-                      _scorecard.eventType.EffectScore);
-                      _score.waxmodifiertotalscore += _scorecard.eventType.EffectScore;
-
-
             _score.waxrectype = _scorecard.WaxRecReqType.Value;
-            reasoningHandler.AddReasoning(Reasons,
-                      _scorecard.WaxRecReqType.Value.ToString(),
-                      _scorecard.WaxRecReqType.Description,
-                      _scorecard.WaxRecReqType.Effect,
-                      _scorecard.WaxRecReqType.EffectScore);
-                      _score.waxmodifiertotalscore += _scorecard.WaxRecReqType.EffectScore;
 
             _score.TempAtStart = _scorecard.TempAtStart.Value;
+            _score.TempAtEnd = _scorecard.TempAtEnd;
                 reasoningHandler.AddReasoning(Reasons,
                       _scorecard.TempAtStart.Value.ToString(),
                       _scorecard.TempAtStart.Description,
                       _scorecard.TempAtStart.Effect,
                       _scorecard.TempAtStart.EffectScore);
-                      _score.waxmodifiertotalscore += _scorecard.TempAtStart.EffectScore;
 
             if (_scorecard.HumidityAtStart.Value > 50)
             { _score.humiditymodifier++;
-              _score.waxmodifiertotalscore += _scorecard.HumidityAtStart.EffectScore;
                 reasoningHandler.AddReasoning(Reasons,
                                          _scorecard.HumidityAtStart.Value.ToString(),
                                          _scorecard.HumidityAtStart.Description,
@@ -469,7 +451,6 @@ namespace Wax_Wizard_Class.Wax_Logic
             {
                 _score.additivemodifier++;
                 _score.electrostaticmodifier++;
-                _score.waxmodifiertotalscore += _scorecard.DryAir.EffectScore;
                 reasoningHandler.AddReasoning(Reasons,
                       _scorecard.DryAir.Value.ToString(),
                       _scorecard.DryAir.Description,
@@ -479,7 +460,6 @@ namespace Wax_Wizard_Class.Wax_Logic
             if (_scorecard.EnvironmentalFriction.Value == true)
             { 
                 _score.additivemodifier++;
-                _score.waxmodifiertotalscore += _scorecard.EnvironmentalFriction.EffectScore;
                 reasoningHandler.AddReasoning(Reasons,
                           _scorecard.EnvironmentalFriction.Value.ToString(),
                           _scorecard.EnvironmentalFriction.Description,
@@ -501,7 +481,6 @@ namespace Wax_Wizard_Class.Wax_Logic
             {
                 votes += weight;
                 if (weight < 0 && !temperatureReason) nonTempColderReason = true;
-                _score.waxmodifiertotalscore += effectScore;
                 Reasons.Add(new Reasoning(value, description, effect, effectScore)
                 {
                     Kind = weight < 0 ? ReasonKind.Colder : ReasonKind.Warmer,
@@ -512,7 +491,6 @@ namespace Wax_Wizard_Class.Wax_Logic
 
             void Note(string value, string description, string effect, int effectScore)
             {
-                _score.waxmodifiertotalscore += effectScore;
                 reasoningHandler.AddReasoning(Reasons, value, description, effect, effectScore);
             }
 

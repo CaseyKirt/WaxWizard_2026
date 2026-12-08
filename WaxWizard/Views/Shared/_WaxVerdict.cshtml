@@ -61,7 +61,8 @@
     int scaleLow = rangeLow - 15, scaleHigh = rangeHigh + 15;
     double Pos(int temp) => Math.Clamp((temp - scaleLow) * 100.0 / (scaleHigh - scaleLow), 0, 100);
     int startTemp = ViewData["StartTemp"] as int? ?? score?.TempAtStart ?? 0;
-    int? laterTemp = ViewData["LaterTemp"] as int?;
+    // End of the event window (4 hours after the start): from the caller, else the scorecard.
+    int? laterTemp = ViewData["LaterTemp"] as int? ?? score?.TempAtEnd;
 
     // "Why?" pop-up: plain short labels first, the longer description only when there is no label.
     var notes = reasons.Where(r => r.Kind == ReasonKind.Note).ToList();
@@ -172,7 +173,7 @@
         </dialog>
 
         <div role="img"
-             aria-label="HS @rangeMid covers @rangeLow to @rangeHigh °F. Start @startTemp °F@(laterTemp is null ? "" : $", 4 hours later {laterTemp} °F").">
+             aria-label="HS @rangeMid covers @rangeLow to @rangeHigh °F. Start @startTemp °F@(laterTemp is null ? "" : $", end {laterTemp} °F").">
             <div class="wv-track">
                 <span class="wv-fill" style="left:@Pos(rangeLow)%; width:@(Pos(rangeHigh) - Pos(rangeLow))%">
                     <span class="wv-name">HS @rangeMid</span>
@@ -180,7 +181,7 @@
                 <span class="wv-mark wv-start" style="left:@Pos(startTemp)%" title="Start: @startTemp°F"></span>
                 @if (laterTemp is int later && later != startTemp)
                 {
-                    <span class="wv-mark wv-later" style="left:@Pos(later)%" title="4 hours later: @later°F"></span>
+                    <span class="wv-mark wv-later" style="left:@Pos(later)%" title="End: @later°F"></span>
                 }
             </div>
             <div class="wv-scale">
@@ -189,9 +190,9 @@
             </div>
             <p class="wv-legend">
                 <span><span class="wv-key wv-start"></span>Start @startTemp°F</span>
-                @if (laterTemp is int l2 && l2 != startTemp)
+                @if (laterTemp is int l2)
                 {
-                    <span><span class="wv-key wv-later"></span>4 hours later @l2°F</span>
+                    <span><span class="wv-key wv-later"></span>End @l2°F <small class="wv-note">(4 h after the start)</small></span>
                 }
                 <span class="wv-note">HS @rangeMid covers @rangeLow to @rangeHigh°F</span>
             </p>
