@@ -59,6 +59,44 @@ namespace Scorecard.Model
 
         public bool IcyTrack { get; set; }
 
+        // The day the simulation is run; a hypothetical race is assumed to be within two weeks of it.
+        // Null means today. Not on the form: it sets the sun season, not an event date.
+        public DateOnly? SimulationDate { get; set; }
+
+    }
+
+    // How strong the sun is at this time of the ski season (northern hemisphere).
+    public enum SunSeason
+    {
+        EarlySeason = 0,   // November–December: low sun, little effect
+        Midwinter = 1,     // January–February
+        Spring = 2,        // March–April: high sun, strong effect
+    }
+
+    public static class SunSeasons
+    {
+        /// <summary>
+        /// Season for a date. May–October is outside the ski season: it counts as midwinter, the most neutral setting,
+        /// and <paramref name="outOfSeason"/> is set so the Reasons table can say so.
+        /// </summary>
+        public static SunSeason For(DateOnly date, out bool outOfSeason)
+        {
+            outOfSeason = false;
+            switch (date.Month)
+            {
+                case 11: case 12: return SunSeason.EarlySeason;
+                case 1: case 2: return SunSeason.Midwinter;
+                case 3: case 4: return SunSeason.Spring;
+                default: outOfSeason = true; return SunSeason.Midwinter;
+            }
+        }
+
+        public static string Label(this SunSeason season) => season switch
+        {
+            SunSeason.EarlySeason => "Early season (Nov–Dec)",
+            SunSeason.Spring => "Spring (Mar–Apr)",
+            _ => "Midwinter (Jan–Feb)",
+        };
     }
 
     // Sky cover in the standard meteorological categories (eighths of the sky covered by cloud, "oktas").

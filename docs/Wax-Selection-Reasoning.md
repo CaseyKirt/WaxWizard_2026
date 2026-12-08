@@ -31,7 +31,8 @@ The logic lives in `WaxWizardService/Wax Wizard Class/Wax Logic/WaxScorecard.cs`
 6. **Sun warms the snow surface above the air temperature.** In the mid-20s °F, strong sun can loosen the snow even below freezing. It only matters if:
    - the sky is clear enough;
    - the course isn't shaded;
-   - the race runs while the sun is high.
+   - the race runs while the sun is high;
+   - it's late enough in the season for the sun to be strong.
 
 7. **Contaminants are a dirt problem, not a hardness problem.** Road crossings, sap, pine needles and pollen are handled with an additive or a dirt-resistant wax, not by changing the series.
 
@@ -100,6 +101,20 @@ The full-sun vote needs all of these:
 
 Outside the strong-sun window, the Reasons table notes the sun but it doesn't vote.
 
+### Season
+
+The sun's strength depends on the time of year, so the sun rules change with the season (northern hemisphere):
+
+| Season | Months | Sun rules |
+|---|---|---|
+| Early season | Nov–Dec | Sun is too low to matter: no warmer vote, and it doesn't count toward transforming new snow |
+| Midwinter | Jan–Feb | The rules above |
+| Spring | Mar–Apr | Stronger sun: partly sunny counts as full sun, and the warmer vote starts at 18°F instead of 22°F |
+
+- **Live forecast:** the season comes from the event date (today if the event has none).
+- **Simulation:** a simulation is a hypothetical race, so there's no date to enter. The race is assumed to be within two weeks of the day the simulation is run, and the season comes from that day. Two weeks barely changes the sun.
+- **Off-season (May–Oct):** treated as midwinter, the most neutral setting, and the Reasons table says so.
+
 ### Sky cover categories
 
 These are the standard meteorological categories, in eighths of the sky covered by cloud (oktas).
@@ -145,6 +160,7 @@ The Wax Wizard (live forecast) and the Simulation run the same scoring. Only the
 | Start temperature, humidity | Entered | Forecast at the start |
 | Temperature trend and crash | Start vs. 4 hours after the start | Forecast trend; crash = start minus the lowest forecast temperature during the race |
 | Start time | Entered (default 10:00) | The event's date and time; none means a midday race |
+| Season (sun strength) | The day the simulation is run | The event date |
 | Sky cover | Entered (five categories) | Average forecast cloud cover over the race, rounded to eighths |
 | Shaded course, man-made snow | Entered | Not known; assumed off |
 | Snow in the last 8 hours and during the race | Entered, in 1/8-inch steps | Hourly forecast snowfall, summed for each window from the event start (see below) |
@@ -176,7 +192,7 @@ The Wax Wizard (live forecast) and the Simulation run the same scoring. Only the
 ## Known limits and future work
 
 - **There's no "last groomed" time yet.** The 8-hour grooming split is a typical stand-in. Now that the start time exists, a groomed-at time could set the split per race.
-- **The event date isn't used yet.** Sun strength also depends on the season: March sun is far stronger than December sun.
+- **Southern-hemisphere seasons aren't handled.** The months assume a northern-hemisphere ski season.
 - **Live forecasts can't know the course.** Shaded sections and man-made snow are assumed off until there's a way to record them per venue.
 - **Factors that aren't scored yet:**
   - event on a lake, which keeps the snow slightly warmer;

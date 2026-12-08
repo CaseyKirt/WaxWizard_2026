@@ -11,7 +11,7 @@ public class SnowAmountTests
     private static WaxScorecardResults Run(Action<ScorecardManualModel> setup)
     {
         var request = new WaxServiceRequest { GetWeatherdata = WaxServiceRequest.RetrieveWeatherData.simulation };
-        request.SimulationData = new ScorecardManualModel { Temperature = 25, TemperatureDuringEvent = 25, Humidity = 65, TempSwing = eTempTrend.stable };
+        request.SimulationData = new ScorecardManualModel { Temperature = 25, TemperatureDuringEvent = 25, Humidity = 65, TempSwing = eTempTrend.stable, SimulationDate = new DateOnly(2027, 1, 15) };
         setup(request.SimulationData);
         return new WaxScorecard(request).MapLimitsToScorecard()._scorecardResults;
     }

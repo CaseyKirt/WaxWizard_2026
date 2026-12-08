@@ -77,6 +77,8 @@ namespace Wax_Wizard_Class.Wax_Logic
                 _scorecard.Sky.Value                                                = _userdata.Sky;
                 _scorecard.Sky.Shaded                                               = _userdata.ShadedCourse;
                 _scorecard.EventStart                                               = _userdata.EventStartTime;
+                _scorecard.Season = SunSeasons.For(_userdata.SimulationDate ?? DateOnly.FromDateTime(DateTime.Today), out bool simOutOfSeason);
+                _scorecard.SeasonOutOfRange = simOutOfSeason;
                 _scorecard.TempDropDuringEvent                                      = _userdata.Temperature - _userdata.TemperatureDuringEvent;
                 _scorecard.WarmestTemp72HoursBeforeEvent.Value                      = _userdata.WarmestTemp72HoursBefore;
                 _scorecard.SustainedWindsUpToStart.Value                            = _userdata.SustainedWind;
@@ -101,6 +103,8 @@ namespace Wax_Wizard_Class.Wax_Logic
             _scorecard.EventSizeGreaterThan500Skiers.Value = false;
             _scorecard.ManMadeSnow.Value = false;
             _scorecard.EventStart = _request._location.Event?.EventStartTime;
+            _scorecard.Season = SunSeasons.For(_request._location.Event?.EventDate ?? DateOnly.FromDateTime(DateTime.Today), out bool liveOutOfSeason);
+            _scorecard.SeasonOutOfRange = liveOutOfSeason;
 
         }
 
@@ -513,7 +517,23 @@ namespace Wax_Wizard_Class.Wax_Logic
             // ---- Has new snow had a chance to transform? ---------------------------------------
             var sky = _scorecard.Sky.Value;
             bool shaded = _scorecard.Sky.Shaded;
-            bool sunOnSnow = !shaded && sky.HasSun();
+            var season = _scorecard.Season;
+            // Low early-season sun barely touches the snow; spring sun is strong enough that partly sunny counts as full sun.
+            bool sunOnSnow = !shaded && sky.HasSun() && season != SunSeason.EarlySeason;
+            bool fullSun = !shaded && (sky.IsSunny() || (season == SunSeason.Spring && sky.HasSun()));
+            int fullSunMinTemp = season == SunSeason.Spring ? 18 : 22;
+            bool fullSunTemp = temp >= fullSunMinTemp && temp <= 31;
+
+            if (!shaded && sky.HasSun())
+                Note(season.Label(), "Time of the ski season, which sets how strong the sun is",
+                     _scorecard.SeasonOutOfRange
+                         ? "Outside the ski season, so the sun is treated as midwinter strength"
+                         : season switch
+                         {
+                             SunSeason.EarlySeason => "Low early-season sun has little effect on the snow",
+                             SunSeason.Spring => "High spring sun softens the snow sooner and at colder temperatures",
+                             _ => "Midwinter sun",
+                         }, 50);
 
             if (_scorecard.WarmestTemp72HoursBeforeEvent.Value >= 34)
             {
@@ -627,12 +647,17 @@ namespace Wax_Wizard_Class.Wax_Logic
                      "Dry air keeps crystals sharp and the snow behaves colder than the temperature: lean harder", 70);
 
             // The sun is strongest 10:00–15:00. It only pushes softer when at least half of the 4-hour race falls in that window.
-            if (!shaded && sky.IsSunny() && temp >= 22 && temp <= 31 && !RaceInHighSun(_scorecard.EventStart))
+            if (fullSun && fullSunTemp && season == SunSeason.EarlySeason)
+                Note(sky.Label(), _scorecard.Sky.Description,
+                     "Early-season sun is too low to soften the snow much", 60);
+            else if (fullSun && fullSunTemp && !RaceInHighSun(_scorecard.EventStart))
                 Note(sky.Label() + ", starts " + _scorecard.EventStart?.ToString("HH:mm"), _scorecard.Sky.Description,
                      "Most of the race is outside the 10:00–15:00 strong-sun window, so the sun will not soften the snow much", 60);
-            else if (!shaded && sky.IsSunny() && temp >= 22 && temp <= 31)
+            else if (fullSun && fullSunTemp)
                 Vote(+1, sky.Label(), _scorecard.Sky.Description,
-                     "In the 20s full sun warms the snow surface close to freezing: go softer", 75);
+                     season == SunSeason.Spring
+                         ? "Strong spring sun warms the snow surface close to freezing, even from the high teens: go softer"
+                         : "In the 20s full sun warms the snow surface close to freezing: go softer", 75);
             else if (shaded && sky.HasSun())
                 Note(sky.Label(), _scorecard.Sky.Description, "The course is shaded, so the sun does not reach the snow", 50);
 

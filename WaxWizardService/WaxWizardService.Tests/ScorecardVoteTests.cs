@@ -12,7 +12,7 @@ public class ScorecardVoteTests
     private static WaxScorecardResults Run(Action<ScorecardManualModel> setup)
     {
         var request = new WaxServiceRequest { GetWeatherdata = WaxServiceRequest.RetrieveWeatherData.simulation };
-        request.SimulationData = new ScorecardManualModel { Temperature = 25, TemperatureDuringEvent = 25, Humidity = 65, TempSwing = eTempTrend.stable };
+        request.SimulationData = new ScorecardManualModel { Temperature = 25, TemperatureDuringEvent = 25, Humidity = 65, TempSwing = eTempTrend.stable, SimulationDate = new DateOnly(2027, 1, 15) };
         setup(request.SimulationData);
         return new WaxScorecard(request).MapLimitsToScorecard()._scorecardResults;
     }
@@ -149,6 +149,35 @@ public class ScorecardVoteTests
     [InlineData(5, WaxSeriesBase.Ten, 25, false)]     // nothing two steps below HS 10
     public void Lower_edge_rule(int temp, WaxSeriesBase series, int drop, bool expected)
         => Assert.Equal(expected, WaxScorecard.TwoStepsColder(temp, series, drop, true));
+
+    [Theory]
+    [InlineData(12, SunSeason.EarlySeason, false)]
+    [InlineData(1, SunSeason.Midwinter, false)]
+    [InlineData(3, SunSeason.Spring, false)]
+    [InlineData(4, SunSeason.Spring, false)]
+    [InlineData(7, SunSeason.Midwinter, true)] // off-season counts as midwinter
+    public void Season_comes_from_the_month(int month, SunSeason expected, bool outOfSeason)
+    {
+        Assert.Equal(expected, SunSeasons.For(new DateOnly(2027, month, 10), out bool off));
+        Assert.Equal(outOfSeason, off);
+    }
+
+    [Fact]
+    public void Early_season_sun_does_not_vote_or_transform_snow()
+    {
+        var dec = new DateOnly(2026, 12, 10);
+        Assert.Equal(0, Run(m => { m.Sky = SkyCondition.Clear; m.SimulationDate = dec; }).waxvotes);
+        Assert.Equal(-2, Run(m => { m.Sky = SkyCondition.Clear; m.Snow4HoursBefore = 2; m.SimulationDate = dec; }).waxvotes);
+    }
+
+    [Fact]
+    public void Spring_sun_votes_from_18F_and_partly_sunny_counts()
+    {
+        var mar = new DateOnly(2027, 3, 10);
+        Assert.Equal(1, Run(m => { m.Temperature = 19; m.TemperatureDuringEvent = 19; m.Sky = SkyCondition.Clear; m.SimulationDate = mar; }).waxvotes);
+        Assert.Equal(0, Run(m => { m.Temperature = 19; m.TemperatureDuringEvent = 19; m.Sky = SkyCondition.Clear; }).waxvotes); // midwinter needs 22F
+        Assert.Equal(1, Run(m => { m.Sky = SkyCondition.PartlyCloudy; m.SimulationDate = mar; }).waxvotes);
+    }
 
     [Fact]
     public void Man_made_snow_is_now_read_from_the_simulator()

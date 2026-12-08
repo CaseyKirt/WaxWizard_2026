@@ -81,6 +81,10 @@ namespace Wax_Wizard_Class.Wax_Logic
         // Local start time; null when unknown (the sun rules then assume a midday race).
         public TimeOnly? EventStart { get; set; }
 
+        // Strength of the sun for the time of year, and whether the date fell outside the ski season.
+        public Scorecard.Model.SunSeason Season { get; set; } = Scorecard.Model.SunSeason.Midwinter;
+        public bool SeasonOutOfRange { get; set; }
+
         // How far the temperature falls from the start to its lowest point during the event (°F); null when unknown.
         public int? TempDropDuringEvent { get; set; }
 
