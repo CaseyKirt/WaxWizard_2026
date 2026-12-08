@@ -27,7 +27,7 @@
     // Every glide wax's stated range is the number in its name ±10°F (HS 20 → 10°F to 30°F).
     string? WaxRange(string? name)
     {
-        var m = System.Text.RegularExpressions.Regex.Match(name ?? "", @"(0|10|20|30|40)");
+        var m = System.Text.RegularExpressions.Regex.Match(name ?? "", @"\b(0|10|20|30|40)\b");
         if (!m.Success) return null;
         int mid = int.Parse(m.Value);
         return $"{(mid == 0 ? -25 : mid - 10)}°F to {mid + 10}°F";   // HS 0 reaches down to −25°F
