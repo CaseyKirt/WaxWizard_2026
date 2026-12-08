@@ -129,7 +129,7 @@ namespace Wax_Wizard.Wax_Logic
                 int[] confidenceLevels = Series40confidenceLevels;
                 int index = TempAtStart - _min;
 
-                if (TempAtStart==36 )
+                if (TempAtStart <= 36)
                 { myWaxRecord.Confidence = confidenceLevels[0]; }
 
                 if (TempAtStart == 37)

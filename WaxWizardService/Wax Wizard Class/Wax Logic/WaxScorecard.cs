@@ -331,9 +331,7 @@ namespace Wax_Wizard_Class.Wax_Logic
         {
             WaxSeriesBase _retval = new WaxSeriesBase();
 
-            //HS 0      -30 - 8             //HS 10     -10 - 15
-            //HS 20     12 - 28            //HS 30     24 - 34
-            //HS 40     30 - 40            //UNI       10 -40
+            // Picks the wax whose name is nearest the start temperature; ranges are in WaxDataBase.
 
             if (_scorecard.TempAtStart.Value > HS0Min && _scorecard.TempAtStart.Value < HS0Max)
             { _retval =  WaxSeriesBase.Zero; }

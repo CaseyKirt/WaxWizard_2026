@@ -6,17 +6,17 @@ The logic lives in `WaxWizardService/Wax Wizard Class/Wax Logic/WaxScorecard.cs`
 
 ## Core principles
 
-1. **The colder the snow, the harder the wax.** The start temperature picks the base series:
+1. **The colder the snow, the harder the wax.** Each wax covers the number in its name ±10°F. That is the one range customers see, everywhere:
 
-   | Series | Range (°F) |
-   |---|---|
-   | HS 00 | −30 to 4 |
-   | HS 10 | 4 to 14 |
-   | HS 20 | 14 to 26 |
-   | HS 30 | 26 to 36 |
-   | HS 40 | 36 and up |
+   | Wax | Range (°F) | Picked at the start temperature (°F) |
+   |---|---|---|
+   | HS 00 | −10 to 10 | below 5 |
+   | HS 10 | 0 to 20 | 5 to 14 |
+   | HS 20 | 10 to 30 | 15 to 24 |
+   | HS 30 | 20 to 40 | 25 to 34 |
+   | HS 40 | 30 to 50 | 35 and up |
 
-   Everything else nudges that choice colder or warmer.
+   Neighbouring ranges overlap by 10°F. Where they do, the Wizard picks the wax whose name is nearest the temperature, so the recommended wax's range always contains the start temperature. Below −10°F HS 00 is still the coldest wax, and above 50°F HS 40 is still the warmest. Everything else nudges that choice colder or warmer.
 
 2. **New snow needs harder wax, until it transforms.** Fresh crystals are sharp and abrasive. They round off ("transform") through warmth, sun (UV), wind, time and skier traffic. Near freezing that takes hours. Below about 15°F it can take days.
 
@@ -148,7 +148,7 @@ A lone warmer reason (+1) is not enough to go warmer; it takes two. Any net cold
 
 Votes alone never go further than one step colder. Two steps colder is deliberately rare and needs all three of these:
 
-1. **The start temperature is on the lower edge of a warmer series:** within 3°F of the bottom of HS 20 (14°F), HS 30 (26°F) or HS 40 (36°F). HS 00 and HS 10 have nothing two steps below them.
+1. **The start temperature is on the lower edge of a warmer series:** within 3°F of where the Wizard starts picking HS 20 (15°F), HS 30 (25°F) or HS 40 (35°F). HS 00 and HS 10 have nothing two steps below them.
 2. **The temperature crashes by more than 19°F during the event.** In a simulation that's the start temperature minus the temperature 4 hours after the start. For a live forecast it's the start temperature minus the lowest forecast temperature during the race.
 3. **At least one reason to go colder has nothing to do with temperature:** new snow, man-made snow, an icy track, wind or gusts, dry air, or environmental friction (dirt, debris). A falling temperature and a clear night don't count here, because they are temperature reasons.
 

@@ -124,10 +124,10 @@ public class ScorecardVoteTests
     [Fact]
     public void Two_steps_colder_needs_lower_edge_a_crash_and_a_non_temperature_reason()
     {
-        // HS 30 starts at 26°F. 28°F is on the lower edge; a 20° crash; fresh snow on top.
+        // HS 30 is picked from 25°F. 28°F is on the lower edge; a 20° crash; fresh snow on top.
         Assert.Equal(-2, Run(m => { m.Temperature = 28; m.TemperatureDuringEvent = 8; m.TempSwing = eTempTrend.sinking; m.Snow4HoursBefore = 2; }).waxmodifier);
 
-        // Not on the lower edge (32°F is 6° above the HS 30 bottom).
+        // Not on the lower edge (32°F is 7° above the HS 30 bottom).
         Assert.Equal(-1, Run(m => { m.Temperature = 32; m.TemperatureDuringEvent = 10; m.TempSwing = eTempTrend.sinking; m.Snow4HoursBefore = 2; }).waxmodifier);
 
         // A 19° drop is not more than 19.
@@ -141,9 +141,9 @@ public class ScorecardVoteTests
     }
 
     [Theory]
-    [InlineData(14, WaxSeriesBase.Twenty, 20, true)]
-    [InlineData(17, WaxSeriesBase.Twenty, 20, true)]
-    [InlineData(18, WaxSeriesBase.Twenty, 20, false)] // 4° above the bottom
+    [InlineData(15, WaxSeriesBase.Twenty, 20, true)]
+    [InlineData(18, WaxSeriesBase.Twenty, 20, true)]
+    [InlineData(19, WaxSeriesBase.Twenty, 20, false)] // 4° above the bottom (15)
     [InlineData(36, WaxSeriesBase.Forty, 25, true)]
     [InlineData(5, WaxSeriesBase.Ten, 25, false)]     // nothing two steps below HS 10
     public void Lower_edge_rule(int temp, WaxSeriesBase series, int drop, bool expected)
@@ -191,4 +191,38 @@ public class ScorecardVoteTests
     [Fact]
     public void Man_made_snow_is_now_read_from_the_simulator()
         => Assert.Equal(-2, Run(m => m.ManMadeSnow = true).waxvotes);
+}
+
+public class WaxRangeTests
+{
+    private static readonly Wax_Wizard_Class.Wax_Logic.Wax.WaxDataBase Db = new();
+
+    [Fact]
+    public void Stated_ranges_are_the_name_plus_or_minus_10()
+    {
+        Assert.Equal((-10, 10), (Db.HS0Min_Card, Db.HS0Max_Card));
+        Assert.Equal((0, 20), (Db.HS10Min_Card, Db.HS10Max_Card));
+        Assert.Equal((10, 30), (Db.HS20Min_Card, Db.HS20Max_Card));
+        Assert.Equal((20, 40), (Db.HS30Min_Card, Db.HS30Max_Card));
+        Assert.Equal((30, 50), (Db.HS40Min_Card, Db.HS40Max_Card));
+    }
+
+    [Theory]
+    [InlineData(-10, 0)] [InlineData(4, 0)] [InlineData(5, 10)] [InlineData(14, 10)] [InlineData(15, 20)]
+    [InlineData(24, 20)] [InlineData(25, 30)] [InlineData(34, 30)] [InlineData(35, 40)] [InlineData(50, 40)]
+    public void The_picked_wax_is_the_one_whose_name_is_nearest(int temp, int series)
+    {
+        var picked = temp < Db.HS0Max ? 0 : temp < Db.HS10Max ? 10 : temp < Db.HS20Max ? 20 : temp < Db.HS30Max ? 30 : 40;
+        Assert.Equal(series, picked);
+        // and the temperature is always inside the picked wax's stated range (within the ski range)
+        Assert.InRange(temp, series - 10, series + 10);
+    }
+
+    [Fact]
+    public void Each_confidence_table_covers_its_whole_band()
+    {
+        Assert.Equal(Db.HS10Max - Db.HS10Min + 1, Db.Series10confidenceLevels.Length);
+        Assert.Equal(Db.HS20Max - Db.HS20Min + 1, Db.Series20confidenceLevels.Length);
+        Assert.Equal(Db.HS30Max - Db.HS30Min + 1, Db.Series30confidenceLevels.Length);
+    }
 }
