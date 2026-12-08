@@ -1041,6 +1041,12 @@ textarea:focus {
   background: var(--body-bg);
 }
 
+/* Keep the tab heading text above those corner pieces, or the yellow corner hides its first letter. */
+.wax-wrap .recreation-heading {
+  position: relative;
+  z-index: 3;
+}
+
 /* Back button on the recommendation page */
 .back-btn {
   display: inline-block;
