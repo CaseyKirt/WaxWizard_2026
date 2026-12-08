@@ -231,6 +231,9 @@ namespace WaxWizard.Repository
 
         }
 
+        public Task<bool> ZipCodeExist(string zipCode) =>
+            _context.GeoCode.AnyAsync(E => E.ZipCode == zipCode);
+
         public async Task<bool> CityStateExist(string _city, string _state)
         {
             var GeoData = await _context.GeoCode

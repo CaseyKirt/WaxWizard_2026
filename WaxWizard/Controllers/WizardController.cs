@@ -1,4 +1,4 @@
-using Elfie.Serialization;
+﻿using Elfie.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Mono.TextTemplating;
@@ -249,6 +249,14 @@ namespace WaxWizard.Controllers
 
                 if (_inputSanitation.ZipCodeSanitation(ZipCode).sucsess == true)
                 {
+                    if (!await _wizardrepository.ZipCodeExist(ZipCode))
+                    {
+                        ViewBag.Zip = ZipCode;
+                        ViewBag.SearchDate = SearchDate;
+                        ViewBag.ErrorMessage = "Sorry, we could not find that zip code. Please check it or search by city and state.";
+                        return await ReturntoPage();
+                    }
+
                     _recommendationViewModel = await _wizardrepository.WaxRecommendationByZipCode(ZipCode, SearchDate);
 
                     return View("~/Views/Wizard/EventWaxRecommendation.cshtml", _recommendationViewModel);

@@ -1,4 +1,4 @@
-using WaxWizard.Models;
+﻿using WaxWizard.Models;
 using WaxWizard.ViewModels;
 using WaxWizard_Service.Request;
 
@@ -26,6 +26,7 @@ namespace WaxWizard.Interfaces
         Task<WaxServiceRequest> WaxRecByCityStateDebug(string City, string State, string SearchDate);
 
         Task<bool> CityStateExist(string _city, string _state);
+        Task<bool> ZipCodeExist(string zipCode);
 
     }
 

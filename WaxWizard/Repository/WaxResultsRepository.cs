@@ -101,7 +101,7 @@ namespace WaxWizard.Repository
                 { throw new Exception("There was an error looking up zip code data"); }
             }
 
-            return await WaxRecByCityState(_geodata.City, _geodata.StateNameShort, SearchDate);
+            return await WaxRecByCityState(_request._location.City!, _request._location.State!, SearchDate);
 
         }
         

@@ -115,6 +115,9 @@ namespace Wax_Wizard.Commentary
                 ( < 34, _) => Pick(
                     $"With humidity at {h}%, the snow will be wet and heavy and wants to stick, the classic recipe for suction and wet friction.",
                     $"Humidity of {h}% right at the freezing mark means wet, grabby snow, so water repellency matters more than anything."),
+                (_, < 70) => Pick(
+                    $"Humidity of {h}% keeps the air from being muggy, but above freezing the snow will soften into wet, corn-like spring snow.",
+                    $"With {h}% humidity, expect soft, wet spring snow that gets heavier as the day warms up."),
                 (_, _) => Pick(
                     $"With {h}% humidity, expect wet, slushy snow full of free water that will try to suction your skis to the track.",
                     $"The snow will be saturated (humidity {h}%), so you'll want a wax that sheds water fast.")

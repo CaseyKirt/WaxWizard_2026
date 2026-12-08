@@ -59,6 +59,9 @@ namespace WaxWizard.Repository
 
             if (GeoData != null)
             {
+                // The recommendation continues as a city and state search, so record where this zip code is.
+                _request._location.City = GeoData.City;
+                _request._location.State = GeoData.StateNameShort;
                 _request._location.Longitude = GeoData.Longitude;
                 _request._location.Latitude = GeoData.Latitude;
                 _request._location.SkiAreaTimeZone = GeoData.TimeZone;
