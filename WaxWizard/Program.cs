@@ -102,6 +102,24 @@ app.UseHttpsRedirection();
 
 app.UseStaticFiles();
 
+// Account sign-up is off unless the setting Registration:Enabled is true
+// (on the server: environment variable Registration__Enabled=true). Every admin is a
+// full admin, so leaving it open would let anyone create one. This covers both our
+// FWAccount pages and ASP.NET Core Identity's built-in /Identity/Account pages.
+var registrationEnabled = app.Configuration.GetValue<bool>("Registration:Enabled");
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value ?? "";
+    if (!registrationEnabled
+        && path.StartsWith("/Identity/", StringComparison.OrdinalIgnoreCase)
+        && path.Contains("/Register", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+    await next();
+});
+
 app.UseRouting();
 
 app.UseAuthorization();
