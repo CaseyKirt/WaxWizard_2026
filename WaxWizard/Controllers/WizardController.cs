@@ -51,9 +51,16 @@ namespace WaxWizard.Controllers
             // Build drop down for view
             ViewBag.States = _statesDropdownHelper.SnowStatesListShortName();
  
-            var shopdetails = await _wizardrepository.GetShopDetails(ShopGuid); 
+            var shopdetails = await _wizardrepository.GetShopDetails(ShopGuid);
 
-            ViewBag.ShopName = shopdetails?.ShopName ?? "Not Set";
+            if (shopdetails == null)
+            {
+                // Unknown shop (an old or mistyped QR code link): show the general event list instead of an error.
+                ViewBag.ErrorMessage = "Sorry, we could not find that shop. Here are the upcoming events instead.";
+                return await ReturntoPage();
+            }
+
+            ViewBag.ShopName = shopdetails.ShopName;
 
             IEnumerable<EventListViewModel> shopEventList = await _wizardrepository.GetShopEventList(ShopGuid);
 

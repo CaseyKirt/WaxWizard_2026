@@ -177,11 +177,7 @@ namespace WaxWizard.Repository
                                   where skiShop.ShopIdGuid == ShopGuid
                                   select skiShop).FirstOrDefaultAsync();
 
-            if (shopdata == null)
-            {
-                throw new Exception("Ski Shop not Found");
-            }
-
+            // Null when no shop has this ID, for example a QR code for a shop that was removed.
             return shopdata;
         }
 
