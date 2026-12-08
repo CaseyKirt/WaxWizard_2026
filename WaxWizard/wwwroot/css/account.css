@@ -1,0 +1,258 @@
+/*
+  Styles for the account pages (log in, register, forgot password, change password and the
+  rest of ASP.NET Core Identity's built-in pages). _Layout.cshtml loads this file for the
+  Identity area only and adds the "account-page" class to <main>, which becomes a centered card.
+  The layout does not load Bootstrap's CSS, so the Bootstrap class names these pages use are styled here.
+*/
+
+main.account-page {
+    box-sizing: border-box;
+    max-width: 460px;
+    min-height: 0; /* site.css stretches <main> to the full screen height */
+    height: fit-content;
+    margin: 40px auto;
+    padding: 32px 36px 36px;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    font-family: 'Work Sans', sans-serif;
+    color: #222;
+}
+
+/* The card is only as tall as its content, so keep the footer at the bottom of the screen. */
+body:has(main.account-page) {
+    display: flex;
+    flex-direction: column;
+}
+
+body:has(main.account-page) main.account-page {
+    width: calc(100% - 32px);
+}
+
+body:has(main.account-page) .footer {
+    margin-top: auto;
+}
+
+/* The account management pages have a side menu, so give them more room. */
+main.account-page:has(.nav-pills) {
+    max-width: 900px;
+}
+
+/* The log in page draws its own card; inside the account card it should not draw a second one. */
+main.account-page .login-card {
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    max-width: none;
+}
+
+main.account-page h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+main.account-page h2,
+main.account-page h3,
+main.account-page h4 {
+    margin: 0 0 16px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #444;
+}
+
+main.account-page hr {
+    display: none;
+}
+
+main.account-page p {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* Bootstrap grid wrappers: just stack the content. */
+main.account-page .row,
+main.account-page [class*="col-"] {
+    display: block;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* ---- Fields ---------------------------------------------------------------- */
+
+/* Identity's "floating label" fields put the label after the input; show it above instead. */
+main.account-page .form-floating,
+main.account-page .mb-3 {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 18px;
+}
+
+main.account-page .form-floating label,
+main.account-page .form-label {
+    order: -1;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+main.account-page .form-control,
+main.account-page input[type=email],
+main.account-page input[type=password],
+main.account-page input[type=text],
+main.account-page input[type=tel] {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 14px;
+    font-size: 16px;
+    font-family: inherit;
+    color: #222;
+    background: #fff;
+    border: 1px solid #c9d1dc;
+    border-radius: 6px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+main.account-page .form-control:focus,
+main.account-page input:focus {
+    outline: none;
+    border-color: #EC1C24;
+    box-shadow: 0 0 0 3px rgba(236, 28, 36, 0.15);
+}
+
+main.account-page .form-control[disabled] {
+    color: #666;
+    background: #f3f4f6;
+}
+
+main.account-page .text-danger {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    color: #c8102e;
+}
+
+main.account-page .validation-summary-errors ul {
+    margin: 0 0 12px;
+    padding-left: 18px;
+}
+
+main.account-page .checkbox label,
+main.account-page .form-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+main.account-page input[type=checkbox] {
+    width: 16px;
+    height: 16px;
+    accent-color: #EC1C24;
+}
+
+/* ---- Buttons and links ----------------------------------------------------- */
+
+main.account-page .btn,
+main.account-page button[type=submit] {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    text-align: center;
+    text-decoration: none;
+    color: #fff;
+    background: #EC1C24;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+main.account-page .btn:hover,
+main.account-page button[type=submit]:hover {
+    background: #c8161d;
+}
+
+main.account-page .btn-link {
+    display: inline;
+    width: auto;
+    padding: 0;
+    color: #0a66c2;
+    background: none;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+}
+
+main.account-page .btn-link:hover {
+    background: none;
+    text-decoration: underline;
+}
+
+main.account-page a {
+    color: #0a66c2;
+}
+
+/* Status messages, for example "Your password has been changed." */
+main.account-page .alert {
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    font-size: 14px;
+    border-radius: 6px;
+    background: #e9f7ef;
+    color: #1d6b3a;
+}
+
+main.account-page .alert-danger {
+    background: #fdecec;
+    color: #9b1c1c;
+}
+
+main.account-page .alert .btn-close {
+    display: none;
+}
+
+/* ---- Account management side menu ------------------------------------------ */
+
+main.account-page:has(.nav-pills) > .row,
+main.account-page:has(.nav-pills) .row:has(> .col-md-3) {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 32px;
+}
+
+main.account-page .nav-pills {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+main.account-page .nav-pills .nav-link {
+    display: block;
+    margin-bottom: 4px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+main.account-page .nav-pills .nav-link:hover {
+    background: #f3f4f6;
+}
+
+main.account-page .nav-pills .nav-link.active {
+    color: #fff;
+    background: #EC1C24;
+}

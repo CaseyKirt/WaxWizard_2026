@@ -22,10 +22,17 @@
         var action = ViewContext.RouteData.Values["action"] as string;
         var isAdmin = adminControllers.Contains(controller, StringComparer.OrdinalIgnoreCase)
                       || (string.Equals(controller, "Home", StringComparison.OrdinalIgnoreCase) && action == "UsageReport7Day");
+
+        // Log in, register, password and account pages all live in the Identity area.
+        var isAccountPage = string.Equals(ViewContext.RouteData.Values["area"] as string, "Identity", StringComparison.OrdinalIgnoreCase);
     }
     @if (isAdmin)
     {
         <link rel="stylesheet" href="/css/admin.css" asp-append-version="true" />
+    }
+    @if (isAccountPage)
+    {
+        <link rel="stylesheet" href="/css/account.css" asp-append-version="true" />
     }
 </head>
 
@@ -36,7 +43,7 @@
             <partial name="_LoginPartial.cshtml" />
         </nav>
     </header>
-    <main role="main">
+    <main role="main" class="@(string.Equals(ViewContext.RouteData.Values["area"] as string, "Identity", StringComparison.OrdinalIgnoreCase) ? "account-page" : null)">
         @RenderBody()
     </main>
 
