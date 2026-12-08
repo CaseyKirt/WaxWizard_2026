@@ -64,8 +64,9 @@ namespace WaxWizard.Repository
                 .Where(E => E.City.ToUpper() == _querycity
                             && E.SearchDate == _queryeventdate
                             && E.State.ToUpper() == _querystate
-                            //&& E.InsertDate >= _querytime
+                            && E.InsertDate >= _querytime   // cached results last one hour
                          )
+                .OrderByDescending(E => E.InsertDate)   // newest result wins
                 .FirstOrDefaultAsync();
 
                 if (GeoData != null)
