@@ -10,7 +10,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.ico">
  
 
-    <title>@ViewData["Title"] - Fast Wax Wizard</title>
+    <title>Fast Wax - Wax Wizard@(ViewData["Title"] is string t && t.Length > 0 ? " | " + t : "")</title>
    
 
 @*     <link rel="stylesheet" href="/css/bootstrap.css" asp-append-version="true" /> *@
