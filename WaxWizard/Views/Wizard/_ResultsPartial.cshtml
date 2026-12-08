@@ -1,4 +1,14 @@
 @model WaxWizard.ViewModels.WaxRecommendationViewModel
+@{
+    // Every glide wax's stated range is the number in its name ±10°F (HS 20 → 10°F to 30°F).
+    string? WaxRange(string? name)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(name ?? "", @"(0|10|20|30|40)");
+        if (!m.Success) return null;
+        int mid = int.Parse(m.Value);
+        return $"{mid - 10}°F to {mid + 10}°F";
+    }
+}
 
 
 <section class="section race-area">
@@ -35,6 +45,9 @@
     </div>
 </section>
 <!-- end race area -->
+<style>
+    .wax-temp-range { margin: 4px 0 0; font-size: 0.95em; font-weight: 600; color: #4b5563; }
+</style>
 <script>
     // Show server-stamped times in the visitor's own time zone, without seconds.
     document.querySelectorAll("time.js-local-time").forEach(function (el) {
@@ -196,13 +209,15 @@
                                         {
                                         <div class="tab-content-item">
                                             <h3 class="tab-content-heading">@Html.DisplayFor(model => model.EventWaxRecommendationRecreationalLevel.Name_1)</h3>
+                                            @if (WaxRange(Model.EventWaxRecommendationRecreationalLevel.Name_1) is string wr1) { <p class="wax-temp-range">Best from @wr1</p> }
                                             <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationRecreationalLevel.URL_1)"><span>BUY NOW</span></a>
                                         </div>
                                         }
                                     </div>
 
                                     <div class="tab-content-item-wrap common-info body-bg radius-10">
-                                        <p class="common-text">Looking for more information? Click the Race Level tab above.</p>
+                                        <p class="common-text"><strong>Tip:</strong> the number in each wax&rsquo;s name is the temperature it&rsquo;s built for, and it runs well within 10&deg;F either side. So HS 20 covers 10&deg;F to 30&deg;F: choose the wax whose range holds your race temperature.</p>
+                                        <p class="common-text" style="margin-top: 1em;">Looking for more information? Click the Race Level tab above.</p>
                                     </div>
                                 </div>
                             </div>
@@ -240,6 +255,7 @@
                                     <div class="tab2-content-left">
                                         <div class="tab-content-item tab2-content-item">
                                             <h3 class="tab-content-heading">@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Name_1)</h3>
+                                            @if (WaxRange(Model.EventWaxRecommendationProLevel.Name_1) is string wr2) { <p class="wax-temp-range">Best from @wr2</p> }
                                             <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.URL_1)"><span>BUY NOW</span></a>
                                         </div>
 
@@ -261,6 +277,7 @@
                                     <div class="tab2-content-left">
                                         <div class="tab-content-item tab2-content-item">
                                             <h3 class="tab-content-heading"> @Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Name_2)</h3>
+                                            @if (WaxRange(Model.EventWaxRecommendationProLevel.Name_2) is string wr3) { <p class="wax-temp-range">Best from @wr3</p> }
                                             <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.URL_2)"><span>BUY NOW</span></a>
                                         </div>
 
@@ -280,6 +297,7 @@
                                     <div class="tab2-content-left">
                                         <div class="tab-content-item tab2-content-item">
                                             <h3 class="tab-content-heading">@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Name_3)</h3>
+                                            @if (WaxRange(Model.EventWaxRecommendationProLevel.Name_3) is string wr4) { <p class="wax-temp-range">Best from @wr4</p> }
                                             <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.URL_3)"><span>BUY NOW</span></a>
                                         </div>
 
@@ -299,6 +317,7 @@
                                     <div class="tab2-content-left">
                                         <div class="tab-content-item tab2-content-item">
                                             <h3 class="tab-content-heading">@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Name_4)</h3>
+                                            @if (WaxRange(Model.EventWaxRecommendationProLevel.Name_4) is string wr5) { <p class="wax-temp-range">Best from @wr5</p> }
                                             <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.URL_4)"><span>BUY NOW</span></a>
                                         </div>
 
@@ -319,6 +338,7 @@
                                     <div class="tab2-content-left">
                                         <div class="tab-content-item tab2-content-item">
                                             <h3 class="tab-content-heading">@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Name_5)</h3>
+                                            @if (WaxRange(Model.EventWaxRecommendationProLevel.Name_5) is string wr6) { <p class="wax-temp-range">Best from @wr6</p> }
                                             <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.URL_5)"><span>BUY NOW</span></a>
                                         </div>
 
