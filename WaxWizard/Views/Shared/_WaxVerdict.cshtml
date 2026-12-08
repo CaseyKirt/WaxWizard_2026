@@ -24,6 +24,14 @@
     // The leading glide wax (highest certainty) is the recommendation.
     string? leadName = glide.Where(w => (w.Confidence ?? 0) > 0).OrderByDescending(w => w.Confidence ?? 0).Select(w => w.Name).FirstOrDefault();
     // The recreational pick is the single glide wax shown on the Recreational Level tab.
+    // Every glide wax's stated range is the number in its name ±10°F (HS 20 → 10°F to 30°F).
+    string? WaxRange(string? name)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(name ?? "", @"(0|10|20|30|40)");
+        if (!m.Success) return null;
+        int mid = int.Parse(m.Value);
+        return $"{mid - 10}°F to {mid + 10}°F";
+    }
     string? recName = Model.EventWaxRecommendationRecreationalLevel?.Name_1;
     if (string.IsNullOrWhiteSpace(recName) || recName == "Not Set") recName = null;
 
@@ -65,7 +73,6 @@
     int? laterTemp = ViewData["LaterTemp"] as int? ?? score?.TempAtEnd;
 
     // "Why?" pop-up: plain short labels first, the longer description only when there is no label.
-    var notes = reasons.Where(r => r.Kind == ReasonKind.Note).ToList();
     string Plain(Reasoning r)
     {
         var t = !string.IsNullOrWhiteSpace(r.Label) ? r.Label! : !string.IsNullOrWhiteSpace(r.Description) ? r.Description : r.Value;
@@ -108,6 +115,7 @@
         .wv-why .wv-total { margin: 16px 0 0; padding: 10px 12px; background: #f3f4f6; border-radius: 8px; }
         .wv-why .wv-close { position: absolute; top: 10px; right: 14px; border: none; background: none; font-size: 1.6em; line-height: 1; cursor: pointer; color: #6b7280; }
         .wv-why form { margin: 0; }
+        .wv-range { display: block; font-size: 0.75em; font-weight: 600; color: #4b5563; margin-top: 2px; }
         .wv-level { font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; margin-right: 4px; }
     </style>
     <div class="wv">
@@ -119,11 +127,11 @@
             <p class="wv-picks">
                 @if (recName is not null)
                 {
-                    <span><span class="wv-level">Recreational</span> <strong>@recName</strong></span>
+                    <span><span class="wv-level">Recreational</span> <strong>@recName</strong>@if (WaxRange(recName) is string rr) { <small class="wv-range">Best from @rr</small> }</span>
                 }
                 @if (!string.IsNullOrEmpty(leadName))
                 {
-                    <span><span class="wv-level">Race</span> <strong>@leadName</strong>
+                    <span><span class="wv-level">Race</span> <strong>@leadName</strong>@if (WaxRange(leadName) is string lr) { <small class="wv-range">Best from @lr</small> }
                         <button type="button" class="wv-why-btn" aria-haspopup="dialog" aria-controls="@whyId"
                                 onclick="document.getElementById('@whyId').showModal()">Why?</button></span>
                 }
@@ -160,16 +168,6 @@
                 <p>Nothing in the forecast pushes the wax colder or warmer, so the temperature decides.</p>
             }
             <p class="wv-total"><strong>Total @Signed(totalVotes)</strong>: @Decision(modifier).</p>
-            @if (notes.Count > 0)
-            {
-                <h4>Also worth knowing</h4>
-                <ul>
-                    @foreach (var n in notes)
-                    {
-                        <li><span>@Plain(n)</span></li>
-                    }
-                </ul>
-            }
         </dialog>
 
         <div role="img"

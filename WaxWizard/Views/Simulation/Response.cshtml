@@ -24,6 +24,14 @@
     var warmer = allReasons.Where(r => r.Kind == Wax_Wizard_Class.Wax_Logic.ReasonKind.Warmer).OrderByDescending(r => r.Weight).ToList();
     var notes = allReasons.Where(r => r.Kind == Wax_Wizard_Class.Wax_Logic.ReasonKind.Note).ToList();
 
+    // Every glide wax's stated range is the number in its name ±10°F (HS 20 → 10°F to 30°F).
+    string? WaxRange(string? name)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(name ?? "", @"(0|10|20|30|40)");
+        if (!m.Success) return null;
+        int mid = int.Parse(m.Value);
+        return $"{mid - 10}°F to {mid + 10}°F";
+    }
     string Chip(int w) => w > 0 ? "+" + w : w < 0 ? "−" + (-w) : "";
 
     decimal NewSnow(ScorecardManualModel m) => m.SnowDuringEvent + m.Snow4HoursBefore + m.Snow8to4HoursBefore + m.Snow24to8HoursBefore + m.Snow48to25HoursBefore + m.Snow72to48HoursBefore;
@@ -88,7 +96,7 @@
                         @foreach (var wax in waxes)
                         {
                             <tr>
-                                <td><a href="@wax.Url" title="@wax.Description">@wax.Name</a></td>
+                                <td><a href="@wax.Url" title="@wax.Description">@wax.Name</a>@if (wax.Kind == "Glide wax" && WaxRange(wax.Name) is string wr) { <br /><small class="sim-hint">Best from @wr</small> }</td>
                                 <td>@wax.Kind</td>
                                 <td class="sim-col-score">
                                     <div class="sim-meter" role="img" aria-label="@wax.Confidence percent, @wax.Statement">
