@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
+using System.Text.Json.Nodes;
 using System.Xml;
-using Newtonsoft.Json.Linq;
 using WaxRequest.Weather;
 using WaxWizard_Service.Helpers;
 using Weatherdata.Forecast;
@@ -20,7 +20,7 @@ namespace Wax_Wizard_Class.WeatherDataService.Model.json
     /// </summary>
     public class JSONtoClass
     {
-        internal JObject _NWSJson;
+        internal JsonNode _NWSJson;
         internal ForecastData _forecastdata;
         internal IList<ObservationProperties> _observationProperties;
         internal Conversion_Utilities _conutil;
@@ -46,7 +46,12 @@ namespace Wax_Wizard_Class.WeatherDataService.Model.json
             ["snowfallAmount"] = "wmoUnit:mm",
         };
 
-        public JSONtoClass(JObject _Jobject) : this(_Jobject, null) { }
+        public JSONtoClass(JsonNode _Jobject) : this(_Jobject, null) { }
+
+        /// <param name="json">The NWS response text.</param>
+        /// <param name="timeZoneId">The forecast location's time zone; see the other constructor.</param>
+        public JSONtoClass(string json, string? timeZoneId)
+            : this(JsonNode.Parse(json) ?? throw new InvalidDataException("The NWS response was empty."), timeZoneId) { }
 
         /// <param name="_Jobject">The NWS response.</param>
         /// <param name="timeZoneId">
@@ -54,7 +59,7 @@ namespace Wax_Wizard_Class.WeatherDataService.Model.json
         /// Times are converted to that zone so they line up with the event's local date and start time.
         /// When it is missing or unknown, times fall back to the server's own time zone (the previous behaviour).
         /// </param>
-        public JSONtoClass(JObject _Jobject, string? timeZoneId)
+        public JSONtoClass(JsonNode _Jobject, string? timeZoneId)
         {
             _NWSJson = _Jobject;
             _forecastdata = new ForecastData();
@@ -133,21 +138,20 @@ namespace Wax_Wizard_Class.WeatherDataService.Model.json
         /// </summary>
         private IEnumerable<(DateTime Time, double Value)> Values(string field, bool hourly)
         {
-            if (_NWSJson["properties"]?[field] is not JObject data) yield break;
+            if (_NWSJson["properties"]?[field] is not JsonObject data) yield break;
 
-            var unit = (string?)data["uom"];
+            var unit = Text(data["uom"]);
             if (unit != ExpectedUnits[field])
                 throw new InvalidDataException($"NWS field '{field}' uses unit '{unit ?? "(none)"}', but the wax logic expects '{ExpectedUnits[field]}'.");
 
-            if (data["values"] is not JArray values) yield break;
+            if (data["values"] is not JsonArray values) yield break;
 
-            foreach (var entry in values.OfType<JObject>())
+            foreach (var entry in values.OfType<JsonObject>())
             {
-                var token = entry["value"];
-                if (token == null || token.Type == JTokenType.Null) continue;
-                var value = token.Value<double>();
+                // A JSON null value arrives as a null node.
+                if (Number(entry["value"]) is not double value) continue;
 
-                var (start, length) = NwsValidTime.Parse((string?)entry["validTime"]
+                var (start, length) = NwsValidTime.Parse(Text(entry["validTime"])
                     ?? throw new InvalidDataException($"NWS field '{field}' has a value without a validTime."));
 
                 var hours = hourly ? Math.Max(1, (int)Math.Round(length.TotalHours)) : 1;
@@ -159,30 +163,24 @@ namespace Wax_Wizard_Class.WeatherDataService.Model.json
         internal void ProcessObservationData()
         {
             // Helper local functions
-            static double? GetNullableDouble(JObject? props, string parentName)
-            {
-                if (props == null) return null;
-                var token = props[parentName]?["value"];
-                if (token == null || token.Type == JTokenType.Null) return null;
-                return token.Value<double?>();
-            }
+            static double? GetNullableDouble(JsonObject? props, string parentName) => Number(props?[parentName]?["value"]);
 
-            static int? GetNullableInt(JObject? props, string parentName)
+            static int? GetNullableInt(JsonObject? props, string parentName)
             {
                 var value = GetNullableDouble(props, parentName);
                 return value.HasValue ? RoundToInt(value.Value) : null;
             }
 
             // Safely get features array
-            var featuresArray = _NWSJson["features"] as JArray;
+            var featuresArray = _NWSJson["features"] as JsonArray;
             if (featuresArray == null || featuresArray.Count == 0)
             {
                 return;
             }
 
-            foreach (var featureToken in featuresArray.OfType<JObject>())
+            foreach (var featureToken in featuresArray.OfType<JsonObject>())
             {
-                var props = featureToken["properties"] as JObject;
+                var props = featureToken["properties"] as JsonObject;
                 if (props == null) continue;
 
                 ObservationProperties _ret = new();
@@ -222,19 +220,16 @@ namespace Wax_Wizard_Class.WeatherDataService.Model.json
             }
         }
 
-        private static DateTimeOffset? ReadTimestamp(JToken? token)
-        {
-            if (token == null || token.Type == JTokenType.Null) return null;
-            // JObject.Parse may already have turned the text into a DateTime.
-            if (token.Type == JTokenType.Date)
-            {
-                var value = token.Value<DateTime>();
-                return value.Kind == DateTimeKind.Unspecified
-                    ? new DateTimeOffset(value, TimeSpan.Zero)
-                    : new DateTimeOffset(value.ToUniversalTime(), TimeSpan.Zero);
-            }
-            return DateTimeOffset.Parse((string)token!, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
-        }
+        private static DateTimeOffset? ReadTimestamp(JsonNode? token) =>
+            Text(token) is { } text ? DateTimeOffset.Parse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal) : null;
+
+        /// <summary>A JSON string, or null when the node is missing, null or not a string.</summary>
+        private static string? Text(JsonNode? node) =>
+            node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
+        /// <summary>A JSON number, or null when the node is missing, null or not a number.</summary>
+        private static double? Number(JsonNode? node) =>
+            node is JsonValue value && value.TryGetValue<double>(out var number) ? number : null;
 
         /// <summary>Converts to the location's local time, with no time zone attached, to match the event's date and start time.</summary>
         private DateTime ToLocal(DateTimeOffset time) => _timeZone is null

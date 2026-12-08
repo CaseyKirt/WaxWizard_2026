@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
+using System.Text.Json;
+using WaxWizard.Helpers;
 using WaxWizard.ViewModels;
 
 namespace WaxWizard.Controllers
@@ -39,8 +40,8 @@ namespace WaxWizard.Controllers
                 }
             }
 
-            TempData["LoginModel"] = JsonConvert.SerializeObject(model);
-            TempData["LoginErrors"] = JsonConvert.SerializeObject(ModelState.Values.SelectMany(s => s.Errors).Select(e => e.ErrorMessage).ToList());
+            TempData["LoginModel"] = JsonSerializer.Serialize(model, JsonDefaults.Options);
+            TempData["LoginErrors"] = JsonSerializer.Serialize(ModelState.Values.SelectMany(s => s.Errors).Select(e => e.ErrorMessage).ToList(), JsonDefaults.Options);
 
             return RedirectToAction("Index", "Home");
         }

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
+using System.Text.Json;
+using WaxWizard.Helpers;
 using System.Diagnostics;
 using WaxWizard.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -28,14 +29,14 @@ namespace WaxWizard.Controllers
             List<string>? errors;
             if (TempData["LoginModel"] != null)
             {
-                model = JsonConvert.DeserializeObject<LoginViewModel>(TempData["LoginModel"]!.ToString()!);
+                model = JsonSerializer.Deserialize<LoginViewModel>(TempData["LoginModel"]!.ToString()!, JsonDefaults.Options);
 
                 if (TempData["LoginErrors"] != null)
                 {
                     var loginErrors = TempData["LoginErrors"] as string;
                     if (loginErrors != null)
                     {
-                        errors = JsonConvert.DeserializeObject<List<string>>(loginErrors);
+                        errors = JsonSerializer.Deserialize<List<string>>(loginErrors, JsonDefaults.Options);
                         if (errors != null)
                         {
                             foreach (var error in errors)

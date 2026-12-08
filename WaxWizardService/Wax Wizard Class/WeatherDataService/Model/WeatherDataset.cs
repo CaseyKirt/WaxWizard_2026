@@ -1,6 +1,5 @@
 ﻿using Weatherdata.Forecast;
 
-using Weatherdata.Current;
 
 namespace Weatherdata.Dataset
 {

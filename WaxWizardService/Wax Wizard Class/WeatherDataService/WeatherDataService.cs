@@ -1,10 +1,7 @@
-﻿using Newtonsoft.Json.Linq;
+﻿using System.Text.Json.Nodes;
 using NWS.WebClient;
 using Weatherdata.Dataset;
-using Newtonsoft.Json;
 using Weatherdata.Forecast;
- 
-using Weatherdata.Current;
 using Weatherdata.Station;
 using Weatherdata.States;
  
@@ -55,94 +52,33 @@ namespace NWS.WeatherDataService
             //Get the current list of stations for the given latitude and longitude.
             var redirectResponseText = await webClient.GetAsync($"https://api.weather.gov/points/{lat.ToString("0.####")},{lng.ToString("0.####")}");
 
-            //Parse the json response
-            dynamic json = JObject.Parse(redirectResponseText);
-            _timeZoneId = (string?)json.properties.timeZone;
+            var points = Parse(redirectResponseText);
+            _timeZoneId = Text(points["properties"]?["timeZone"]);
 
             //Get the URL of the observation stations from the response
-            var observationStationsUrl = (string)json.properties.observationStations;
+            var observationStationsUrl = Text(points["properties"]?["observationStations"])
+                ?? throw new InvalidDataException("The NWS points response has no observationStations URL.");
 
             //Load the observation stations URL from the API
             var observationResponseText = await webClient.GetAsync(observationStationsUrl);
 
-            //Parse the json response
-            dynamic json2 = JObject.Parse(observationResponseText);
-
-            //The station list is a property in the response called "features"
-            var stations = json2.features;
-
-            //Ensure we have a list of stations
-            if (stations != null && (stations?.Count ?? 0) > 0)
+            //The station list is a property in the response called "features"; use the first station
+            if (Parse(observationResponseText)["features"] is JsonArray stations
+                && stations.OfType<JsonObject>().FirstOrDefault() is { } s)
             {
-                //Loop over the list of stations
-                for (int i = 0; i < (stations?.Count ?? 0); i++)
+                var coordinates = s["geometry"]?["coordinates"];
+                return new WeatherStation
                 {
-                    var s = stations[i];
-
-                    if (s != null)
-                    {
-                        //We have a station. Instantiate a WeatherStation object and fill some properties.
-                        WeatherStation station = new()
-                        {
-                            Name = s.properties.name,
-                            StationIdentifier = s.properties.stationIdentifier,
-                            ElevationInMeters = 0,
-                            Latitude = 0,
-                            Longitude = 0
-                        };
-
-                        if (s.properties.elevation.value != null)
-                        {
-                            station.ElevationInMeters = s.properties.elevation.value;
-                        }
-
-                        if (s.geometry.coordinates[0] != null)
-                        {
-                            station.Longitude = s.geometry.coordinates[0];
-                        }
-
-                        if (s.geometry.coordinates[1] != null)
-                        {
-                            station.Latitude = s.geometry.coordinates[1];
-                        }
-
-                      return station;
-                    }
-
-                }
-
+                    Name = Text(s["properties"]?["name"]),
+                    StationIdentifier = Text(s["properties"]?["stationIdentifier"]),
+                    ElevationInMeters = (decimal)(Number(s["properties"]?["elevation"]?["value"]) ?? 0),
+                    Longitude = (decimal)(Number(coordinates?[0]) ?? 0),
+                    Latitude = (decimal)(Number(coordinates?[1]) ?? 0),
+                };
             }
 
             throw new Exception("No Station Found");
 
-        }
-
-
-
-        /// <summary>
-        /// Gets the current weather conditions for a given latitude and longitude
-        /// </summary>
-        /// <param name="lat">Latitude</param>
-        /// <param name="lng">Longitude</param>
-        /// 		observationStationsUrl	"https://api.weather.gov/gridpoints/MPX/95,83/stations"	string
-        /// <returns>A CurrentConditionsResponse containing current weather data conditions.</returns>
-        public async Task<bool> GetCurrentConditions(double lat, double lng)
-        {
-            WeatherStation _weatherStation = await LocateWeatherStation(lat, lng);
-
-            if (_weatherStation != null)
-            {
-                //Get the current observations for the provided weather station
-                var observationsText = await webClient.GetAsync($"https://api.weather.gov/stations/{_weatherStation.StationIdentifier}/observations/latest");
-
-
-                var currentConditions = CurrentConditions.FromJson(observationsText);
-                //  _weatherDataset.CurrentConditions = JsonConvert.DeserializeObject<CurrentConditions>(observationsText);
-
-               // _weatherDataset.CurrentConditions = currentConditions;
-            }
-   
-            return true;
         }
 
 
@@ -165,9 +101,7 @@ namespace NWS.WeatherDataService
 
                 var observationsText = await webClient.GetAsync($"https://api.weather.gov/stations/{_weatherStation.StationIdentifier}/observations");
 
-                JObject _myobj = JObject.Parse(observationsText);
-
-                JSONtoClass _mapper = new JSONtoClass(_myobj, _timeZoneId);
+                JSONtoClass _mapper = new JSONtoClass(observationsText, _timeZoneId);
 
                 // Send the JSON out to be placed into objects
                 _observationPeriod = _mapper.JSONObservationProcessingEngine();
@@ -195,23 +129,15 @@ namespace NWS.WeatherDataService
             //Get the gridpoint information for the given latitude and longitude.
             var redirectResponseText = await webClient.GetAsync($"https://api.weather.gov/points/{lat.ToString("0.####")},{lng.ToString("0.####")}");
 
-            //Parse the json response
-            //dynamic json = JObject.Parse(redirectResponseText);
-            dynamic json = JsonConvert.DeserializeObject(redirectResponseText);
-
-
-            //Get the forecast Url from the response
-            //var forecastHourly = (string)json.properties.forecastHourly;
-            var forecastHourly = (string)json.properties.forecastGridData;
-            _timeZoneId = (string?)json.properties.timeZone;
+            var points = Parse(redirectResponseText);
+            var forecastHourly = Text(points["properties"]?["forecastGridData"])
+                ?? throw new InvalidDataException("The NWS points response has no forecastGridData URL.");
+            _timeZoneId = Text(points["properties"]?["timeZone"]);
 
             //Load the forecast Url  https://api.weather.gov/gridpoints/MPX/95,83/forecast/hourly
             var forecastResponseText = await webClient.GetAsync(forecastHourly);
 
-            JObject _myobj = JObject.Parse(forecastResponseText);
-
-            
-            JSONtoClass _mapper = new JSONtoClass(_myobj, _timeZoneId);
+            JSONtoClass _mapper = new JSONtoClass(forecastResponseText, _timeZoneId);
 
             // Send the JSON out to be placed into objects
             _forecastPeriod = _mapper.JSONProcessingEngine();
@@ -223,6 +149,15 @@ namespace NWS.WeatherDataService
 
 
 
+
+        private static JsonNode Parse(string json) =>
+            JsonNode.Parse(json) ?? throw new InvalidDataException("The NWS response was empty.");
+
+        private static string? Text(JsonNode? node) =>
+            node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
+        private static double? Number(JsonNode? node) =>
+            node is JsonValue value && value.TryGetValue<double>(out var number) ? number : null;
 
         public double CalculateDistance(double lat1, double long1, double lat2, double long2)
         {

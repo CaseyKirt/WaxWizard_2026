@@ -1,6 +1,5 @@
 ﻿using System.Globalization;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
+using System.Text.Json.Serialization;
 using Wax_Wizard_Class.WeatherDataService.Model.json;
 using WaxRequest.Weather;
 
@@ -99,37 +98,37 @@ namespace Weatherdata.Forecast
 
     public class ValueAtTimeDouble
     {
-        [JsonProperty("validTime")]
+        [JsonPropertyName("validTime")]
         public DateTime ValidTime { get; set; }
 
-        [JsonProperty("value")]
+        [JsonPropertyName("value")]
         public double? Value { get; set; }
     }
 
     public class ValueAtTimeString
     {
-        [JsonProperty("validTime")]
+        [JsonPropertyName("validTime")]
         public DateTime ValidTime { get; set; }
 
-        [JsonProperty("value")]
+        [JsonPropertyName("value")]
         public string? Value { get; set; }
     }
 
     public class ValueAtTimePercentage
     {
-        [JsonProperty("validTime")]
+        [JsonPropertyName("validTime")]
         public DateTime ValidTime { get; set; }
 
-        [JsonProperty("value")]
+        [JsonPropertyName("value")]
         public Int32? Value { get; set; }
     }
 
     public class ValueAtTimeInt
     {
-        [JsonProperty("validTime")]
+        [JsonPropertyName("validTime")]
         public DateTime ValidTime { get; set; }
 
-        [JsonProperty("value")]
+        [JsonPropertyName("value")]
         public Int32? Value { get; set; }
     }
 

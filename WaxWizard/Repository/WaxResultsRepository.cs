@@ -250,7 +250,7 @@ namespace WaxWizard.Repository
 
         private async Task AddToCache()
         {
-            _jsondata = Newtonsoft.Json.JsonConvert.SerializeObject(_WaxRecModel);
+            _jsondata = System.Text.Json.JsonSerializer.Serialize(_WaxRecModel, WaxWizard.Helpers.JsonDefaults.Options);
 
             await _resultscache.CacheJsonData(_request, _jsondata);
 
@@ -269,7 +269,7 @@ namespace WaxWizard.Repository
             }
             else
             {
-                _WaxRecModel = Newtonsoft.Json.JsonConvert.DeserializeObject<WaxRecommendationViewModel>(_jsonfromcache);
+                _WaxRecModel = System.Text.Json.JsonSerializer.Deserialize<WaxRecommendationViewModel>(_jsonfromcache, WaxWizard.Helpers.JsonDefaults.Options);
                 return true;
             }
              

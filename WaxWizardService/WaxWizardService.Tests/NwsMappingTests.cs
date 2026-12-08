@@ -1,4 +1,4 @@
-using Newtonsoft.Json.Linq;
+using System.Text.Json.Nodes;
 using Wax_Wizard_Class.WeatherDataService.Model.json;
 using WaxWizard_Service.Helpers;
 using Xunit;
@@ -13,17 +13,17 @@ public class NwsMappingTests
 {
     private const string Chicago = "America/Chicago";
 
-    private static JObject Grid() => JObject.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "gridpoint-MPX.json")));
+    private static JsonNode Grid() => JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "gridpoint-MPX.json")))!;
 
     // Every value of a field in the raw JSON, expanded to hours when the mapper expands them.
-    private static List<(DateTimeOffset Start, double Value)> Raw(JObject grid, string field, bool hourly) =>
-        grid["properties"]![field]!["values"]!.OfType<JObject>()
-            .Where(v => v["value"]!.Type != JTokenType.Null)
+    private static List<(DateTimeOffset Start, double Value)> Raw(JsonNode grid, string field, bool hourly) =>
+        grid["properties"]![field]!["values"]!.AsArray().OfType<JsonObject>()
+            .Where(v => v["value"] is not null)
             .SelectMany(v =>
             {
-                var (start, length) = NwsValidTime.Parse((string)v["validTime"]!);
+                var (start, length) = NwsValidTime.Parse(v["validTime"]!.GetValue<string>());
                 var hours = hourly ? Math.Max(1, (int)Math.Round(length.TotalHours)) : 1;
-                return Enumerable.Range(0, hours).Select(h => (start.AddHours(h), (double)v["value"]!));
+                return Enumerable.Range(0, hours).Select(h => (start.AddHours(h), v["value"]!.GetValue<double>()));
             }).ToList();
 
     private static DateTime Local(DateTimeOffset time) =>
@@ -32,10 +32,10 @@ public class NwsMappingTests
     [Fact]
     public void Fixture_uses_the_field_names_and_units_the_mapper_expects()
     {
-        var properties = (JObject)Grid()["properties"]!;
+        var properties = Grid()["properties"]!.AsObject();
         foreach (var (field, unit) in JSONtoClass.ExpectedUnits)
         {
-            Assert.True(properties[field] is JObject, $"NWS response has no '{field}' field.");
+            Assert.True(properties[field] is JsonObject, $"NWS response has no '{field}' field.");
             Assert.Equal(unit, (string?)properties[field]!["uom"]);
         }
     }
@@ -101,7 +101,7 @@ public class NwsMappingTests
     [Fact]
     public void Decimal_snowfall_and_missing_values_are_handled()
     {
-        var json = JObject.Parse("""
+        var json = JsonNode.Parse("""
             { "properties": {
                 "snowfallAmount": { "uom": "wmoUnit:mm", "values": [
                     { "validTime": "2026-12-08T06:00:00+00:00/PT6H", "value": 5.08 },
@@ -121,7 +121,7 @@ public class NwsMappingTests
     [Fact]
     public void An_unexpected_unit_is_rejected()
     {
-        var json = JObject.Parse("""
+        var json = JsonNode.Parse("""
             { "properties": { "temperature": { "uom": "wmoUnit:degF", "values": [
                 { "validTime": "2026-12-08T06:00:00+00:00/PT1H", "value": 30 } ] } } }
             """);
