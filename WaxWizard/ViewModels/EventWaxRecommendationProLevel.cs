@@ -69,9 +69,9 @@ namespace WaxWizard.ViewModels
                 {
                     case >= 0 and < 30:
                         return _statement = "Not recommended";
-                    case >= 30 and < 50:
+                    case >= 30 and < 40:
                         return _statement = "Low confidence";
-                    case >= 30 and < 60:
+                    case >= 40 and < 60:
                         return _statement = "Some confidence";
                     case >= 60 and < 80:
                         return _statement = "Confident";

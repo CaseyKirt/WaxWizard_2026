@@ -187,7 +187,29 @@ namespace Wax_Wizard
 
             _waxRec4UI.Pro.Additive = _waxselectmodel.Pro.Additive.AdditiveRec(_waxscorecard, WaxRecType.pro);
 
+            // Base prep is always used, so it stays at 100%. The glide waxes share one 100% between them:
+            // each shows its share of how sure we are, rather than separate scores that can add up past 100.
+            ShareConfidence(_waxRec4UI.Pro.Series00, _waxRec4UI.Pro.Series10, _waxRec4UI.Pro.Series20,
+                _waxRec4UI.Pro.Series30, _waxRec4UI.Pro.Series40);
+            _waxRec4UI.Pro.SeriesBasePrep.Confidence = 100;
+        }
 
+        /// <summary>
+        /// Scales the waxes' confidence so together they total exactly 100 (largest remainder rounding).
+        /// Leaves them unchanged when none of them scored.
+        /// </summary>
+        public static void ShareConfidence(params WaxRecRecord?[] waxes)
+        {
+            var scored = waxes.Where(x => x is not null).Select(x => x!).ToList();
+            var total = scored.Sum(x => Math.Max(0, x.Confidence ?? 0));
+            if (total <= 0) return;
+
+            var shares = scored.Select(x => Math.Max(0, x.Confidence ?? 0) * 100.0 / total).ToList();
+            var rounded = shares.Select(x => (int)Math.Floor(x)).ToList();
+            var left = 100 - rounded.Sum();
+            foreach (var i in Enumerable.Range(0, shares.Count).OrderByDescending(i => shares[i] - rounded[i]).Take(left))
+                rounded[i]++;
+            for (var i = 0; i < scored.Count; i++) scored[i].Confidence = rounded[i];
         }
 
 

@@ -137,7 +137,7 @@ namespace Wax_Wizard.Wax_Logic
                 if (TempAtStart == 38)
                 { myWaxRecord.Confidence = confidenceLevels[2]; }
 
-                if (TempAtStart > 39)
+                if (TempAtStart >= 39)
                 { myWaxRecord.Confidence = confidenceLevels[3]; }
 
             }
