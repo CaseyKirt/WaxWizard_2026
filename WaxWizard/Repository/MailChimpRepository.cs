@@ -31,8 +31,7 @@ namespace WaxWizard.Repository
                 // Set the request URL
                 var url = $"https://us17.api.mailchimp.com/3.0/lists/{listId}/members";
 
-                // Enable TLS 1.2
-                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                // HttpClient negotiates TLS 1.2 or newer itself; ServicePointManager no longer has any effect.
 
                 // Set up authentication (API key in basic auth format)
                 var authenticationString = $"anystring:{apiKey}";
