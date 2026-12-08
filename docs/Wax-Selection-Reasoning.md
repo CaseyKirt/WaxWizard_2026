@@ -109,6 +109,8 @@ These are the standard meteorological categories, in eighths of the sky covered 
 | Mostly cloudy | 5–7/8 | None |
 | Overcast | 8/8 | None (default) |
 
+For live forecasts, the average forecast cloud cover over the race is rounded to eighths: 0–6% clear, 7–31% mostly sunny, 32–56% partly sunny, 57–93% mostly cloudy, and 94–100% overcast. If there is no sky data, the sky counts as overcast, so a missing forecast never adds a warmer vote.
+
 ## Banding the total
 
 | Vote total | Result |

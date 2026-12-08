@@ -83,6 +83,25 @@ namespace Scorecard.Model
             _ => "Overcast (8/8)",
         };
 
+        /// <summary>
+        /// Converts a forecast cloud-cover percentage to a sky category by rounding to eighths (oktas):
+        /// 0-6% clear, 7-31% mostly clear, 32-56% partly cloudy, 57-93% mostly cloudy, 94-100% overcast.
+        /// No data counts as overcast, so a missing forecast never adds a warmer vote.
+        /// </summary>
+        public static SkyCondition FromCloudPercent(double? percent)
+        {
+            if (percent is null) return SkyCondition.Overcast;
+            int oktas = (int)Math.Round(Math.Clamp(percent.Value, 0, 100) / 12.5, MidpointRounding.AwayFromZero);
+            return oktas switch
+            {
+                0 => SkyCondition.Clear,
+                <= 2 => SkyCondition.MostlyClear,
+                <= 4 => SkyCondition.PartlyCloudy,
+                <= 7 => SkyCondition.MostlyCloudy,
+                _ => SkyCondition.Overcast,
+            };
+        }
+
         // Full sun on the snow: clear or mostly clear.
         public static bool IsSunny(this SkyCondition sky) => sky <= SkyCondition.MostlyClear;
 

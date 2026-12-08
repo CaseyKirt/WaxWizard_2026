@@ -132,8 +132,8 @@ namespace Wax_Wizard_Class.Wax_Logic
             _scorecard.WarmestTemp72HoursBeforeEvent.Value = CalcWarmestTemp72HoursBeforeEvent();
             _scorecard.ChanceOfHighWindGusts8BeforeEvent.Value = CalcWindGusts8HoursBeforeEvent();
 
-            // The forecast gives no sky-condition input of its own; clear skies around the start count as sunny.
-            _scorecard.Sky.Value = _scorecard.PossibleUV.Value ? SkyCondition.Clear : SkyCondition.Overcast;
+            // Average forecast cloud cover over the race, in the five meteorological sky categories.
+            _scorecard.Sky.Value = SkyConditionText.FromCloudPercent(ForecastCloudCoverDuringRace());
 
         }
 
@@ -220,6 +220,19 @@ namespace Wax_Wizard_Class.Wax_Logic
 
 
 
+        }
+
+        /// <summary>
+        /// Average forecast cloud cover (%) over the race. Falls back to the value at the start
+        /// when the forecast has no periods after the start; null when there is no sky data at all.
+        /// </summary>
+        public double? ForecastCloudCoverDuringRace()
+        {
+            var during = _weather?.Forecast?._periodLimits?._afterEventStart?._skycover;
+            if (during is not null && (during.PeriodCount ?? 0) > 0)
+                return during.PeriodAve;
+
+            return _weather?.Forecast?._periodLimits?._upToEventStart?._skycover?.EndValue;
         }
 
         public bool CalcCloudlessNightBeforeEvent()
