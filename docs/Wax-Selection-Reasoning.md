@@ -198,11 +198,19 @@ The top tier is called **Race level** (it used to be "Professional level").
 
 ## How the results are shown
 
+**Page order:** the event, then the weather (conditions in a simulation), then Our Pick, then the race comments that back it up, then the wax tabs. The reader sees what the day looks like, then what to wax, then why.
+
 The live results and the simulation results share one summary, "Our Pick":
 
 1. **A verdict line.** It says how far the conditions moved the choice and why, for example "One step colder than the temperature alone suggests, mainly because of new snow and dry air." It names up to three reasons from the winning side. When nothing moves the wax, it says so, or that the colder and warmer reasons balance out.
 2. **Both picks.** The recreational wax (the single wax on the Recreational Level tab, for example HS 20) and the race wax (the glide wax with the highest race-level certainty, for example Thunderbolt Plus 20). The simulation fills in race-level waxes only, so it shows just the race pick.
 3. **A range bar.** It shows the recommended series' stated range (the number in its name ±10°F), with a mark for the start temperature. In a simulation there's also a mark for the temperature 4 hours later.
+
+4. **A "Why?" pop-up** beside the race wax. It lists the reasons to go colder and to go warmer, each with its vote (for example −2 for new snow in the last 4 hours), then the total and what it decided, then notes that didn't vote. It uses the short plain labels, and opens on a tap so it works on phones.
+
+**Wax ranges on the tabs:** each glide wax shows "Best from …" under its name, using the same rule: the number in the name ±10°F (HS 30: 20°F to 40°F). Base prep and the additive have no temperature, so they get no range. The Recreational tab adds a tip explaining the rule, so customers can check a wax against their race temperature themselves.
+
+**Times:** start times show as hours and minutes. When a time comes from the server's clock (a quick search with no date, and the "Weather Forecast As Of" stamp), the page shows it in the visitor's own time zone. A scheduled event keeps its own start time, which is the time at the venue.
 
 The simulation page also groups the reasons into two columns (go colder, go warmer), each with its weight, followed by the total and any notes.
 
@@ -211,6 +219,7 @@ The simulation page also groups the reasons into two columns (go colder, go warm
 ## Known limits and future work
 
 - **Southern-hemisphere seasons aren't handled.** The months assume a northern-hemisphere ski season.
+- **A quick search with no date uses the server's "now".** The forecast runs for the server's current time, which is only off if the server sits in a different time zone from the venue.
 - **Live forecasts can't know the course.** Shaded sections and man-made snow are assumed off until there's a way to record them per venue.
 - **Factors that aren't scored yet:**
   - event on a lake, which keeps the snow slightly warmer;
