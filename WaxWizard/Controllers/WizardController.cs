@@ -44,44 +44,6 @@ namespace WaxWizard.Controllers
 
         
         [AllowAnonymous]
-        [HttpPost]
-        public async Task<IActionResult> EmailSignUp(string? FirstName, string? LastName, string EmailAddress, [FromServices] IConfiguration configuration)
-        {
-            bool retval = false;
-
-            if (string.IsNullOrEmpty(EmailAddress))
-            {
-                ViewBag.ErrorMessage2 = "Please enter a email address.";
-
-                ViewBag.FirstName = FirstName;
-                ViewBag.LastName = LastName;
-                ViewBag.EmailAddress = EmailAddress;
-                // Error return to page
-                return await ReturntoPage();
-            }
-
-            MailChimpRepository mailChimpAPI = new (configuration);
-            MailChimpNewsletterModel model = new ();
-            model.FirstName = FirstName ?? string.Empty;    
-            model.LastName = LastName ?? string.Empty;
-            model.EmailAddress = EmailAddress;
-
-            retval = await mailChimpAPI.MailChimpAdd(model);
-
-            if (retval == false)
-            {
-                // Populate the view with data
-                ViewBag.ErrorMessage2 = "Error connecting to newsletter api";
-
-            }
-            // Build drop down for view
-            ViewBag.States = _statesDropdownHelper.SnowStatesListShortName();
-            
-            return View("~/Views/Wizard/EventList.cshtml", await _wizardrepository.GetEventList7Days());
-
-        }
-
-        [AllowAnonymous]
         [HttpGet]
         [Route("Wizard/ShopEventList")] // Optional route if default routing is not used
         public async Task<IActionResult> ShopEventList(Guid ShopGuid)
