@@ -1,4 +1,4 @@
-﻿@using Scorecard.Model;
+@using Scorecard.Model;
 @model ScorecardManualModel;
 
 @{
@@ -27,12 +27,16 @@
                     <label asp-for="RecType" class="control-label">Recommendation level</label>
                     <select asp-for="RecType" class="form-control" asp-items="ViewBag.RecTypes"></select>
                 </div>
+                <div class="form-group">
+                    <label asp-for="EventStartTime" class="control-label">Start time</label>
+                    <input asp-for="EventStartTime" class="form-control" type="time" asp-format="{0:HH:mm}" />
+                </div>
             </div>
         </fieldset>
 
         <fieldset class="sim-section">
-            <legend>Temperature and humidity</legend>
-            <div class="sim-grid">
+            <legend>Temperature, humidity and sun</legend>
+            <div class="sim-grid sim-grid-top">
                 <div class="form-group">
                     <label asp-for="Temperature" class="control-label">At the start (°F)</label>
                     <input asp-for="Temperature" class="form-control" type="number" />
@@ -51,8 +55,33 @@
                 <div class="form-group">
                     <label asp-for="Humidity" class="control-label">Humidity (%)</label>
                     <input asp-for="Humidity" class="form-control" type="number" min="0" max="100" />
+                    <small class="sim-hint">80%+ leans warmer · under 50% leans colder</small>
                     <span asp-validation-for="Humidity" class="text-danger"></span>
                 </div>
+                <div class="form-group">
+                    <label asp-for="Sky" class="control-label">Sky cover during the event</label>
+                    <select asp-for="Sky" class="form-control" asp-items="ViewBag.Sky"></select>
+                    <small class="sim-hint">Eighths of the sky covered by cloud</small>
+                </div>
+                <div class="form-group">
+                    <label asp-for="WarmestTemp72HoursBefore" class="control-label">Warmest, last 72 h (°F)</label>
+                    <input asp-for="WarmestTemp72HoursBefore" class="form-control" type="number" />
+                    <small class="sim-hint">34°F+ means a thaw has rounded off new snow</small>
+                </div>
+                <div class="form-group sim-grid-check">
+                    <label class="sim-check"><input asp-for="ShadedCourse" /> <span>Course is mostly shaded (forest, north-facing)</span></label>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="sim-section">
+            <legend>Wind and weather</legend>
+            <div class="sim-checks">
+                <label class="sim-check"><input asp-for="SustainedWind" /> <span>Steady wind before the start</span></label>
+                <label class="sim-check"><input asp-for="WindGusts" /> <span>Strong gusts (15+ mph) in the last 4 h</span></label>
+                <label class="sim-check"><input asp-for="ClearNightBefore" /> <span>Clear night before the event</span></label>
+                <label class="sim-check"><input asp-for="RainDuringEvent" /> <span>Rain during the event</span></label>
+                <label class="sim-check"><input asp-for="IcyTrack" /> <span>Icy track (thaw or rain, then refreeze)</span></label>
             </div>
         </fieldset>
 

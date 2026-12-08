@@ -1,4 +1,4 @@
-﻿using Elfie.Serialization;
+using Elfie.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Mono.TextTemplating;
@@ -214,7 +214,7 @@ namespace WaxWizard.Controllers
             {
                 // Zip code will take priority over city and state if they all exist
                 // city and state are blank must be a zip code entered
-                // city and stare are prefered over Zip so this is why we check Zip last
+                // city and state are preferred over Zip so this is why we check Zip last
 
                 if (_inputSanitation.ZipCodeSanitation(ZipCode).sucsess == true)
                 {

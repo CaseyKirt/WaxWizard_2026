@@ -1,4 +1,4 @@
-﻿using Wax_Wizard.Model;
+using Wax_Wizard.Model;
  
 namespace Scorecard.Model
 {
@@ -39,6 +39,55 @@ namespace Scorecard.Model
 
         public int ColdestTemp8HoursBefore { get; set; }
 
+        public SkyCondition Sky { get; set; } = SkyCondition.Overcast;
+
+        public bool ShadedCourse { get; set; }
+
+        // Local start time of the event. The race is assumed to run 4 hours from here.
+        public TimeOnly EventStartTime { get; set; } = new TimeOnly(10, 0);
+
+        // Factors the live forecast calculates, entered by hand for a simulation.
+        public int WarmestTemp72HoursBefore { get; set; }
+
+        public bool SustainedWind { get; set; }
+
+        public bool WindGusts { get; set; }
+
+        public bool ClearNightBefore { get; set; }
+
+        public bool RainDuringEvent { get; set; }
+
+        public bool IcyTrack { get; set; }
+
+    }
+
+    // Sky cover in the standard meteorological categories (eighths of the sky covered by cloud, "oktas").
+    // Sun warms the snow surface above the air temperature, so the clearer the sky the more it matters.
+    public enum SkyCondition
+    {
+        Clear = 0,          // Sunny / clear,        0/8
+        MostlyClear = 1,    // Mostly sunny,         1–2/8
+        PartlyCloudy = 2,   // Partly sunny/cloudy,  3–4/8
+        MostlyCloudy = 3,   // Mostly cloudy,        5–7/8
+        Overcast = 4,       // Cloudy / overcast,    8/8
+    }
+
+    public static class SkyConditionText
+    {
+        public static string Label(this SkyCondition sky) => sky switch
+        {
+            SkyCondition.Clear => "Sunny / clear (0/8)",
+            SkyCondition.MostlyClear => "Mostly sunny (1–2/8)",
+            SkyCondition.PartlyCloudy => "Partly sunny (3–4/8)",
+            SkyCondition.MostlyCloudy => "Mostly cloudy (5–7/8)",
+            _ => "Overcast (8/8)",
+        };
+
+        // Full sun on the snow: clear or mostly clear.
+        public static bool IsSunny(this SkyCondition sky) => sky <= SkyCondition.MostlyClear;
+
+        // Enough sun to round off new crystals: partly cloudy or clearer.
+        public static bool HasSun(this SkyCondition sky) => sky <= SkyCondition.PartlyCloudy;
 
     }
 }

@@ -1,0 +1,142 @@
+# Wax selection reasoning
+
+How the Wax Wizard decides whether to stay with the wax for the temperature, go harder (colder) or go softer (warmer), and why.
+
+The logic lives in `WaxWizardService/Wax Wizard Class/Wax Logic/WaxScorecard.cs` (`ProcessResults`). Tests are in `WaxWizardService.Tests/ScorecardVoteTests.cs`.
+
+## Core principles
+
+1. **The colder the snow, the harder the wax.** The start temperature picks the base series:
+
+   | Series | Range (°F) |
+   |---|---|
+   | HS 00 | −30 to 4 |
+   | HS 10 | 4 to 14 |
+   | HS 20 | 14 to 26 |
+   | HS 30 | 26 to 36 |
+   | HS 40 | 36 and up |
+
+   Everything else nudges that choice colder or warmer.
+
+2. **New snow needs harder wax, until it transforms.** Fresh crystals are sharp and abrasive. They round off ("transform") through warmth, sun (UV), wind, time and skier traffic. Near freezing that takes hours. Below about 15°F it can take days.
+
+3. **Grooming matters as much as the time the snow fell.**
+   - Snow from 8 to 48 hours before the start gets milled and packed into the trail by the groomer, so it loses most of its bite.
+   - Snow that falls after grooming (the last 8 hours) or during the race sits loose on top of the hard pack, sharp and untouched.
+
+4. **Man-made snow is dense, icy and sharp,** and it stays that way longer than natural snow.
+
+5. **Humidity shifts the snow's behaviour.** Moist air (80% or more) puts a thin film of water on the crystals, so the snow behaves warmer than the thermometer says. Dry air (under 50%) keeps the crystals sharp, so the snow behaves colder.
+
+6. **Sun warms the snow surface above the air temperature.** In the mid-20s °F, strong sun can loosen the snow even below freezing. It only matters if:
+   - the sky is clear enough;
+   - the course isn't shaded;
+   - the race runs while the sun is high.
+
+7. **Contaminants are a dirt problem, not a hardness problem.** Road crossings, sap, pine needles and pollen are handled with an additive or a dirt-resistant wax, not by changing the series.
+
+8. **The risk is asymmetric, so lean cold.** A cold wax on warm snow is just slower. A warm wax on cold snow is a disaster: soft wax gets abraded and drags. There are also more reasons to go colder than warmer. So the scoring takes less evidence to go colder than to go warmer.
+
+## Why banded scoring instead of fine-grained ratings
+
+The inputs are coarse: forecast snowfall in whole inches, a three-way temperature trend (falling, steady, rising), sky categories and yes/no flags. Precise per-factor weights or percentages would suggest more accuracy than the data has. Instead, each influence casts a small weighted **vote**, and the total is mapped to a few **bands**. This is simple enough to explain line by line in the Reasons table and honest about the data's resolution.
+
+## The votes
+
+Negative votes mean harder (colder) wax; positive votes mean softer (warmer) wax.
+
+### Has the new snow transformed?
+
+This is checked first, because it decides how much new snow counts. The snow counts as transforming if either of these holds and deep cold doesn't outweigh it:
+
+- the warmest temperature in the last 72 hours reached 34°F or more;
+- there is sun on the snow (partly cloudy or clearer, course not shaded) at 20°F or warmer.
+
+A coldest temperature of −10°F or lower in the 8 hours before the start counts against transformation.
+
+### New snow
+
+Only the strongest window counts; the windows don't add up.
+
+| Window | Where the snow is | Vote | If transforming |
+|---|---|---|---|
+| During the race, last 4 h, 4–8 h | Loose on top of the groomed track | **−2** | −1 |
+| 8–24 h, 24–48 h | Milled in by grooming | **−1** | 0 (noted only) |
+| 48–72 h | Old and groomed | −1, only below 15°F | 0 |
+
+### Other reasons to go colder
+
+| Factor | Vote |
+|---|---|
+| Man-made snow | −2 |
+| Icy track (rain or melt, then refreezing) | −2 |
+| Temperature falling during the event | −1 |
+| Sustained wind before the start | −1 |
+| Strong wind gusts in the 4 hours before | −1 |
+| Clear night before the event (radiational cooling) | −1 |
+| Humidity under 50% | −1 |
+
+### Reasons to go warmer
+
+Each of these is worth at most +1.
+
+| Factor | Vote |
+|---|---|
+| Temperature rising during the event | +1 |
+| Rain during the event | +1 |
+| Humidity 80% or more | +1 |
+| Full sun (see below) | +1 |
+| Heavy skier traffic (500+ skiers) at 25°F or warmer | +1 |
+
+The full-sun vote needs all of these:
+
+- a clear or mostly clear sky (0–2/8 cloud cover);
+- a start temperature of 22–31°F;
+- a course that isn't shaded;
+- at least 2 of the race's 4 hours between 10:00 and 15:00, which in practice means a start from 08:00 to 13:00.
+
+Outside the strong-sun window, the Reasons table notes the sun but it doesn't vote.
+
+### Sky cover categories
+
+These are the standard meteorological categories, in eighths of the sky covered by cloud (oktas).
+
+| Option | Cloud cover | Effect |
+|---|---|---|
+| Sunny / clear | 0/8 | Full sun and helps transform new snow |
+| Mostly sunny | 1–2/8 | Full sun and helps transform new snow |
+| Partly sunny | 3–4/8 | Helps transform new snow only |
+| Mostly cloudy | 5–7/8 | None |
+| Overcast | 8/8 | None (default) |
+
+## Banding the total
+
+| Vote total | Result |
+|---|---|
+| −3 or lower | Strong case for colder (−2) |
+| −1 to −2 | One step colder (−1) |
+| 0 to +1 | Stay with the wax for the temperature (0) |
+| +2 or higher | One step warmer (+1) |
+
+A lone warmer reason (+1) is not enough to go warmer; it takes two. Any net colder vote goes colder. That is the asymmetric-risk rule in action.
+
+Every vote appears in the Reasons table with its weight, for example "(−2) Loose, sharp crystals…", followed by a final row with the total and the verdict.
+
+## Professional-level certainty
+
+- The glide waxes share 100% certainty between them. The split uses largest-remainder rounding, so the shares always add to exactly 100.
+- Base prep is a separate step and always shows 100%.
+- The certainty percentages are a guide, not a guarantee.
+
+## Known limits and future work
+
+- **The wax series act only on the direction of the result.** −2 currently means "one series colder", the same as −1. Going two series colder would need changes in the series classes.
+- **There's no "last groomed" time yet.** The 8-hour grooming split is a typical stand-in. Now that the start time exists, a groomed-at time could set the split per race.
+- **The event date isn't used yet.** Sun strength also depends on the season: March sun is far stronger than December sun.
+- **Live forecast mapping has gaps:**
+  - The 0–4 h and 4–8 h snow windows read the same forecast value.
+  - Snow during the event comes from total precipitation, so rain is counted as snow.
+- **Factors that aren't scored yet:**
+  - event on a lake, which keeps the snow slightly warmer;
+  - event competitiveness;
+  - per-discipline adjustments.

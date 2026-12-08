@@ -25,3 +25,7 @@ dotnet test FastWax.slnx
 
 The website reads its database connection from `ConnectionStrings:DefaultConnection`. Keep real credentials out of
 this repository: use `dotnet user-secrets` on development machines and the host's settings on the server.
+
+## Wax selection reasoning
+
+How the Wizard picks harder or softer wax, and why: [docs/Wax-Selection-Reasoning.md](docs/Wax-Selection-Reasoning.md).

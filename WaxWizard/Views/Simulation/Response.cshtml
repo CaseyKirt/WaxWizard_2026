@@ -1,4 +1,4 @@
-﻿@using Scorecard.Model;
+@using Scorecard.Model;
 
 @model WaxWizard.ViewModels.WaxRecommendationViewModel
 
@@ -36,6 +36,10 @@
                    ["SnowDuringEvent"] = inputs.SnowDuringEvent.ToString(), ["Snow4HoursBefore"] = inputs.Snow4HoursBefore.ToString(),
                    ["Snow8to4HoursBefore"] = inputs.Snow8to4HoursBefore.ToString(), ["Snow24to8HoursBefore"] = inputs.Snow24to8HoursBefore.ToString(),
                    ["Snow48to25HoursBefore"] = inputs.Snow48to25HoursBefore.ToString(), ["Snow72to48HoursBefore"] = inputs.Snow72to48HoursBefore.ToString(),
+                   ["Sky"] = ((int)inputs.Sky).ToString(), ["ShadedCourse"] = inputs.ShadedCourse.ToString(), ["EventStartTime"] = inputs.EventStartTime.ToString("HH:mm"),
+                   ["WarmestTemp72HoursBefore"] = inputs.WarmestTemp72HoursBefore.ToString(), ["SustainedWind"] = inputs.SustainedWind.ToString(),
+                   ["WindGusts"] = inputs.WindGusts.ToString(), ["ClearNightBefore"] = inputs.ClearNightBefore.ToString(),
+                   ["RainDuringEvent"] = inputs.RainDuringEvent.ToString(), ["IcyTrack"] = inputs.IcyTrack.ToString(),
                })">Adjust inputs</a>
         }
         <a class="btn" asp-controller="Simulation" asp-action="Index">New simulation</a>
@@ -46,11 +50,12 @@
         <section class="sim-section">
             <h2 class="sim-heading">Conditions</h2>
             <div class="sim-stats">
-                <div class="sim-stat"><span class="sim-stat-label">Event</span><span class="sim-stat-value">@inputs.EventType · @inputs.Discipline</span></div>
+                <div class="sim-stat"><span class="sim-stat-label">Event</span><span class="sim-stat-value">@inputs.EventType · @inputs.Discipline <small>(starts @inputs.EventStartTime.ToString("HH:mm"))</small></span></div>
                 <div class="sim-stat"><span class="sim-stat-label">Start temperature</span><span class="sim-stat-value">@inputs.Temperature°F <small>(@Trend(inputs) to @inputs.TemperatureDuringEvent°F)</small></span></div>
-                <div class="sim-stat"><span class="sim-stat-label">Humidity</span><span class="sim-stat-value">@inputs.Humidity%</span></div>
+                <div class="sim-stat"><span class="sim-stat-label">Humidity</span><span class="sim-stat-value">@inputs.Humidity% <small>(@(inputs.Humidity >= 80 ? "leans warmer" : inputs.Humidity < 50 ? "leans colder" : "neutral"))</small></span></div>
                 <div class="sim-stat"><span class="sim-stat-label">New snow (72 h)</span><span class="sim-stat-value">@NewSnow(inputs)″</span></div>
-                <div class="sim-stat"><span class="sim-stat-label">Wax modifier score</span><span class="sim-stat-value">@Model.ScorecardResults.waxmodifiertotalscore</span></div>
+                <div class="sim-stat"><span class="sim-stat-label">Sky</span><span class="sim-stat-value">@inputs.Sky.Label()@(inputs.ShadedCourse ? " (shaded)" : "")</span></div>
+                <div class="sim-stat"><span class="sim-stat-label">Colder / warmer votes</span><span class="sim-stat-value">@(Model.ScorecardResults.waxvotes > 0 ? "+" : "")@Model.ScorecardResults.waxvotes <small>(@(Model.ScorecardResults.waxmodifier < 0 ? "go colder" : Model.ScorecardResults.waxmodifier > 0 ? "go warmer" : "stay at temp"))</small></span></div>
             </div>
         </section>
     }

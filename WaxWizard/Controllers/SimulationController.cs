@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Wax_Wizard.Model;
@@ -30,7 +30,7 @@ namespace WaxWizard.Controllers
             // A first visit starts from a cold, dry day: 5°F, 70% humidity, no new snow.
             var model = Request.Query.Count > 0 && inputs is not null
                 ? inputs
-                : new ScorecardManualModel { Temperature = 5, TemperatureDuringEvent = 5, Humidity = 70 };
+                : new ScorecardManualModel { Temperature = 5, TemperatureDuringEvent = 5, Humidity = 70, WarmestTemp72HoursBefore = 10 };
             ModelState.Clear();
             return View("~/Views/Simulation/Simulator.cshtml", model);
         }
@@ -48,7 +48,8 @@ namespace WaxWizard.Controllers
 
         int Snow24to8HoursBefore, int Snow48to25HoursBefore, int Snow72to48HoursBefore, 
         
-        int TempSwing, int ColdestTemp8HoursBefore)
+        int TempSwing, int ColdestTemp8HoursBefore, int Sky, bool ShadedCourse, TimeOnly? EventStartTime,
+        int? WarmestTemp72HoursBefore, bool SustainedWind, bool WindGusts, bool ClearNightBefore, bool RainDuringEvent, bool IcyTrack)
 
         {
             ScorecardManualModel _model = new ScorecardManualModel();
@@ -71,6 +72,15 @@ namespace WaxWizard.Controllers
                 _model.Snow48to25HoursBefore = Snow48to25HoursBefore;
                 _model.Snow72to48HoursBefore = Snow72to48HoursBefore;
                 _model.ColdestTemp8HoursBefore = ColdestTemp8HoursBefore;
+                _model.Sky = Enum.IsDefined(typeof(SkyCondition), Sky) ? (SkyCondition)Sky : SkyCondition.Overcast;
+                _model.ShadedCourse = ShadedCourse;
+                _model.EventStartTime = EventStartTime ?? new TimeOnly(10, 0);
+                _model.WarmestTemp72HoursBefore = WarmestTemp72HoursBefore ?? Math.Max(Temperature, TemperatureDuringEvent);
+                _model.SustainedWind = SustainedWind;
+                _model.WindGusts = WindGusts;
+                _model.ClearNightBefore = ClearNightBefore;
+                _model.RainDuringEvent = RainDuringEvent;
+                _model.IcyTrack = IcyTrack;
 
                 if (Temperature == TemperatureDuringEvent)
                     { _model.TempSwing = eTempTrend.stable; }
@@ -117,6 +127,9 @@ namespace WaxWizard.Controllers
             ViewBag.RecTypes = new SelectList(Enum.GetValues(typeof(WaxRecType))
                        .Cast<WaxRecType>()
                        .Select(x => new { Id = (int)x, Name = Capitalize(x.ToString()) }), "Id", "Name");
+
+            ViewBag.Sky = new SelectList(Enum.GetValues<SkyCondition>()
+                       .Select(x => new { Id = (int)x, Name = x.Label() }), "Id", "Name");
         }
 
         // The enum names are lower case (recreational, amateur, pro); show them as "Recreational" etc.

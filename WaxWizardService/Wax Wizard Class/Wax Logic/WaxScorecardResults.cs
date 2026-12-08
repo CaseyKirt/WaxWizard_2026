@@ -1,4 +1,4 @@
-﻿
+
 using Wax_Wizard;
 using Wax_Wizard.Model;
 using Wax_Wizard_Class.Wax_Logic.Wax;
@@ -20,6 +20,9 @@ namespace Wax_Wizard_Class.Wax_Logic
 
         public int waxmodifiertotalscore { get; set; } = 0;
 
+        // Sum of the weighted colder (-) and warmer (+) votes before they are banded into waxmodifier.
+        public int waxvotes { get; set; } = 0;
+
         public int humiditymodifier { get; set; } = 0;
 
         public int snowmodifier { get; set; } = 0;
@@ -36,7 +39,7 @@ namespace Wax_Wizard_Class.Wax_Logic
 
         public eTempTrend TempSwing { get; set; } = eTempTrend.stable;
 
-        public eAdditveType AdditiveType { get; set; } = eAdditveType.none;
+        public eAdditiveType AdditiveType { get; set; } = eAdditiveType.none;
 
         public WaxRecType waxrectype { get; set; } = WaxRecType.amateur;
 

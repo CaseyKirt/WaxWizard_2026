@@ -1,4 +1,4 @@
-﻿using NWS.WeatherDataService;
+using NWS.WeatherDataService;
 using Weatherdata.Dataset;
 using WaxWizard_Service.Request;
 using WaxWizard_Service.Response;
@@ -19,7 +19,7 @@ namespace Wax_Wizard
 
         private WaxServiceRequest? _request;
         
-        private WeatherDataService? _weatherDataService; // object to access and recieve weather data
+        private WeatherDataService? _weatherDataService; // object to access and receive weather data
         
         private WeatherForecast? _weatherservice; // object to access the weather service
                 
@@ -43,7 +43,7 @@ namespace Wax_Wizard
         {
             _request = _Request;
 
-            if (_request.GetWeatherdata == WaxServiceRequest.RetriveWeatherData.live)
+            if (_request.GetWeatherdata == WaxServiceRequest.RetrieveWeatherData.live)
             {
 
                 

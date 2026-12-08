@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Wax_Wizard.Model
 {
@@ -61,7 +61,7 @@ namespace Wax_Wizard.Model
 
             public enum eTempTrend { sinking, stable, rising }
 
-            public enum eAdditveType {none, molybdenum_warm, molybdenum_cold, graphite_warm, graphite_cold }
+            public enum eAdditiveType {none, molybdenum_warm, molybdenum_cold, graphite_warm, graphite_cold }
    
 
    

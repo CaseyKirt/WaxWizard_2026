@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Reflection;
 using Wax_Wizard.Model;
@@ -8,7 +8,7 @@ namespace Wax_Wizard_Class.Wax_Logic
     /// <summary>
     /// We will process the limit data to create a scorecard
     /// The scorecard will be used by the wax objects to set a recommendation
-    /// This modle is based on the Wax Logic document, these are the propertys we need to know
+    /// This model is based on the Wax Logic document, these are the properties we need to know
     /// in order to select the right wax
     /// </summary>
 
@@ -74,7 +74,12 @@ namespace Wax_Wizard_Class.Wax_Logic
 
         public ClearNight CloudlessNightBeforeEvent { get; set; } = new();
         
-        public SustainedWindsUpToStart SustainedWindsUpToStart { get; set; } = new(); 
+        public SustainedWindsUpToStart SustainedWindsUpToStart { get; set; } = new();
+
+        public SkyCover Sky { get; set; } = new();
+
+        // Local start time; null when unknown (the sun rules then assume a midday race).
+        public TimeOnly? EventStart { get; set; }
 
         public IEnumerator<KeyValuePair<string, object>> GetEnumerator()
         {
@@ -105,15 +110,15 @@ namespace Wax_Wizard_Class.Wax_Logic
     public class SustainedWindsUpToStart
     {
         public bool Value { get; set; }
-        public string Description = "Constant winds for 6 hours before event";
-        public string Effect = "Can transform loose snow, but also blow snow into track, and move environmental contaminates into the track";
+        public string Description = "Constant winds for 6 hours before the event";
+        public string Effect = "Can transform loose snow, but also blow snow into track, and move environmental contaminants into the track";
         public int EffectScore = 30;
     }
     public class Discipline
     {
         public RaceDisciplines Value { get; set; }
         public string Description = "What ski discipline is the wax for";
-        public string Effect = "Different types of sliding sports can benefit from diffrent waxes";
+        public string Effect = "Different types of sliding sports can benefit from different waxes";
         public int EffectScore = 80;
     }
 
@@ -121,14 +126,14 @@ namespace Wax_Wizard_Class.Wax_Logic
     {
         public WaxRecType Value { get; set; }  
         public string Description = "How much data should be returned to the requestor";
-        public string Effect = "Different types of sliding sports can benefit from diffrent waxes";
+        public string Effect = "Different types of sliding sports can benefit from different waxes";
         public int EffectScore = 100;
     }
 
     public class EventCompetitiveness
     {
         public string Value { get; set; } = string.Empty;
-        public string Description = "Is skier racing or out for fun";
+        public string Description = "Is the skier racing or out for fun";
         public string Effect = "Different products will be recommended";
         public int EffectScore = 95;
     }
@@ -170,7 +175,7 @@ namespace Wax_Wizard_Class.Wax_Logic
     public class EnvironmentalContamination
     {
         public bool Value { get; set; } = false;
-        public string Description = "Dirt, gravel may contaminate road crossings and if dirt gets stuck to wax will dramatically increase dry friction";
+        public string Description = "Dirt and gravel at road crossings may contaminate the snow and if dirt gets stuck to wax will dramatically increase dry friction";
         public string Effect = "You may want to include an additive";
         public int EffectScore = 30;
 
@@ -179,8 +184,8 @@ namespace Wax_Wizard_Class.Wax_Logic
     public class EventUV
     {
         public bool Value { get; set; } = false;
-        public string Description = "Is there a possibility that the suns UV rays be able to heat up the snowpack faster creating wet friction";
-        public string Effect = "If sky’s are clear and temps around freezing go up one level";
+        public string Description = "Is there a possibility that the sun's UV rays will be able to heat up the snowpack faster creating wet friction";
+        public string Effect = "If skies are clear and temps around freezing go up one level";
         public int EffectScore = 20;
 
     }
@@ -197,7 +202,7 @@ namespace Wax_Wizard_Class.Wax_Logic
     public class ManMadeSnow
     {
         public bool Value { get; set; } = false;
-        public string Description = "This type of snow is more like ice crystals than snow, and tend to generate dry friction";
+        public string Description = "This type of snow is more like ice crystals than snow, and tends to generate dry friction";
         public string Effect = "Drop a wax series";
         public int EffectScore = 85;
 
@@ -206,7 +211,7 @@ namespace Wax_Wizard_Class.Wax_Logic
     public class HumidityAtStart
     {
         public int Value { get; set; } = 0;
-        public string Description = "The % of humidity in the period the event starts";
+        public string Description = "The humidity (%) in the period the event starts";
         public string Effect = "Higher humidity events can benefit from a wax with a high hydrophobic value";
         public int EffectScore = 80;
 
@@ -215,10 +220,17 @@ namespace Wax_Wizard_Class.Wax_Logic
     public class TemperatureSwing
     {
         public eTempTrend? Value { get; set; } = eTempTrend.stable;
-        public string Description = "Will the temp change during an event require a different wax this can be warmer or colder";
+        public string Description = "Will the temp change during the event require a different wax? This can be warmer or colder";
         public string Effect = "Drop a wax level or go up a wax level depending on which way the temperature is going";
         public int EffectScore = 80;
 
+    }
+
+    public class SkyCover
+    {
+        public Scorecard.Model.SkyCondition Value { get; set; } = Scorecard.Model.SkyCondition.Overcast;
+        public bool Shaded { get; set; } = false;
+        public string Description = "How much sun reaches the snow. Sun warms the snow surface above the air temperature and rounds new crystals";
     }
 
     public class SnowDuringEvent
@@ -234,7 +246,7 @@ namespace Wax_Wizard_Class.Wax_Logic
     public class ChanceOfRain
     {
         public bool Value { get; set; } = false;
-        public string Description = "This will make the snows wet friction increase significantly";
+        public string Description = "This will make the snow's wet friction increase significantly";
         public string Effect = "Go up a wax level";
         public int EffectScore = 70;
 
@@ -243,7 +255,7 @@ namespace Wax_Wizard_Class.Wax_Logic
     public class IcyTrack
     {
         public bool Value { get; set; } = false;
-        public string Description = "In an 8 hour window, with the event start in the middle will the temps get over and then below freezing";
+        public string Description = "In an 8 hour window, with the event start in the middle, will the temps get over and then below freezing";
         public string Effect = "Drop a wax level due to the increase in friction";
         public int EffectScore = 80;
 
@@ -253,7 +265,7 @@ namespace Wax_Wizard_Class.Wax_Logic
     {
         public bool Value {get { return AmtSnow4HoursBeforeEvent > 0; } }
         public int AmtSnow4HoursBeforeEvent { get; set; } = 0;
-        public string Description = "Will there be new snow 4 hours before event";
+        public string Description = "Will there be new snow 4 hours before the event";
         public string Effect = "Drop a wax level due to the increase in friction";
         public int EffectScore = 80;
     }
@@ -262,7 +274,7 @@ namespace Wax_Wizard_Class.Wax_Logic
     {
         public bool Value { get { return AmtSnow8to4HoursBeforeEvent > 0; } }
         public int AmtSnow8to4HoursBeforeEvent { get; set; } = 0;
-        public string Description = " Groomers like to groom the trail for an event with enough time for it to sit and setup for a few hours before the event. " +
+        public string Description = "Groomers like to groom the trail for an event with enough time for it to sit and set up for a few hours before the event. " +
                 " Snow that falls during this grooming time will sit on the hard pack trail below and cause dry friction";
         public string Effect = "Drop a wax level due to the increase in friction";
         public int EffectScore = 60;
@@ -272,8 +284,8 @@ namespace Wax_Wizard_Class.Wax_Logic
     {
         public bool Value { get { return AmtSnow24to8HoursBeforeEvent > 0; } }
         public int AmtSnow24to8HoursBeforeEvent { get; set; } = 0;
-        public string Description = " Snow at this time will be incorporated into the trail and will most likely be untransformed";
-        public string Effect = "Drop a wax level if there was new snow 24 hours before event";
+        public string Description = "Snow at this time will be incorporated into the trail and will most likely be untransformed";
+        public string Effect = "Drop a wax level if there was new snow 24 hours before the event";
         public int EffectScore = 70;
     }
 
@@ -298,7 +310,7 @@ namespace Wax_Wizard_Class.Wax_Logic
     public class ColdestTemp8HoursBeforeEvent
     {
         public int Value { get; set; } = 0;
-        public string Description = "The snow can act as heat sink and may remain colder than air many hours later. Remember the ski sees the snow temps not the air temp.";
+        public string Description = "The snow can act as a heat sink and may remain colder than air many hours later. Remember the ski sees the snow temperature not the air temp.";
         public string Effect = "If the temp was 15 degrees colder a step down in wax may be called for";
         public int EffectScore = 50;
         
@@ -307,7 +319,7 @@ namespace Wax_Wizard_Class.Wax_Logic
     public class HighWindGust4HoursBeforeEvent
     {
         public bool Value { get; set; } = false;
-        public string Description = "This may blow environmental contaminates on to trail, pine needles, sticks, leaf’s";
+        public string Description = "This may blow environmental contaminants onto the trail: pine needles, sticks, leaves";
         public string Effect = "Stay at wax temp level but use additive";
         public int EffectScore = 65;
 
@@ -317,7 +329,7 @@ namespace Wax_Wizard_Class.Wax_Logic
     {
         public bool Value { get; set; } = false;
         public string Description = "What is the wind speed 0 to 8 hours before event and is it a sustained 8 MPH or higher";
-        public string Effect = "Drop a wax level if there was new snow 24 hours before event";
+        public string Effect = "Drop a wax level if there was new snow 24 hours before the event";
         public int EffectScore = 70;
 
     }

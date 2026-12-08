@@ -1,4 +1,4 @@
-﻿using WaxWizard_Service.Request;
+using WaxWizard_Service.Request;
 using Wax_Wizard.Model;
 using Scorecard.Model;
 using Wax_Wizard_Class.Wax_Logic.Wax;
@@ -6,9 +6,9 @@ using Weatherdata.Dataset;
 
 namespace Wax_Wizard_Class.Wax_Logic
 {/// <summary>
-/// The thought here is to black box the wax selection, the only thing passed to the wax objects shoud be the scorecard
+/// The thought here is to black box the wax selection, the only thing passed to the wax objects should be the scorecard
 /// This will allow us to insert our own scorecard into the process and see what the results would be.
-/// This adds a new feature to the solution, a scratch pad idea allowing people to do what if senarios against the model
+/// This adds a new feature to the solution, a scratch pad idea allowing people to do what if scenarios against the model
 /// </summary>
 /// 
 
@@ -29,7 +29,7 @@ namespace Wax_Wizard_Class.Wax_Logic
 
         public WaxScoreCardModel MapLimitsToScorecard()
         {
-            if (_request.GetWeatherdata == WaxServiceRequest.RetriveWeatherData.live)
+            if (_request.GetWeatherdata == WaxServiceRequest.RetrieveWeatherData.live)
             {
                 // Values from _results
                 MapPassedValues();
@@ -65,7 +65,7 @@ namespace Wax_Wizard_Class.Wax_Logic
                 _scorecard.SnowDuringEvent.AmtSnowDuringEvent   = _userdata.SnowDuringEvent;
                 _scorecard.EnvironmentalFriction.Value          = _userdata.EnvironmentalFriction;
                 _scorecard.EventSizeGreaterThan500Skiers.Value  = _userdata.EventSize;
-                _scorecard.ManMadeSnow.Value                    = false;
+                _scorecard.ManMadeSnow.Value                    = _userdata.ManMadeSnow;
                 _scorecard.Snow4HoursBeforeEvent.AmtSnow4HoursBeforeEvent           = _userdata.Snow4HoursBefore ;
                 _scorecard.Snow8to4HoursBeforeEvent.AmtSnow8to4HoursBeforeEvent     = _userdata.Snow8to4HoursBefore;
                 _scorecard.Snow24to8HoursBeforeEvent.AmtSnow24to8HoursBeforeEvent   = _userdata.Snow24to8HoursBefore;
@@ -73,6 +73,15 @@ namespace Wax_Wizard_Class.Wax_Logic
                 _scorecard.Snow72to48HoursBeforeEvent.AmtSnow72to48HoursBeforeEvent = _userdata.Snow72to48HoursBefore;
                 _scorecard.TempSwing.Value                                          = _userdata.TempSwing;
                 _scorecard.ColdestTemp8HoursBeforeEvent.Value                       = _userdata.ColdestTemp8HoursBefore;
+                _scorecard.Sky.Value                                                = _userdata.Sky;
+                _scorecard.Sky.Shaded                                               = _userdata.ShadedCourse;
+                _scorecard.EventStart                                               = _userdata.EventStartTime;
+                _scorecard.WarmestTemp72HoursBeforeEvent.Value                      = _userdata.WarmestTemp72HoursBefore;
+                _scorecard.SustainedWindsUpToStart.Value                            = _userdata.SustainedWind;
+                _scorecard.ChanceOfHighWindGusts4BeforeEvent.Value                  = _userdata.WindGusts;
+                _scorecard.CloudlessNightBeforeEvent.Value                          = _userdata.ClearNightBefore;
+                _scorecard.ChanceOfRainDuringEvent.Value                            = _userdata.RainDuringEvent;
+                _scorecard.ChanceOfIcyTrack.Value                                   = _userdata.IcyTrack;
                 _scorecard.EventCompetitiveness.Value = "Low";
                 _scorecard.EventHeldOnLake.Value = false;
         }
@@ -89,6 +98,7 @@ namespace Wax_Wizard_Class.Wax_Logic
             _scorecard.EventCompetitiveness.Value = "Low";
             _scorecard.EventSizeGreaterThan500Skiers.Value = false;
             _scorecard.ManMadeSnow.Value = false;
+            _scorecard.EventStart = _request._location.Event?.EventStartTime;
 
         }
 
@@ -121,6 +131,9 @@ namespace Wax_Wizard_Class.Wax_Logic
             _scorecard.SustainedWindsUpToStart.Value = CalcSustainedWindsUpToStart();
             _scorecard.WarmestTemp72HoursBeforeEvent.Value = CalcWarmestTemp72HoursBeforeEvent();
             _scorecard.ChanceOfHighWindGusts8BeforeEvent.Value = CalcWindGusts8HoursBeforeEvent();
+
+            // The forecast gives no sky-condition input of its own; clear skies around the start count as sunny.
+            _scorecard.Sky.Value = _scorecard.PossibleUV.Value ? SkyCondition.Clear : SkyCondition.Overcast;
 
         }
 
@@ -172,7 +185,7 @@ namespace Wax_Wizard_Class.Wax_Logic
 
         public bool CalcWindGusts8HoursBeforeEvent()
         {
-            // Do we have 8 periods of wind gusts greater than 15mph
+            // Do we have 6 periods of wind gusts greater than 15mph
             if (_weather.Forecast._periodLimits._upToEventStart._windGust.PeriodCount >= 6
                 && _weather.Forecast._periodLimits._upToEventStart._windGust.PeriodMax > 15)
             {
@@ -226,7 +239,7 @@ namespace Wax_Wizard_Class.Wax_Logic
 
         public bool CalcDryAir()
         {
-            // We are considering Realative Humidity at or below 30% dry
+            // We are considering relative humidity at or below 30% dry
             // Is the average humidity for the periods at or below 30%
 
             if (_weather.Forecast._periodLimits._Day1._humidity.PeriodAve <= 30
@@ -253,7 +266,7 @@ namespace Wax_Wizard_Class.Wax_Logic
 
         public bool CalcChanceOfIcyTrack()
         {
-            // If there is rain before the event and temps are delcining
+            // If there is rain before the event and temps are declining
 
             if (_weather.Forecast._periodLimits._upToEventStart._temperature.PeriodAve > 32
                 && _weather.Forecast._periodLimits._upToEventStart._temperature.PeriodAve < 36
@@ -292,6 +305,30 @@ namespace Wax_Wizard_Class.Wax_Logic
             return _retval;
         }
 
+
+        /// <summary>
+        /// Turns the weighted vote total into a wax step: -3 or less = strongly colder (-2), -1 to -2 = colder (-1),
+        /// 0 to +1 = stay at temp (0), +2 or more = warmer (+1). The series classes act on the sign.
+        /// </summary>
+        public static int BandVotes(int votes) => votes switch
+        {
+            <= -3 => -2,
+            <= -1 => -1,
+            >= 2 => 1,
+            _ => 0,
+        };
+
+        /// <summary>
+        /// True when at least 2 hours of a 4-hour race starting at <paramref name="start"/> fall between 10:00 and 15:00.
+        /// An unknown start time counts as midday.
+        /// </summary>
+        public static bool RaceInHighSun(TimeOnly? start)
+        {
+            if (start is null) return true;
+            double s = start.Value.Hour + start.Value.Minute / 60.0;
+            double overlap = Math.Min(s + 4, 15) - Math.Max(s, 10);
+            return overlap >= 2;
+        }
 
         public WaxScorecardResults ProcessResults()
         {
@@ -353,107 +390,6 @@ namespace Wax_Wizard_Class.Wax_Logic
             }
 
 
-            if (_scorecard.SnowDuringEvent.Value == true)
-            { _score.waxmodifier--;
-              _score.waxmodifiertotalscore += _scorecard.SnowDuringEvent.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                                          _scorecard.SnowDuringEvent.Value.ToString(),
-                                          _scorecard.SnowDuringEvent.Description,
-                                          _scorecard.SnowDuringEvent.Effect,
-                                          _scorecard.SnowDuringEvent.EffectScore);
-            }
-
-            if (_scorecard.SustainedWindsUpToStart.Value == true)
-            { _score.waxmodifier--;
-              _score.waxmodifiertotalscore += _scorecard.SustainedWindsUpToStart.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                                  _scorecard.SustainedWindsUpToStart.Value.ToString(),
-                                  _scorecard.SustainedWindsUpToStart.Description,
-                                  _scorecard.SustainedWindsUpToStart.Effect,
-                                  _scorecard.SustainedWindsUpToStart.EffectScore);
-            }
-
-            if (_scorecard.eventType.Value == EventTypes.Aerial)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.AlpineCombined)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.BankedSlalom)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Biathlon)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.BigAir)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Classic)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Combined)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Downhill)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Freeriding)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Freeskiing)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.GiantSlalom)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.HalfPipe)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Marathon)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Mogul)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.CrossCountry)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Parallel)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Park)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.RailJam)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Skate)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.SkiBallet)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Skijoring)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Slalom)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Slopestyle)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.SnowboardCross)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.SuperG)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.TeamEvent)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.TeamSnowboardCross)
-            { }
-            if (_scorecard.eventType.Value == EventTypes.Telemark)
-            { }
-
-            if (_scorecard.discipline.Value == RaceDisciplines.Nordic)
-            { }
-
-            if (_scorecard.discipline.Value == RaceDisciplines.Alpine)
-            { }
-
-            if (_scorecard.discipline.Value == RaceDisciplines.SkiJump)
-            { }
-
-            if (_scorecard.discipline.Value == RaceDisciplines.Snowboard)
-            { }
-
-            if (_scorecard.WaxRecReqType.Value == WaxRecType.amateur)
-            { }
-
-            if (_scorecard.WaxRecReqType.Value == WaxRecType.recreational)
-            { }
-
-            if (_scorecard.WaxRecReqType.Value == WaxRecType.pro)
-            { }
-
-            if (_scorecard.EventCompetitiveness.Value == "Easy")
-            { }
-
             if (_scorecard.DryAir.Value == true)
             {
                 _score.additivemodifier++;
@@ -465,32 +401,6 @@ namespace Wax_Wizard_Class.Wax_Logic
                       _scorecard.DryAir.Effect,
                       _scorecard.DryAir.EffectScore);
             }
-
-            if (_scorecard.EventSizeGreaterThan500Skiers.Value == true && _scorecard.TempAtStart.Value >= 25)
-            {
-                _score.waxmodifier++;
-                _score.waxmodifiertotalscore += _scorecard.EventSizeGreaterThan500Skiers.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                      _scorecard.EventSizeGreaterThan500Skiers.Value.ToString(),
-                      _scorecard.EventSizeGreaterThan500Skiers.Description,
-                      _scorecard.EventSizeGreaterThan500Skiers.Effect,
-                      _scorecard.EventSizeGreaterThan500Skiers.EffectScore);
-            }
-
-            if (_scorecard.CloudlessNightBeforeEvent.Value == true)
-            {
-                _score.waxmodifier--;
-                _score.waxmodifiertotalscore += _scorecard.CloudlessNightBeforeEvent.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                          _scorecard.CloudlessNightBeforeEvent.Value.ToString(),
-                          _scorecard.CloudlessNightBeforeEvent.Description,
-                          _scorecard.CloudlessNightBeforeEvent.Effect,
-                          _scorecard.CloudlessNightBeforeEvent.EffectScore);
-            }
-
-            if (_scorecard.EventHeldOnLake.Value == true)
-            {}
-
             if (_scorecard.EnvironmentalFriction.Value == true)
             { 
                 _score.additivemodifier++;
@@ -502,167 +412,165 @@ namespace Wax_Wizard_Class.Wax_Logic
                           _scorecard.EnvironmentalFriction.EffectScore);
             }
 
-            if (_scorecard.PossibleUV.Value == true && _scorecard.TempAtStart.Value >= 25)
-            { 
-                _score.waxmodifier++;
-                _score.waxmodifiertotalscore += _scorecard.PossibleUV.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                          _scorecard.PossibleUV.Value.ToString(),
-                          _scorecard.PossibleUV.Description,
-                          _scorecard.PossibleUV.Effect,
-                          _scorecard.PossibleUV.EffectScore);
-            }
+            // ---- Banded scoring -------------------------------------------------------------
+            // Each influence casts a weighted vote: negative = harder (colder) wax, positive = softer (warmer).
+            // Strong colder reasons count 2, moderate ones 1, warmer reasons at most 1 each, because a cold wax
+            // on warm snow is only slower while a warm wax on cold snow is a disaster. The total is then banded.
+            int votes = 0;
+            int temp = _scorecard.TempAtStart.Value;
 
-            if (_scorecard.ManMadeSnow.Value == true)
-            { 
-                _score.waxmodifier--;
-                _score.waxmodifiertotalscore += _scorecard.ManMadeSnow.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                          _scorecard.ManMadeSnow.Value.ToString(),
-                          _scorecard.ManMadeSnow.Description,
-                          _scorecard.ManMadeSnow.Effect,
-                          _scorecard.ManMadeSnow.EffectScore);
-            }
-
-            if (_scorecard.TempSwing.Value == eTempTrend.sinking)
-            { 
-                _score.waxmodifier--;
-                _score.waxmodifiertotalscore += _scorecard.TempSwing.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                          _scorecard.TempSwing.Value?.ToString() ?? "Unknown",
-                          _scorecard.TempSwing.Description,
-                          "Go down a wax level as the temp is decreasing enough during the event to call for this",
-                          _scorecard.TempSwing.EffectScore);
-            }
-
-            if (_scorecard.TempSwing.Value == eTempTrend.rising)
-            { 
-                _score.waxmodifier++;
-                _score.waxmodifiertotalscore += _scorecard.TempSwing.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                              _scorecard.TempSwing.Value?.ToString() ?? "Unknown",
-                              _scorecard.TempSwing.Description,
-                              "Go up a wax level as the temp is increasing enough during the event to call for this",
-                              _scorecard.TempSwing.EffectScore);
-            }
-
-            if (_scorecard.TempSwing.Value == eTempTrend.stable)
+            void Vote(int weight, string value, string description, string effect, int effectScore)
             {
-                _score.waxmodifiertotalscore += _scorecard.TempSwing.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                          _scorecard.TempSwing.Value?.ToString() ?? "Unknown",
-                          "Will the temperature change significantly during the event",
-                          "With no real big change in the temp the wax should stay at temp",
-                          80);
-            }
-      
-            if (_scorecard.ChanceOfRainDuringEvent.Value == true)
-            { 
-                _score.waxmodifier++;
-                _score.waxmodifiertotalscore += _scorecard.ChanceOfRainDuringEvent.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                              _scorecard.ChanceOfRainDuringEvent.Value.ToString(),
-                              _scorecard.ChanceOfRainDuringEvent.Description,
-                              _scorecard.ChanceOfRainDuringEvent.Effect,
-                              _scorecard.ChanceOfRainDuringEvent.EffectScore);
+                votes += weight;
+                _score.waxmodifiertotalscore += effectScore;
+                string sign = weight > 0 ? "+" + weight : weight.ToString();
+                reasoningHandler.AddReasoning(Reasons, value, description, $"({sign}) {effect}", effectScore);
             }
 
-            if (_scorecard.ChanceOfIcyTrack.Value == true)
-            { 
-                _score.waxmodifier--;
-                _score.waxmodifiertotalscore += _scorecard.ChanceOfIcyTrack.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                              _scorecard.ChanceOfIcyTrack.Value.ToString(),
-                              _scorecard.ChanceOfIcyTrack.Description,
-                              _scorecard.ChanceOfIcyTrack.Effect,
-                              _scorecard.ChanceOfIcyTrack.EffectScore);
-            }
-
-            if (_scorecard.Snow4HoursBeforeEvent.Value == true)
-            { 
-                _score.waxmodifier--;
-                _score.waxmodifiertotalscore += _scorecard.Snow4HoursBeforeEvent.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                              _scorecard.Snow4HoursBeforeEvent.Value.ToString(),
-                              _scorecard.Snow4HoursBeforeEvent.Description,
-                              _scorecard.Snow4HoursBeforeEvent.Effect,
-                              _scorecard.Snow4HoursBeforeEvent.EffectScore);
-            }
-
-            if (_scorecard.Snow8to4HoursBeforeEvent.Value == true)
-            { 
-                _score.waxmodifier--;
-                _score.waxmodifiertotalscore += _scorecard.Snow8to4HoursBeforeEvent.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                              _scorecard.Snow8to4HoursBeforeEvent.Value.ToString(),
-                              _scorecard.Snow8to4HoursBeforeEvent.Description,
-                              _scorecard.Snow8to4HoursBeforeEvent.Effect,
-                              _scorecard.Snow8to4HoursBeforeEvent.EffectScore);
-            }
-
-            if (_scorecard.Snow24to8HoursBeforeEvent.Value == true)
-            { 
-                _score.waxmodifier--;
-                _score.waxmodifiertotalscore += _scorecard.Snow24to8HoursBeforeEvent.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                              _scorecard.Snow24to8HoursBeforeEvent.Value.ToString(),
-                              _scorecard.Snow24to8HoursBeforeEvent.Description,
-                              _scorecard.Snow24to8HoursBeforeEvent.Effect,
-                              _scorecard.Snow24to8HoursBeforeEvent.EffectScore);
-            }
-
-            if (_scorecard.Snow48to25HoursBeforeEvent.Value == true)
+            void Note(string value, string description, string effect, int effectScore)
             {
-                _score.waxmodifiertotalscore += _scorecard.Snow48to25HoursBeforeEvent.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                          _scorecard.Snow48to25HoursBeforeEvent.Value.ToString(),
-                          _scorecard.Snow48to25HoursBeforeEvent.Description,
-                          _scorecard.Snow48to25HoursBeforeEvent.Effect,
-                          _scorecard.Snow48to25HoursBeforeEvent.EffectScore);
+                _score.waxmodifiertotalscore += effectScore;
+                reasoningHandler.AddReasoning(Reasons, value, description, effect, effectScore);
             }
 
-            if (_scorecard.Snow72to48HoursBeforeEvent.Value == true)
-           {
-                _score.waxmodifiertotalscore += _scorecard.Snow72to48HoursBeforeEvent.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                              _scorecard.Snow72to48HoursBeforeEvent.Value.ToString(),
-                              _scorecard.Snow72to48HoursBeforeEvent.Description,
-                              _scorecard.Snow72to48HoursBeforeEvent.Effect,
-                              _scorecard.Snow72to48HoursBeforeEvent.EffectScore);
-            }
-
-            if (_scorecard.ChanceOfHighWindGusts4BeforeEvent.Value == true)
-            { 
-                _score.waxmodifier--;
-                _score.waxmodifiertotalscore += _scorecard.ChanceOfHighWindGusts4BeforeEvent.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                              _scorecard.ChanceOfHighWindGusts4BeforeEvent.Value.ToString(),
-                              _scorecard.ChanceOfHighWindGusts4BeforeEvent.Description,
-                              _scorecard.ChanceOfHighWindGusts4BeforeEvent.Effect,
-                              _scorecard.ChanceOfHighWindGusts4BeforeEvent.EffectScore);
-            }
+            // ---- Has new snow had a chance to transform? ---------------------------------------
+            var sky = _scorecard.Sky.Value;
+            bool shaded = _scorecard.Sky.Shaded;
+            bool sunOnSnow = !shaded && sky.HasSun();
 
             if (_scorecard.WarmestTemp72HoursBeforeEvent.Value >= 34)
-            { 
+            {
                 _score.transformedsnowmodifier++;
-                _score.waxmodifiertotalscore += _scorecard.WarmestTemp72HoursBeforeEvent.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                              _scorecard.WarmestTemp72HoursBeforeEvent.Value.ToString(),
-                              _scorecard.WarmestTemp72HoursBeforeEvent.Description,
-                              _scorecard.WarmestTemp72HoursBeforeEvent.Effect,
-                              _scorecard.WarmestTemp72HoursBeforeEvent.EffectScore);
+                Note(_scorecard.WarmestTemp72HoursBeforeEvent.Value.ToString(),
+                     _scorecard.WarmestTemp72HoursBeforeEvent.Description,
+                     "Above-freezing temperatures in the last 72 hours will have rounded off new snow",
+                     _scorecard.WarmestTemp72HoursBeforeEvent.EffectScore);
+            }
+
+            if (sunOnSnow && temp >= 20)
+            {
+                _score.transformedsnowmodifier++;
+                Note(sky.Label(), _scorecard.Sky.Description,
+                     "Sun on the snow at 20°F or warmer rounds new crystals, so new snow is less abrasive", 70);
             }
 
             if (_scorecard.ColdestTemp8HoursBeforeEvent.Value <= -10)
-            { 
+            {
                 _score.transformedsnowmodifier--;
-                _score.waxmodifiertotalscore += _scorecard.ColdestTemp8HoursBeforeEvent.EffectScore;
-                reasoningHandler.AddReasoning(Reasons,
-                              _scorecard.ColdestTemp8HoursBeforeEvent.Value.ToString(),
-                              _scorecard.ColdestTemp8HoursBeforeEvent.Description,
-                              _scorecard.ColdestTemp8HoursBeforeEvent.Effect,
-                              _scorecard.ColdestTemp8HoursBeforeEvent.EffectScore);
+                Note(_scorecard.ColdestTemp8HoursBeforeEvent.Value.ToString(),
+                     _scorecard.ColdestTemp8HoursBeforeEvent.Description,
+                     "Deep cold keeps snow crystals sharp; new snow will not transform",
+                     _scorecard.ColdestTemp8HoursBeforeEvent.EffectScore);
             }
+
+            bool snowTransforms = _score.transformedsnowmodifier > 0;
+
+            // ---- New snow --------------------------------------------------------------------
+            // Where the snow sits matters as much as when it fell. Groomers mill and pack the trail a few hours
+            // before the start, so snow from 8–48 hours out is worked into the base and loses much of its bite.
+            // Snow that falls after grooming (last 8 hours) or during the race sits loose on top, sharp and untouched.
+            // Only the strongest snow window counts; they do not stack.
+            bool freshOnTop = _scorecard.SnowDuringEvent.Value || _scorecard.Snow4HoursBeforeEvent.Value
+                           || _scorecard.Snow8to4HoursBeforeEvent.Value;
+            bool groomedIn = _scorecard.Snow24to8HoursBeforeEvent.Value || _scorecard.Snow48to25HoursBeforeEvent.Value;
+            bool olderSnow = _scorecard.Snow72to48HoursBeforeEvent.Value;
+
+            if (freshOnTop)
+            {
+                string amounts = $"{_scorecard.SnowDuringEvent.AmtSnowDuringEvent}\" during, "
+                               + $"{_scorecard.Snow4HoursBeforeEvent.AmtSnow4HoursBeforeEvent}\" 0–4 h, "
+                               + $"{_scorecard.Snow8to4HoursBeforeEvent.AmtSnow8to4HoursBeforeEvent}\" 4–8 h";
+                if (snowTransforms)
+                    Vote(-1, amounts, "New snow after grooming or during the event",
+                         "Loose new snow on top of the groomed track, though warmth or sun is rounding it off: go one step harder", _scorecard.Snow4HoursBeforeEvent.EffectScore);
+                else
+                    Vote(-2, amounts, "New snow after grooming or during the event",
+                         "Loose, sharp crystals on top of the groomed track are abrasive: go harder", _scorecard.Snow4HoursBeforeEvent.EffectScore);
+            }
+            else if (groomedIn)
+            {
+                string amounts = $"{_scorecard.Snow24to8HoursBeforeEvent.AmtSnow24to8HoursBeforeEvent}\" 8–24 h, "
+                               + $"{_scorecard.Snow48to25HoursBeforeEvent.AmtSnow48to25HoursBeforeEvent}\" 24–48 h";
+                if (snowTransforms)
+                    Note(amounts, "New snow 8–48 hours before, milled in by grooming",
+                         "Grooming plus warmth or sun has taken the edge off: no change", _scorecard.Snow24to8HoursBeforeEvent.EffectScore);
+                else
+                    Vote(-1, amounts, "New snow 8–48 hours before, milled in by grooming",
+                         "Grooming softens its effect, but the crystals are still fairly sharp: lean harder", _scorecard.Snow24to8HoursBeforeEvent.EffectScore);
+            }
+            else if (olderSnow && !snowTransforms && temp < 15)
+            {
+                Vote(-1, $"{_scorecard.Snow72to48HoursBeforeEvent.AmtSnow72to48HoursBeforeEvent}\" 48–72 h",
+                     "New snow 48–72 hours old",
+                     "Below 15°F with no sun or thaw, snow stays sharp for days even after grooming: lean harder", _scorecard.Snow72to48HoursBeforeEvent.EffectScore);
+            }
+
+            // ---- Other reasons to go colder --------------------------------------------------
+            if (_scorecard.ManMadeSnow.Value)
+                Vote(-2, "True", _scorecard.ManMadeSnow.Description, "Man-made snow is dense, icy and sharp: go harder", _scorecard.ManMadeSnow.EffectScore);
+
+            if (_scorecard.ChanceOfIcyTrack.Value)
+                Vote(-2, "True", _scorecard.ChanceOfIcyTrack.Description, _scorecard.ChanceOfIcyTrack.Effect, _scorecard.ChanceOfIcyTrack.EffectScore);
+
+            if (_scorecard.TempSwing.Value == eTempTrend.sinking)
+                Vote(-1, "sinking", _scorecard.TempSwing.Description, "The temperature drops during the event: go harder", _scorecard.TempSwing.EffectScore);
+
+            if (_scorecard.SustainedWindsUpToStart.Value)
+                Vote(-1, "True", _scorecard.SustainedWindsUpToStart.Description, _scorecard.SustainedWindsUpToStart.Effect, _scorecard.SustainedWindsUpToStart.EffectScore);
+
+            if (_scorecard.ChanceOfHighWindGusts4BeforeEvent.Value)
+                Vote(-1, "True", _scorecard.ChanceOfHighWindGusts4BeforeEvent.Description, _scorecard.ChanceOfHighWindGusts4BeforeEvent.Effect, _scorecard.ChanceOfHighWindGusts4BeforeEvent.EffectScore);
+
+            if (_scorecard.CloudlessNightBeforeEvent.Value)
+                Vote(-1, "True", _scorecard.CloudlessNightBeforeEvent.Description, _scorecard.CloudlessNightBeforeEvent.Effect, _scorecard.CloudlessNightBeforeEvent.EffectScore);
+
+            // ---- Reasons to go warmer (each worth at most 1) ---------------------------------
+            if (_scorecard.TempSwing.Value == eTempTrend.rising)
+                Vote(+1, "rising", _scorecard.TempSwing.Description, "The temperature climbs during the event: go softer", _scorecard.TempSwing.EffectScore);
+
+            if (_scorecard.TempSwing.Value == eTempTrend.stable)
+                Note("stable", "Will the temperature change significantly during the event",
+                     "With no real big change in the temp the wax should stay at temp", 80);
+
+            if (_scorecard.ChanceOfRainDuringEvent.Value)
+                Vote(+1, "True", _scorecard.ChanceOfRainDuringEvent.Description, _scorecard.ChanceOfRainDuringEvent.Effect, _scorecard.ChanceOfRainDuringEvent.EffectScore);
+
+            // Humidity: wax charts read "high humidity, pick the warmer wax; dry air, pick the colder one".
+            // Moist air puts a thin water film on the crystals, so the snow behaves warmer than the thermometer says.
+            int humidity = _scorecard.HumidityAtStart.Value;
+            if (humidity >= 80)
+                Vote(+1, humidity + "%", "High humidity (80% or more)",
+                     "Moist air makes the snow behave warmer than the temperature: lean softer", 75);
+            else if (humidity < 50)
+                Vote(-1, humidity + "%", "Low humidity (under 50%)",
+                     "Dry air keeps crystals sharp and the snow behaves colder than the temperature: lean harder", 70);
+
+            // The sun is strongest 10:00–15:00. It only pushes softer when at least half of the 4-hour race falls in that window.
+            if (!shaded && sky.IsSunny() && temp >= 22 && temp <= 31 && !RaceInHighSun(_scorecard.EventStart))
+                Note(sky.Label() + ", starts " + _scorecard.EventStart?.ToString("HH:mm"), _scorecard.Sky.Description,
+                     "Most of the race is outside the 10:00–15:00 strong-sun window, so the sun will not soften the snow much", 60);
+            else if (!shaded && sky.IsSunny() && temp >= 22 && temp <= 31)
+                Vote(+1, sky.Label(), _scorecard.Sky.Description,
+                     "In the 20s full sun warms the snow surface close to freezing: go softer", 75);
+            else if (shaded && sky.HasSun())
+                Note(sky.Label(), _scorecard.Sky.Description, "The course is shaded, so the sun does not reach the snow", 50);
+
+            if (_scorecard.EventSizeGreaterThan500Skiers.Value && temp >= 25)
+                Vote(+1, "True", _scorecard.EventSizeGreaterThan500Skiers.Description, _scorecard.EventSizeGreaterThan500Skiers.Effect, _scorecard.EventSizeGreaterThan500Skiers.EffectScore);
+
+            // ---- Band the total -------------------------------------------------------------
+            // A lone +1 is not enough to go softer; it takes +2. Any colder vote goes harder.
+            _score.waxvotes = votes;
+            _score.waxmodifier = BandVotes(votes);
+
+            string verdict = _score.waxmodifier switch
+            {
+                <= -2 => "Strong case for a harder wax: go colder",
+                -1 => "Go one step colder",
+                0 => "Stay with the wax for the temperature",
+                _ => "Go one step warmer",
+            };
+            reasoningHandler.AddReasoning(Reasons, votes.ToString(), "Total of the colder (-) and warmer (+) votes", verdict, 100);
 
             _score.Reasons = Reasons;
 

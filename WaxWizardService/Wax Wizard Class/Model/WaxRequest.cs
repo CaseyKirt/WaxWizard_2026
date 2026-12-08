@@ -1,4 +1,4 @@
-﻿using Scorecard.Model;
+using Scorecard.Model;
 using Wax_Wizard_Class.Model;
 using Wax_Wizard_Class.Wax_Logic;
 using Weatherdata.Dataset;
@@ -15,7 +15,7 @@ namespace WaxWizard_Service.Request
         public WeatherDataset _weather;
 
         public bool WXDebug { get; set; } = false;
-        public RetriveWeatherData GetWeatherdata = RetriveWeatherData.live;
+        public RetrieveWeatherData GetWeatherdata = RetrieveWeatherData.live;
         public ScorecardManualModel SimulationData = new ScorecardManualModel();  
         public WaxScorecardResults SimulationResults = new WaxScorecardResults();
 
@@ -24,7 +24,7 @@ namespace WaxWizard_Service.Request
             _weather = new WeatherDataset(); 
         }
 
-        public enum RetriveWeatherData {test, live, simulation}
+        public enum RetrieveWeatherData {test, live, simulation}
 
     }
 }

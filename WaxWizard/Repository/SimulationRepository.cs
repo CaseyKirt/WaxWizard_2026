@@ -1,4 +1,4 @@
-﻿using Wax_Wizard;
+using Wax_Wizard;
 using Scorecard.Model;
 using WaxWizard.Interfaces;
 using WaxWizard.ViewModels;
@@ -23,7 +23,7 @@ namespace WaxWizard.Repository
             _request.SimulationData = _model;
 
             // Set simulation flag so we can skip the weather look up
-            _request.GetWeatherdata = WaxServiceRequest.RetriveWeatherData.simulation;
+            _request.GetWeatherdata = WaxServiceRequest.RetrieveWeatherData.simulation;
 
             // run the _request data through the wax logic
              await ProcessSimulationRequest();

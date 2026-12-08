@@ -1,4 +1,4 @@
-﻿using Wax_Wizard.Wax_Logic;
+using Wax_Wizard.Wax_Logic;
 using Wax_Wizard.Model;
 using Wax_Wizard.Commentary;
 using WaxWizard_Service.Request;
@@ -84,7 +84,7 @@ namespace Wax_Wizard
             _Request.SimulationResults = _waxscorecard._scorecardResults;
 
             // Skip mapping data to the output if this is a simulation
-            if (_Request.GetWeatherdata == WaxServiceRequest.RetriveWeatherData.live)
+            if (_Request.GetWeatherdata == WaxServiceRequest.RetrieveWeatherData.live)
             {
                     // This is purely data required for the rendering of output
                     // Place this data into the view model
@@ -123,7 +123,7 @@ namespace Wax_Wizard
                       
 
             // Skip mapping data to the output if this is a simulation
-            if (_Request.GetWeatherdata == WaxServiceRequest.RetriveWeatherData.live)
+            if (_Request.GetWeatherdata == WaxServiceRequest.RetrieveWeatherData.live)
             {
                 _waxRec4UI.Commentary = _commentary.BuildCommentary(_Request);
             }
