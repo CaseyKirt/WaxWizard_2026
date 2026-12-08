@@ -5,40 +5,147 @@
     ViewData["Title"] = "Log in";
 }
 
+<style>
+    /* Styles for this page only. The site layout does not load Bootstrap's form styles. */
+    .login-card {
+        max-width: 420px;
+        margin: 40px auto;
+        padding: 32px 36px 36px;
+        background: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        font-family: 'Work Sans', sans-serif;
+    }
 
-<div class="page-body" style="width:400px">
-    <div class="col-md-4">
-        <section>
-            <h1>@ViewData["Title"]</h1>
+    .login-card h1 {
+        margin: 0 0 4px;
+        font-size: 28px;
+        font-weight: 700;
+        color: #222;
+    }
 
-            <form id="account" method="post">
-            
-                <div style="display: flex; flex-direction: row; justify-content: space-between;">
-                    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-                    <div><span asp-validation-for="Input.Email" class="text-danger"></span></div>
-                    <div> <span asp-validation-for="Input.Password" class="text-danger"></span></div>
+    .login-card .login-subtitle {
+        margin: 0 0 24px;
+        font-size: 14px;
+        color: #666;
+    }
 
+    .login-field {
+        margin-bottom: 18px;
+    }
 
-                    <div class="form-floating mb-3" style="display:block; align-items: center">
-                        <div><label asp-for="Input.Email" class="form-label">Emailz</label></div>
-                        <div><input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" style="flex-grow: 1; background-color:white" />                    </div>
-                     
-                    </div>
+    .login-field label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+    }
 
-                    <div class="form-floating mb-3" style="display: block; align-items: center;">
-                        <div> <label asp-for="Input.Password" class="form-label">Password</label>      </div>
-                        <div> <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" style="flex-grow: 1; background-color:white" /></div>
+    .login-field input[type=email],
+    .login-field input[type=password],
+    .login-field input[type=text] {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px 14px;
+        font-size: 16px;
+        font-family: inherit;
+        color: #222;
+        background: #fff;
+        border: 1px solid #c9d1dc;
+        border-radius: 6px;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
 
-                    </div>
-                </div>
+    .login-field input:focus {
+        outline: none;
+        border-color: #EC1C24;
+        box-shadow: 0 0 0 3px rgba(236, 28, 36, 0.15);
+    }
 
+    .login-field .field-error {
+        display: block;
+        margin-top: 4px;
+        font-size: 13px;
+        color: #c8102e;
+    }
 
-                <div style="padding-top:25px">
-                    <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
-                </div>
-            </form>
-        </section>
-    </div>
+    .login-summary {
+        margin-bottom: 16px;
+        font-size: 14px;
+        color: #c8102e;
+    }
+
+    .login-summary ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+    .login-remember {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 22px;
+        font-size: 14px;
+        color: #333;
+    }
+
+    .login-remember input {
+        width: 16px;
+        height: 16px;
+        accent-color: #EC1C24;
+    }
+
+    .login-submit {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        font-size: 16px;
+        font-weight: 700;
+        font-family: inherit;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: #fff;
+        background: #EC1C24;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+
+    .login-submit:hover,
+    .login-submit:focus {
+        background: #c8161d;
+    }
+</style>
+
+<div class="login-card">
+    <h1>@ViewData["Title"]</h1>
+    <p class="login-subtitle">Wax Wizard management</p>
+
+    <form id="account" method="post">
+        <div asp-validation-summary="ModelOnly" class="login-summary" role="alert"></div>
+
+        <div class="login-field">
+            <label asp-for="Input.Email">Email</label>
+            <input asp-for="Input.Email" type="email" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+            <span asp-validation-for="Input.Email" class="field-error"></span>
+        </div>
+
+        <div class="login-field">
+            <label asp-for="Input.Password">Password</label>
+            <input asp-for="Input.Password" autocomplete="current-password" aria-required="true" placeholder="Password" />
+            <span asp-validation-for="Input.Password" class="field-error"></span>
+        </div>
+
+        <label class="login-remember">
+            <input asp-for="Input.RememberMe" />
+            Keep me signed in
+        </label>
+
+        <button id="login-submit" type="submit" class="login-submit">Log in</button>
+    </form>
 </div>
 
 @section Scripts {
