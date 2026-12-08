@@ -24,39 +24,6 @@
     var warmer = allReasons.Where(r => r.Kind == Wax_Wizard_Class.Wax_Logic.ReasonKind.Warmer).OrderByDescending(r => r.Weight).ToList();
     var notes = allReasons.Where(r => r.Kind == Wax_Wizard_Class.Wax_Logic.ReasonKind.Note).ToList();
 
-    // The leading glide wax (highest certainty) is the recommendation.
-    string? leadName = waxes.Where(w => w.Kind == "Glide wax").OrderByDescending(w => w.Confidence ?? 0).Select(w => w.Name).FirstOrDefault();
-
-    string Direction(int m) => m switch
-    {
-        <= -2 => "two steps colder than the temperature alone suggests",
-        -1 => "one step colder than the temperature alone suggests",
-        0 => "the wax for the temperature",
-        _ => "one step warmer than the temperature alone suggests",
-    };
-
-    string JoinLabels(IEnumerable<string?> labels)
-    {
-        var l = labels.Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().Take(3).ToList();
-        return l.Count switch { 0 => "", 1 => l[0]!, 2 => $"{l[0]} and {l[1]}", _ => $"{l[0]}, {l[1]} and {l[2]}" };
-    }
-
-    string Because()
-    {
-        if (score.waxmodifier < 0) return "mainly because of " + JoinLabels(colder.Select(r => r.Label));
-        if (score.waxmodifier > 0) return "mainly because of " + JoinLabels(warmer.Select(r => r.Label));
-        if (colder.Count + warmer.Count == 0) return "nothing in the conditions moves it";
-        if (colder.Count == 0) return "the reasons to go warmer aren't strong enough on their own (" + JoinLabels(warmer.Select(r => r.Label)) + ")";
-        return "the reasons to go colder and warmer balance out";
-    }
-
-    // The recommended series and its stated range (the number in the name, ±10°F).
-    int seriesIndex = Math.Clamp((int)score.WaxSeriesToUse + (score.waxmodifier <= -2 ? -2 : score.waxmodifier < 0 ? -1 : score.waxmodifier > 0 ? 1 : 0), 0, 4);
-    int rangeMid = seriesIndex * 10, rangeLow = rangeMid - 10, rangeHigh = rangeMid + 10;
-    int scaleLow = rangeLow - 15, scaleHigh = rangeHigh + 15;
-    double Pos(int temp) => Math.Clamp((temp - scaleLow) * 100.0 / (scaleHigh - scaleLow), 0, 100);
-    int startTemp = inputs?.Temperature ?? score.TempAtStart;
-    int? laterTemp = inputs?.TemperatureDuringEvent;
     string Chip(int w) => w > 0 ? "+" + w : w < 0 ? "−" + (-w) : "";
 
     decimal NewSnow(ScorecardManualModel m) => m.SnowDuringEvent + m.Snow4HoursBefore + m.Snow8to4HoursBefore + m.Snow24to8HoursBefore + m.Snow48to25HoursBefore + m.Snow72to48HoursBefore;
@@ -87,39 +54,7 @@
     </div>
 
     <section class="sim-section sim-verdict">
-        <p class="sim-verdict-text">
-            @if (!string.IsNullOrEmpty(leadName))
-            {
-                <strong>@leadName</strong><span> — </span>
-            }
-            <span>@Direction(score.waxmodifier), @Because().</span>
-        </p>
-
-        <div class="sim-range" role="img"
-             aria-label="HS @rangeMid covers @rangeLow to @rangeHigh °F. Start @startTemp °F@(laterTemp is null ? "" : $", 4 hours later {laterTemp} °F").">
-            <div class="sim-range-track">
-                <span class="sim-range-fill" style="left:@Pos(rangeLow)%; width:@(Pos(rangeHigh) - Pos(rangeLow))%">
-                    <span class="sim-range-name">HS @rangeMid</span>
-                </span>
-                <span class="sim-range-mark sim-range-start" style="left:@Pos(startTemp)%" title="Start: @startTemp°F"></span>
-                @if (laterTemp is int later && later != startTemp)
-                {
-                    <span class="sim-range-mark sim-range-later" style="left:@Pos(later)%" title="4 hours later: @later°F"></span>
-                }
-            </div>
-            <div class="sim-range-scale">
-                <span style="left:@Pos(rangeLow)%">@rangeLow°F</span>
-                <span style="left:@Pos(rangeHigh)%">@rangeHigh°F</span>
-            </div>
-            <p class="sim-range-legend">
-                <span class="sim-key sim-key-start"></span> Start @startTemp°F
-                @if (laterTemp is int l2 && l2 != startTemp)
-                {
-                    <span class="sim-key sim-key-later"></span><span> 4 hours later @l2°F</span>
-                }
-                <span class="sim-range-note">HS @rangeMid covers @rangeLow to @rangeHigh°F</span>
-            </p>
-        </div>
+        @await Html.PartialAsync("_WaxVerdict", Model, new ViewDataDictionary(ViewData) { ["StartTemp"] = inputs?.Temperature, ["LaterTemp"] = inputs?.TemperatureDuringEvent })
     </section>
 
     @if (inputs is not null)

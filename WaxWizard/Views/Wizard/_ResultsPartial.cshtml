@@ -1,4 +1,4 @@
-﻿@model WaxWizard.ViewModels.WaxRecommendationViewModel
+@model WaxWizard.ViewModels.WaxRecommendationViewModel
 
 
 <section class="section race-area">
@@ -55,6 +55,29 @@
     </div>
 </section>
 <!-- end comments area -->
+<!-- verdict area -->
+@if (Model.ScorecardResults?.Reasons?.Count > 0)
+{
+    <section class="section verdict-area">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="common-wrap primary-bg radius-14 box-shadow">
+                        <div class="common-box">
+                            <div class="common-heading-box">
+                                <h3 class="common-heading">Our Pick</h3>
+                            </div>
+                            <div class="common-info body-bg radius-10" style="padding:18px 20px;">
+                                @await Html.PartialAsync("_WaxVerdict", Model)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+<!-- end verdict area -->
 <!-- weather area -->
 <section class="section weather-area">
     <div class="container">

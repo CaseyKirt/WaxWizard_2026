@@ -157,6 +157,9 @@ namespace WaxWizard.Repository
             // Map weather data to the return view model
             _vmmapper.MapWeatherData(_request, _WaxRecModel);
 
+            // The scorecard (votes and reasons) drives the verdict line on the results page
+            _WaxRecModel.ScorecardResults = _request.SimulationResults;
+
             //cache results for an hour
             await AddToCache();
 
