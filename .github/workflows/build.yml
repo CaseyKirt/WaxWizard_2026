@@ -22,7 +22,13 @@ jobs:
         run: dotnet restore FastWax.slnx
 
       - name: Build
-        run: dotnet build FastWax.slnx --no-restore --configuration Release
+        shell: pwsh
+        run: |
+          # Run the build, then repeat any error lines as GitHub annotations so they show on the run's summary page.
+          dotnet build FastWax.slnx --no-restore --configuration Release 2>&1 | Tee-Object -Variable output
+          $code = $LASTEXITCODE
+          $output | Where-Object { $_ -match ' error ' } | Select-Object -Unique -First 20 | ForEach-Object { Write-Output "::error::$_" }
+          exit $code
 
       - name: Test
         run: dotnet test FastWax.slnx --no-build --configuration Release --logger "console;verbosity=normal"
