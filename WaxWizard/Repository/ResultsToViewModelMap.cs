@@ -143,9 +143,9 @@ namespace WaxWizard.Repository
             _WaxRecModel.EventWaxRecommendationProLevel.Description_2 = Data4VM.Pro.Series10.Description ?? "Not Set";
 
             _WaxRecModel.EventWaxRecommendationProLevel.Name_3 = Data4VM.Pro.Series20.Name ?? "Not Set";
-            _WaxRecModel.EventWaxRecommendationProLevel.Confidence_3 = Data4VM.Pro.Series10.Confidence;
-            _WaxRecModel.EventWaxRecommendationProLevel.URL_3 = Data4VM.Pro.Series10.URL ?? "Not Set";
-            _WaxRecModel.EventWaxRecommendationProLevel.Description_3 = Data4VM.Pro.Series10.Description ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Confidence_3 = Data4VM.Pro.Series20.Confidence;
+            _WaxRecModel.EventWaxRecommendationProLevel.URL_3 = Data4VM.Pro.Series20.URL ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Description_3 = Data4VM.Pro.Series20.Description ?? "Not Set";
 
             _WaxRecModel.EventWaxRecommendationProLevel.Name_4 = Data4VM.Pro.Series30.Name ?? "Not Set";
             _WaxRecModel.EventWaxRecommendationProLevel.Confidence_4 = Data4VM.Pro.Series30.Confidence;

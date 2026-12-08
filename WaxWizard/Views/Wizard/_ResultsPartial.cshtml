@@ -158,10 +158,13 @@
                                             <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationRecreationalLevel.URL_0)"><span>BUY NOW</span></a>
                                         </div>
 
+                                        @if (Model.EventWaxRecommendationRecreationalLevel.Name_1 is { } rec1 && rec1 != "Not Set")
+                                        {
                                         <div class="tab-content-item">
                                             <h3 class="tab-content-heading">@Html.DisplayFor(model => model.EventWaxRecommendationRecreationalLevel.Name_1)</h3>
                                             <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationRecreationalLevel.URL_1)"><span>BUY NOW</span></a>
                                         </div>
+                                        }
                                     </div>
 
                                     <div class="tab-content-item-wrap common-info body-bg radius-10">
@@ -295,6 +298,8 @@
 
 
 
+                                @if (Model.EventWaxRecommendationProLevel.Name_6 is { } additive && additive != "Not Set")
+                                {
                                 <div class="tab2-content">
                                     <div class="tab2-content-left">
                                         <div class="tab-content-item tab2-content-item">
@@ -313,6 +318,7 @@
                                         </div>
                                     </div>
                                 </div>
+                                }
 
 
 
