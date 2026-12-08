@@ -188,11 +188,25 @@ The Wax Wizard (live forecast) and the Simulation run the same scoring. Only the
   A span that crosses a window edge is split by hour. That's the finest the forecast allows.
 - **No start time or no hourly data:** the period totals are used instead, and the last 8 hours count once, as the 0–4 h window.
 
-## Professional-level certainty
+## Race-level certainty
+
+The top tier is called **Race level** (it used to be "Professional level").
 
 - The glide waxes share 100% certainty between them. The split uses largest-remainder rounding, so the shares always add to exactly 100.
 - Base prep is a separate step and always shows 100%.
 - The certainty percentages are a guide, not a guarantee.
+
+## How the results are shown
+
+The live results and the simulation results share one summary, "Our Pick":
+
+1. **A verdict line.** It says how far the conditions moved the choice and why, for example "One step colder than the temperature alone suggests, mainly because of new snow and dry air." It names up to three reasons from the winning side. When nothing moves the wax, it says so, or that the colder and warmer reasons balance out.
+2. **Both picks.** The recreational wax (the single wax on the Recreational Level tab, for example HS 20) and the race wax (the glide wax with the highest race-level certainty, for example Thunderbolt Plus 20). The simulation fills in race-level waxes only, so it shows just the race pick.
+3. **A range bar.** It shows the recommended series' stated range (the number in its name ±10°F), with a mark for the start temperature. In a simulation there's also a mark for the temperature 4 hours later.
+
+The simulation page also groups the reasons into two columns (go colder, go warmer), each with its weight, followed by the total and any notes.
+
+**Cached results:** a live result is reused for one hour, and the newest saved result wins. Until December 2026 the one-hour limit was switched off, so the first result saved for a race kept being served. That hid newer scoring and page changes.
 
 ## Known limits and future work
 

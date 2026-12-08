@@ -1,4 +1,4 @@
-﻿ 
+ 
 using Wax_Wizard_Class.Wax_Logic;
  
 
@@ -26,6 +26,10 @@ namespace WaxWizard.ViewModels
         public string EventDate { get; set; } = string.Empty;
         public  string EventDateForDisplay { get => MakeDate(); }
         public string EventTime { get; set; } = string.Empty;
+        /// <summary>When set, the start time is "now" and the page shows it in the visitor's own time zone.</summary>
+        public DateTime? EventTimeUtc { get; set; }
+        /// <summary>When the forecast was fetched (ad-hoc searches); shown in the visitor's own time zone.</summary>
+        public DateTime? AsOfUtc { get; set; }
         public string EventComments { get; set; } = string.Empty;
         public string WaxCommentary { get; set; } = string.Empty;
 

@@ -53,10 +53,6 @@
         <a class="btn" asp-controller="Simulation" asp-action="Index">New simulation</a>
     </div>
 
-    <section class="sim-section sim-verdict">
-        @await Html.PartialAsync("_WaxVerdict", Model, new ViewDataDictionary(ViewData) { ["StartTemp"] = inputs?.Temperature, ["LaterTemp"] = inputs?.TemperatureDuringEvent })
-    </section>
-
     @if (inputs is not null)
     {
         <section class="sim-section">
@@ -71,6 +67,10 @@
             </div>
         </section>
     }
+
+    <section class="sim-section sim-verdict">
+        @await Html.PartialAsync("_WaxVerdict", Model, new ViewDataDictionary(ViewData) { ["StartTemp"] = inputs?.Temperature, ["LaterTemp"] = inputs?.TemperatureDuringEvent })
+    </section>
 
     <section class="sim-section">
         <h2 class="sim-heading">Race level recommendation</h2>

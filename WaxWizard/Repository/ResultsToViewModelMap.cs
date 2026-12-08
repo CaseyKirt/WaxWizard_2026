@@ -1,4 +1,4 @@
-﻿using WaxWizard_Service.Request;
+using WaxWizard_Service.Request;
 using WaxWizard.ViewModels;
 using Wax_Wizard_Class.Helpers;
 using WaxWizard_Service.Response;
@@ -36,7 +36,7 @@ namespace WaxWizard.Repository
        
             _WaxRecModel.EventName = _request._location.Event.Name;
             _WaxRecModel.EventDate = _request._location.Event.EventDate.ToString() ?? DateTime.Now.ToString();
-            _WaxRecModel.EventTime = _request._location.Event.EventStartTime.ToString() ?? new TimeOnly(12,0,0).ToString();
+            _WaxRecModel.EventTime = (_request._location.Event.EventStartTime ?? new TimeOnly(12,0,0)).ToString("h:mm tt");
             _WaxRecModel.EventNameSub = _request._location.Event.SubName;
             _WaxRecModel.SkiAreaCity = _request._location.City + " , "; ;
             _WaxRecModel.SkiAreaState = _request._location.State;
@@ -67,8 +67,11 @@ namespace WaxWizard.Repository
             _WaxRecModel.EventDate = _request._location?.Event.EventDate.ToString() ?? string.Empty;
             _WaxRecModel.EventTypeName = "Custom";
             _WaxRecModel.EventDiscipline = "Recommendation";
-            _WaxRecModel.SkiAreaCity = "Weather Forcast As Of";
-            _WaxRecModel.SkiAreaState = DateTime.Now.ToString();
+            _WaxRecModel.SkiAreaCity = "Weather Forecast As Of";
+            _WaxRecModel.AsOfUtc = DateTime.UtcNow;   // shown in the visitor's time zone
+            _WaxRecModel.SkiAreaState = DateTime.Now.ToString("MMM d, h:mm tt");   // fallback without JavaScript
+            // No date searched: the race is "now", so show that in the visitor's time zone too.
+            if (string.IsNullOrWhiteSpace(_request._adhocsearch)) _WaxRecModel.EventTimeUtc = DateTime.UtcNow;
  
         }
  
@@ -95,7 +98,7 @@ namespace WaxWizard.Repository
         { 
             _WaxRecModel.EventComments = Data4VM.Commentary;
 
-            _WaxRecModel.EventTime = Data4VM._location?.Event?.EventStartTime?.ToString() ?? new TimeOnly(12,0,0).ToString();
+            _WaxRecModel.EventTime = (Data4VM._location?.Event?.EventStartTime ?? new TimeOnly(12,0,0)).ToString("h:mm tt");
           
             _WaxRecModel.EventWaxRecommendationRecreationalLevel.Name_0 = Data4VM.Recreational.SeriesBasePrep.Name ?? "Base Prep";
             _WaxRecModel.EventWaxRecommendationRecreationalLevel.URL_0 = Data4VM.Recreational.SeriesBasePrep.URL ?? "Not Set";

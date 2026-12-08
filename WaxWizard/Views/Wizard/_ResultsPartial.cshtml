@@ -16,7 +16,7 @@
                     <div class="race-name-box radius-14 box-shadow">
                         <h5 class="race-type-text">@Html.DisplayFor(model => model.EventTypeName) | @Html.DisplayFor(model => model.EventDiscipline)</h5>
                         <h1 class="race-heading">@Html.DisplayFor(model => model.EventName)</h1>
-                        <h2 class="race-sub-heading">@Html.DisplayFor(model => model.SkiAreaName)  @Html.DisplayFor(model => model.SkiAreaCity) @Html.DisplayFor(model => model.SkiAreaState)</h2>
+                        <h2 class="race-sub-heading">@Html.DisplayFor(model => model.SkiAreaName)  @Html.DisplayFor(model => model.SkiAreaCity) @if (Model.AsOfUtc is DateTime asOf) { <time class="js-local-time" data-format="datetime" datetime="@asOf.ToString("o")">@Model.SkiAreaState</time> } else { @Html.DisplayFor(model => model.SkiAreaState) }</h2>
                     </div>
                 </div>
             </div>
@@ -26,7 +26,7 @@
                         <div class="date-time-bg d-flex flex-column align-items-center justify-content-center">
                             <h5 class="date-time-text text-center">Date | Start Time</h5>
                             <strong class="date-formate h1 text-center">@Html.DisplayFor(model => model.EventDateForDisplay)</strong>
-                            <h2 class="time-formate text-center">@Html.DisplayFor(model => model.EventTime)</h2>
+                            <h2 class="time-formate text-center">@if (Model.EventTimeUtc is DateTime startUtc) { <time class="js-local-time" data-format="time" datetime="@startUtc.ToString("o")">@Model.EventTime</time> } else { @Html.DisplayFor(model => model.EventTime) }</h2>
                         </div>
                     </div>
                 </div>
@@ -35,49 +35,17 @@
     </div>
 </section>
 <!-- end race area -->
-<!-- comments area -->
-<section class="section comments-area">
-    <div class="container">
-        <div class="row">
-            <div class="col-12">
-                <div class="comments-wrap common-wrap primary-bg radius-14 box-shadow">
-                    <div class="comments-box common-box">
-                        <div class="comments-heading-box common-heading-box">
-                            <h3 class="comments-heading common-heading">Race Comments</h3>
-                        </div>
-                        <div class="comments-info common-info body-bg radius-10">
-                            <p class="comments-text common-text">@Html.DisplayFor(model => model.EventComments)</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-<!-- end comments area -->
-<!-- verdict area -->
-@if (Model.ScorecardResults?.Reasons?.Count > 0)
-{
-    <section class="section verdict-area">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="common-wrap primary-bg radius-14 box-shadow">
-                        <div class="common-box">
-                            <div class="common-heading-box">
-                                <h3 class="common-heading">Our Pick</h3>
-                            </div>
-                            <div class="common-info body-bg radius-10" style="padding:18px 20px;">
-                                @await Html.PartialAsync("_WaxVerdict", Model)
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-}
-<!-- end verdict area -->
+<script>
+    // Show server-stamped times in the visitor's own time zone, without seconds.
+    document.querySelectorAll("time.js-local-time").forEach(function (el) {
+        var d = new Date(el.getAttribute("datetime"));
+        if (isNaN(d)) return;
+        var time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        el.textContent = el.dataset.format === "datetime"
+            ? d.toLocaleDateString([], { month: "short", day: "numeric" }) + ", " + time
+            : time;
+    });
+</script>
 <!-- weather area -->
 <section class="section weather-area">
     <div class="container">
@@ -153,6 +121,49 @@
     </div>
 </section>
 <!-- end weather area -->
+<!-- verdict area -->
+@if (Model.ScorecardResults?.Reasons?.Count > 0)
+{
+    <section class="section verdict-area">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="common-wrap primary-bg radius-14 box-shadow">
+                        <div class="common-box">
+                            <div class="common-heading-box">
+                                <h3 class="common-heading">Our Pick</h3>
+                            </div>
+                            <div class="common-info body-bg radius-10" style="padding:18px 20px;">
+                                @await Html.PartialAsync("_WaxVerdict", Model)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+<!-- end verdict area -->
+<!-- comments area -->
+<section class="section comments-area">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="comments-wrap common-wrap primary-bg radius-14 box-shadow">
+                    <div class="comments-box common-box">
+                        <div class="comments-heading-box common-heading-box">
+                            <h3 class="comments-heading common-heading">Race Comments</h3>
+                        </div>
+                        <div class="comments-info common-info body-bg radius-10">
+                            <p class="comments-text common-text">@Html.DisplayFor(model => model.EventComments)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- end comments area -->
 <!-- wax area -->
 <section class="section wax-area">
     <div class="container">
@@ -198,7 +209,7 @@
 
                             <div id="professional" class="tab-content-wrap">
                                 <h5 class="recreation-heading">Race LEVEL WAX RECOMMENDATION</h5>
-                                <p class="common-text pro-certainty-note">
+                                <p class="common-text pro-certainty-note" style="margin-bottom: 1.5em;">
                                     <strong>How sure we are (%)</strong>: the number beside each wax is our certainty that it suits the forecast.
                                     The glide waxes share 100% between them; base prep is always 100% because every pair of skis needs it.
                                     Forecasts change, so take these numbers as a guide, not a guarantee.
