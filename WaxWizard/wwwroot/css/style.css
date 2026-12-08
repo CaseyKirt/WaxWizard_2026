@@ -1061,3 +1061,17 @@ textarea:focus {
   color: #fff;
   background: #c8161d;
 }
+
+/* Search form error ("Please enter a date..."), shown above the black search box. */
+.search-error {
+  margin: 0 0 40px;
+  padding: 14px 20px;
+  font-family: 'Work Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #9b1c1c;
+  background: #fdecec;
+  border-left: 0.6rem solid #EC1C24;
+  border-radius: 0.6rem;
+}
