@@ -1,0 +1,111 @@
+﻿@using WaxWizard.Helpers
+@model PaginatedList<WaxWizard.Models.SkiEvents>
+@{
+    ViewData["Title"] = "Ski Events";
+}
+
+<div class="page-body" style="width:1000px">
+    <h1 class="page-title">All Events</h1>
+
+
+<div>
+    <table class="table">
+        <thead>
+            <tr>
+               
+                <th>
+                    Date
+                </th>
+
+                <th>
+                    Area Name
+                </th>
+                <th>
+                    State
+                </th>
+                <th>
+                    Event Type
+                </th>
+                <th>
+                    Event
+                </th>
+                <th>
+                    Action
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+    @foreach (var item in Model) {
+                <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Date)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.SkiArea!.Name)
+                </td>
+                 
+                <td>
+                    @Html.DisplayFor(modelItem => item.SkiArea!.State)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.EventType!.Label)
+                 </td>
+
+                <td>
+                    @Html.DisplayFor(modelItem => item.Name)
+                </td>
+            
+                <td>
+                        <a asp-action="Edit" asp-route-EventId="@item.EventId" style="text-decoration:none">Edit</a>
+                </td>
+            </tr>
+    }
+        </tbody>
+    </table>
+
+    <div class="pagination">
+        @if (Model.HasPreviousPage)
+        {
+            <a asp-action="Index"
+               asp-route-pageNumber="@(Model.PageIndex - 1)"
+               asp-route-sortOrder="@ViewBag.CurrentSort"
+               asp-route-currentFilter="@ViewBag.CurrentFilter"
+               style="text-decoration:none">Previous</a>
+        }
+        else
+        {
+            <span>Previous</span>
+        }
+        @for (var i = 1; i <= Model.TotalPages; i++)
+        {
+            if (i == Model.PageIndex)
+            {
+                <span>@i</span>
+            }
+            else
+            {
+                <a asp-action="Index"
+                   asp-route-pageNumber="@i"
+                   asp-route-sortOrder="@ViewData["CurrentSort"]"
+                   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                   style="text-decoration:none">@i</a>
+            }
+        }
+
+        @if (Model.HasNextPage)
+        {
+            <a asp-action="Index"
+               asp-route-pageNumber="@(Model.PageIndex + 1)"
+               asp-route-sortOrder="@ViewData["CurrentSort"]"
+               asp-route-currentFilter="@ViewData["CurrentFilter"]"
+               style="text-decoration:none">Next</a>
+        }
+        else
+        {
+            <span>Next</span>
+        }
+    </div>
+
+</div>
+
+</div>

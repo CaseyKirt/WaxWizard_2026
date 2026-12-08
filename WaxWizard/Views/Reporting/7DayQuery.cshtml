@@ -1,0 +1,42 @@
+﻿@using WaxWizard.ViewModels;
+
+@model IEnumerable<WaxWizard.ViewModels.ReportingViewModel.EventQuery>;
+
+
+<div class="page-body" style="width:650px">
+
+    <h1 class="page-title">7 Day Event Query Totals</h1>
+
+
+    <div class="page-body">
+        <table class="table">
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Query Count</th>
+                    <th scope="col">Event Date</th>
+                    <th scope="col" colspan="3">Event Profile</th>
+                    <th scope="col">Last Query for Event</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td scope="row">
+                            @Html.DisplayFor(Model => item.RecordCount)
+                        </td>
+                        <td >
+                            @Html.DisplayFor(Model => item.EventDate)
+                        </td>
+                        <td colspan ="3">
+                            <div>@Html.DisplayFor(Model => item.EventName)</div>
+                            <div>@Html.DisplayFor(Model => item.EventSubName)</div>
+                            <div>@Html.DisplayFor(Model => item.SkiAreaName)</div>
+                        </td>
+                        <td>
+                            @Html.DisplayFor(Model => item.LastLookup)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>

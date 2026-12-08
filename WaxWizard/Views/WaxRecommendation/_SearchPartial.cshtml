@@ -1,0 +1,88 @@
+﻿@{
+    List<SelectListItem> states = ViewBag.States;
+}
+
+<section class="section">
+    <div class="container">
+        <div class="row">
+            <div class="col-2"></div>
+            <div class="col-8">
+                <h6>
+                    <p>Welcome to the wax wizard, where you can create your own up to the minute wax recommendation by clicking on an event or entering where you will be skiing and on what day. The system will then look at the weather and calculate which Fast Wax product would work best for you.</p>
+                    <br/>
+                    <p>You can enter the city and state where you will be skiing or just the zip code if that is easier. Below the search bar is a list of events we are tracking. Simply click on one of these to be brought to the wax recommendation for that event.</p>
+                    <br/>
+                    <p>If you have an event you would like us to track, email us at info@skifastwax.com with the name and location.</p>
+
+                </h6>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- search_area -->
+<section class="section search_area">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="comments-wrap common-wrap primary-bg radius-14 box-shadow">
+                    <div class="comments-box common-box">
+                        <div class="comments-heading-box common-heading-box">
+                            <h3 class="comments-heading common-heading text-black">Custom Recommendation</h3>
+                        </div>
+                        <div class="search-info body-bg radius-10">
+                           
+                            <div class="form_grup">
+                                <form asp-controller="Wizard" asp-action="CustomWaxRecommendation" method="post">
+                                    @Html.AntiForgeryToken()
+
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                    
+                                                <input type="text" name="City" placeholder="CITY" style="width:250px" value=@ViewBag.City>
+
+                                                @Html.DropDownList("State", states, "STATE", new { @class = "form_grup", @style = "width:100px" })
+                                                                       
+                                                <input type="text" name="ZipCode" placeholder="ZIP" style="width:100px" value=@ViewBag.Zip>
+
+
+                                                <div class="pick_date_wrap position-relative">
+
+                                                    <div class="form_grup">
+                                                <label for="#">DATE &nbsp; </label><input type="text" name="SearchDate" class="pick_date" placeholder="MO / DAY / YR" style="width:200px" />
+                                         
+
+                                                        <!-- calender_wrapper -->
+                                                        <div class="calender_wrapper">
+                                                            <div id="calendar-container">
+                                                                <div class="month_year_wrap d-flex align-items-center justify-content-between">
+                                                                    <span class="current_month_year" id="current-month-year"></span>
+                                                                    <span style="display: none;" class="current_month"></span>
+                                                                    <span style="display: none;" class="current_year"></span>
+                                                                </div>
+
+                                                                <div id="calendar">
+                                                                    <!-- Calendar content will be added dynamically using js -->
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                 </div>
+                                             </div>
+ 
+                                            <button type="submit">
+                                                <img src="~/img/search_icon.svg" alt="search_icon">
+                                            </button>
+                                      
+                                   </div>
+                                    @if (ViewBag.ErrorMessage != null)
+                                    {
+                                        <div class="text-white">@ViewBag.ErrorMessage</div>
+                                    }
+
+                                </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</section>

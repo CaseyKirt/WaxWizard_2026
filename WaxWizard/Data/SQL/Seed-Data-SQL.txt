@@ -1,0 +1,87 @@
+﻿
+SET IDENTITY_INSERT [dbo].[SkiAreasTypes] ON
+INSERT INTO [dbo].[SkiAreasTypes] ([Id], [Name], [Label]) VALUES (1, N'Nordic', N'Nordic')
+INSERT INTO [dbo].[SkiAreasTypes] ([Id], [Name], [Label]) VALUES (2, N'Alpine', N'Alpine')
+INSERT INTO [dbo].[SkiAreasTypes] ([Id], [Name], [Label]) VALUES (3, N'NordicClassicOnly', N'Nordic Classic Only')
+INSERT INTO [dbo].[SkiAreasTypes] ([Id], [Name], [Label]) VALUES (4, N'NordicSkateOnly', N'Nordic Skate Only')
+INSERT INTO [dbo].[SkiAreasTypes] ([Id], [Name], [Label]) VALUES (5, N'SkiJump', N'Ski Jump')
+INSERT INTO [dbo].[SkiAreasTypes] ([Id], [Name], [Label]) VALUES (6, N'AlpineSkinsOnly', N'Alpine Skins Only')
+INSERT INTO [dbo].[SkiAreasTypes] ([Id], [Name], [Label]) VALUES (8, N'BackCountry', N'Back Country')
+INSERT INTO [dbo].[SkiAreasTypes] ([Id], [Name], [Label]) VALUES (9, N'TerrainPark', N'Terrain Park')
+INSERT INTO [dbo].[SkiAreasTypes] ([Id], [Name], [Label]) VALUES (10, N'TrailSystem', N'Trail System')
+SET IDENTITY_INSERT [dbo].[SkiAreasTypes] OFF
+
+
+
+
+
+SET IDENTITY_INSERT [dbo].[EventDisciplines] ON
+INSERT INTO [dbo].[EventDisciplines] ([Id], [Name], [Label]) VALUES (1, N'Alpine', N'Alpine')
+INSERT INTO [dbo].[EventDisciplines] ([Id], [Name], [Label]) VALUES (2, N'Nordic', N'Nordic')
+INSERT INTO [dbo].[EventDisciplines] ([Id], [Name], [Label]) VALUES (3, N'SkiJump', N'Ski Jump')
+INSERT INTO [dbo].[EventDisciplines] ([Id], [Name], [Label]) VALUES (4, N'Snowboard', N'Snowboard')
+SET IDENTITY_INSERT [dbo].[EventDisciplines] OFF
+
+
+
+SET IDENTITY_INSERT [dbo].[EventTypes] ON
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (1, N'GiantSlalom', N'Giant Slalom')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (2, N'Downhill', N'Downhill')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (3, N'SuperG', N'Super G')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (4, N'AlpineCombined', N'Alpine Combined')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (5, N'Parallel', N'Parallel')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (6, N'TeamEvent', N'Team Event')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (7, N'Classic', N'Classic')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (8, N'Skate', N'Skate')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (9, N'Freestlye', N'Freestyle')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (10, N'SnowboardCross', N'Snowboard Cross')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (11, N'BankedSlalom', N'Banked Slalom')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (12, N'Biathlon', N'Biathlon')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (13, N'Skijoring', N'Skijoring')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (14, N'Aerial', N'Aerial')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (15, N'BigAir', N'Big Air')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (16, N'Freeriding', N'Freeriding')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (17, N'RailJam', N'Rail Jam')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (18, N'Freeskiing', N'Freeskiing')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (19, N'Mogul', N'Mogul')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (20, N'SkiBallet', N'Ski Ballet')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (21, N'Slopestyle', N'Slopestyle')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (22, N'HalfPipe', N'Half Pipe')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (23, N'Park', N'Park')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (24, N'Combined', N'Combined')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (25, N'Telemark', N'Telemark')
+INSERT INTO [dbo].[EventTypes] ([Id], [Name], [Label]) VALUES (26, N'Marathon', N'Marathon')
+SET IDENTITY_INSERT [dbo].[EventTypes] OFF
+
+SET IDENTITY_INSERT [dbo].[SkiAreas]
+INSERT INTO [dbo].[SkiAreas] ([SkiAreaId], [Name], [Address], [City], [State], [Zip], [Url], [SkiAreaTypeID], [CreateDate], [SkiAreaTypeName]) VALUES (1, N'Hyland Hills Date 2', N'892 Oak Drive', N'Bloomington', N'MN', N'55346', N'http://www.hylandhills.com', 1, N'0001-01-01 00:00:00', NULL)
+INSERT INTO [dbo].[SkiAreas] ([SkiAreaId], [Name], [Address], [City], [State], [Zip], [Url], [SkiAreaTypeID], [CreateDate], [SkiAreaTypeName]) VALUES (1002, N'Buck Hill', N'1001 Shelard', N'Minnetonka', N'MN', N'55340', N'https://www.apollo.com', 1, N'2024-08-24 10:42:49', NULL)
+INSERT INTO [dbo].[SkiAreas] ([SkiAreaId], [Name], [Address], [City], [State], [Zip], [Url], [SkiAreaTypeID], [CreateDate], [SkiAreaTypeName]) VALUES (1005, N'Afton Alps 2', N'11107 20th Street NE', N'Saint Michael', N'MN', N'55376', N'http://www.lmnop.com', 1, NULL, NULL)
+INSERT INTO [dbo].[SkiAreas] ([SkiAreaId], [Name], [Address], [City], [State], [Zip], [Url], [SkiAreaTypeID], [CreateDate], [SkiAreaTypeName]) VALUES (1008, N'Local hill', N'11107 20th Street NE', N'Saint Michael', N'MN', N'55376', N'http://www.lmnop.com', 1, N'2024-08-24 10:42:49', NULL)
+INSERT INTO [dbo].[SkiAreas] ([SkiAreaId], [Name], [Address], [City], [State], [Zip], [Url], [SkiAreaTypeID], [CreateDate], [SkiAreaTypeName]) VALUES (2002, N'Buck Hill 22', N'892 Oak Drive 2', N'Bloomington', N'MN', N'55346', N'http://www.greatbearchase.com/', 1, NULL, NULL)
+INSERT INTO [dbo].[SkiAreas] ([SkiAreaId], [Name], [Address], [City], [State], [Zip], [Url], [SkiAreaTypeID], [CreateDate], [SkiAreaTypeName]) VALUES (3002, N'Create Date Test', N'199 Oak', N'Wayzata', N'MN', N'55663', N'http://www.outdoor.com', 1, N'0001-01-01 00:00:00', NULL)
+INSERT INTO [dbo].[SkiAreas] ([SkiAreaId], [Name], [Address], [City], [State], [Zip], [Url], [SkiAreaTypeID], [CreateDate], [SkiAreaTypeName]) VALUES (3003, N'Spirit Mountain', N'19299 Sprit wax', N'duluth', N'mn', N'66372', N'http://www.aaaa.com', 1, NULL, NULL)
+INSERT INTO [dbo].[SkiAreas] ([SkiAreaId], [Name], [Address], [City], [State], [Zip], [Url], [SkiAreaTypeID], [CreateDate], [SkiAreaTypeName]) VALUES (3004, N'Wild Mountain', N'1010 Wild Drive', N'Talyors Falls', N'MN', N'56332', N'http://www.abc.vom', 1, N'2024-08-24 10:42:49', NULL)
+INSERT INTO [dbo].[SkiAreas] ([SkiAreaId], [Name], [Address], [City], [State], [Zip], [Url], [SkiAreaTypeID], [CreateDate], [SkiAreaTypeName]) VALUES (5002, N'Trollhaugen', N'100 Troll Road', N'Lakeville', N'WI', N'66372', N'http://www.troll.com', 1, N'2024-08-25 10:30:48', NULL)
+INSERT INTO [dbo].[SkiAreas] ([SkiAreaId], [Name], [Address], [City], [State], [Zip], [Url], [SkiAreaTypeID], [CreateDate], [SkiAreaTypeName]) VALUES (6002, N'Henry Kirt', N'11107 20th Street NE', N'Saint Michael', N'MN', N'55376', N'http://www.hylandhills.com', 2, N'0001-01-01 00:00:00', NULL)
+SET IDENTITY_INSERT [dbo].[SkiAreas] OFF
+
+
+
+SET IDENTITY_INSERT [dbo].[SkiEvents] ON
+INSERT INTO [dbo].[SkiEvents] ([EventId], [Name], [SubName], [Date], [StartTime], [EventDisciplineId], [EventTypeId], [SkiAreaId], [Comments], [CreateDate]) VALUES (7, N'Hyland Hills 102', N'Race Series 222', N'2024-10-01', N'10:00:00', 1, 1, 1, NULL, N'0001-01-01 00:00:00')
+INSERT INTO [dbo].[SkiEvents] ([EventId], [Name], [SubName], [Date], [StartTime], [EventDisciplineId], [EventTypeId], [SkiAreaId], [Comments], [CreateDate]) VALUES (2002, N'Book Arcoss the Bay 342', N'Race Series 200', N'2024-08-10', N'14:02:00', 1, 1, 1, NULL, N'0001-01-01 00:00:00')
+INSERT INTO [dbo].[SkiEvents] ([EventId], [Name], [SubName], [Date], [StartTime], [EventDisciplineId], [EventTypeId], [SkiAreaId], [Comments], [CreateDate]) VALUES (4013, N'13 Race', N'Race 13', N'2024-10-10', N'08:00:00', 1, 1, 1005, NULL, N'0001-01-01 00:00:00')
+INSERT INTO [dbo].[SkiEvents] ([EventId], [Name], [SubName], [Date], [StartTime], [EventDisciplineId], [EventTypeId], [SkiAreaId], [Comments], [CreateDate]) VALUES (5002, N'Race 101', N'100', N'2024-10-10', N'10:00:00', 1, 1, 1002, NULL, N'0001-01-01 00:00:00')
+INSERT INTO [dbo].[SkiEvents] ([EventId], [Name], [SubName], [Date], [StartTime], [EventDisciplineId], [EventTypeId], [SkiAreaId], [Comments], [CreateDate]) VALUES (5003, N'Hyland Hills 102', N'Race Series 100', N'2024-05-05', N'10:00:00', 1, 1, 1002, NULL, N'0001-01-01 00:00:00')
+INSERT INTO [dbo].[SkiEvents] ([EventId], [Name], [SubName], [Date], [StartTime], [EventDisciplineId], [EventTypeId], [SkiAreaId], [Comments], [CreateDate]) VALUES (5004, N'Hyland Hills', N'Race Series 102', N'2024-10-12', N'00:00:00', 1, 1, 3004, NULL, N'2024-08-24 12:05:11')
+INSERT INTO [dbo].[SkiEvents] ([EventId], [Name], [SubName], [Date], [StartTime], [EventDisciplineId], [EventTypeId], [SkiAreaId], [Comments], [CreateDate]) VALUES (6002, N'Molly Hayes 2', N'down hill ', N'2024-10-20', N'10:00:00', 1, 1, 3004, NULL, N'2024-08-24 13:44:47')
+INSERT INTO [dbo].[SkiEvents] ([EventId], [Name], [SubName], [Date], [StartTime], [EventDisciplineId], [EventTypeId], [SkiAreaId], [Comments], [CreateDate]) VALUES (8002, N'Event 101', N'101', N'2024-08-30', N'10:10:00', 1, 1, 1, NULL, N'2024-08-25 09:47:29')
+SET IDENTITY_INSERT [dbo].[SkiEvents] OFF
+
+
+//Seed Security Table to enable login to backend
+
+INSERT INTO [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'f7713bb1-f8dd-478e-a059-2da12425a618', N'Caseykirt@gmail.com', N'CASEYKIRT@GMAIL.COM', N'Caseykirt@gmail.com', N'CASEYKIRT@GMAIL.COM', 1, N'AQAAAAIAAYagAAAAEGmAhX+xoWNngXpyd3B6opCwT8pTtvUUHrlI3kqnKcJ86kO4xYzHcpnWu/mRm79D6g==', N'2MW5MKONB4TJS2XB6NNATD5FRKZPMNNK', N'3f9a0a37-47dc-4098-b68f-112425de4cae', NULL, 0, 0, NULL, 1, 0)
+
+/wwwroot/areas/identity/pages/FWAccount/Register to set a password then once in the DB copy the password hash back to acct to use. 

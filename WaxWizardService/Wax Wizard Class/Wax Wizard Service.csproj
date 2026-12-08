@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Wax_Wizard_Class</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Junk\**" />
+    <Compile Remove="Wax Logic\Scorecard\**" />
+    <EmbeddedResource Remove="Junk\**" />
+    <EmbeddedResource Remove="Wax Logic\Scorecard\**" />
+    <None Remove="Junk\**" />
+    <None Remove="Wax Logic\Scorecard\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Model\_WeatherWaxEvaluationModel.cs" />
+    <Compile Remove="WaxScorecard.cs" />
+    <Compile Remove="WaxScorecardModel.cs" />
+    <Compile Remove="WaxScorecardResults.cs" />
+    <Compile Remove="_RaceDataBase.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="System.Net.Http" Version="4.3.4" />
+    <PackageReference Include="System.Private.Uri" Version="4.3.2" />
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+    <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
+  </ItemGroup>
+</Project>

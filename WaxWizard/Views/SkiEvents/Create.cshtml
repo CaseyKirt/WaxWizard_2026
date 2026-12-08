@@ -1,0 +1,79 @@
+﻿@using WaxWizard.Data.Enum
+@model WaxWizard.Models.SkiEvents
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<div class="page-body" style="width:750px">
+
+    <h1 class="page-title">Create Ski Event</h1>
+    <a asp-for="SkiAreaId" asp-controller="SkiAreas" asp-action="Details" asp-route-SkiAreaId="@ViewBag.SkiAreaID" class="btn-link" style="text-decoration:none">Back to List</a>
+
+
+  <div>
+    <div class="col-md-4">
+        <form asp-action="Create">
+
+            @* <input asp-for="Id" asp-route-id="Id" class=" form-control" type="hidden" /> *@
+            
+            <input asp-for="SkiAreaId" asp-route-SkiAreaId="@ViewBag.SkiAreaID" type="hidden" value="@ViewBag.SkiAreaID" />
+
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="Name" class="control-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="SubName" class="control-label"></label>
+                <input asp-for="SubName" class="form-control" />
+                <span asp-validation-for="SubName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Date" class="control-label"></label>
+                <input asp-for="Date" class="form-control" />
+                <span asp-validation-for="Date" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="StartTime" class="control-label"></label>
+                <input asp-for="StartTime" class="form-control" />
+                <span asp-validation-for="StartTime" class="text-danger"></span>
+            </div>
+
+           <div class="form-group">
+                <label asp-for="EventDisciplineId" class="control-label"></label>
+                <select asp-for="EventDisciplineId" class ="form-control" asp-items="ViewBag.EventDisciplineId"></select>
+            </div>
+            <div class="form-group">
+                <label asp-for="EventTypeId" class="control-label"></label>
+                <select asp-for="EventTypeId" class ="form-control" asp-items="ViewBag.EventTypeId"></select>
+            </div>
+               @*
+                <div class="form-group">
+                <label asp-for="EventDisciplineId" class="control-label"></label>
+                <select asp-for="EventDisciplineId" class="form-control" asp-items="Html.GetEnumSelectList<SkiDisciplineTypes>()"></select>
+            </div>
+            <div class="form-group">
+                <label asp-for="EventTypeId" class="control-label"></label>
+                <select asp-for="EventTypeId" class="form-control" asp-items="Html.GetEnumSelectList<SkiEventTypes>()"></select>
+                </div> *@
+              
+            <div class="form-group">
+                <label asp-for="Comments" class="control-label"></label>
+                <input asp-for="Comments" class="form-control" />
+                <span asp-validation-for="Comments" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

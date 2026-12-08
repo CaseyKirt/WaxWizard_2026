@@ -1,0 +1,79 @@
+﻿@using WaxWizard.ViewModels;
+
+@model IEnumerable<WaxWizard.ViewModels.EventListViewModel>
+@{
+    ViewData["Title"] = "Event List";
+    Layout = "_Layout2";
+}
+
+ 
+
+
+
+
+<body>
+    <div class="container">
+        <div class="row gap-4 gap-lg-0">
+            <div class="col-lg-12">
+                <a asp-controller="Simulation" asp-action="Index" class="btn-link">
+                    <img src="@Url.Content("~/img/FastWax_Logo-Alpine_24_Horizonal-Red.png")" alt="Logo" />
+                </a>
+                <br />
+
+                <h1 class="text-black common-heading"> @ViewBag.ShopName</h1>
+
+            </div>
+        </div>
+    </div>
+
+
+    <div class="colors_area">
+        <div class="container d-flex align-items-center justify-content-between">
+            <h1 class="text-black common-heading">UPCOMING EVENTS</h1>
+            <div class="colors d-flex align-items-center">
+                <div class="color"></div>
+                <div class="color"></div>
+                <div class="color"></div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <section>
+            <div class="container text-center">
+                <h3>NO EVENTS IN THE NEXT 60 DAYS</h3>
+                <h3>CHECK BACK SOON</h3>
+            </div>
+        </section>
+    }
+    else
+    {
+        int i = 0;
+        foreach (var item in Model)
+        {
+            if (i == 0)
+            {
+                @await Html.PartialAsync("_EventListBluePartial", item)
+                ;
+            }
+            else if (i == 1)
+            {
+                @await Html.PartialAsync("_EventListYellowPartial", item)
+                ;
+            }
+            else if (i == 2)
+            {
+                @await Html.PartialAsync("_EventListRedPartial", item)
+                ;
+            }
+
+            i = (i + 1) % 3; // Cycle through 0, 1, 2
+        }
+    }
+
+    <div class="mt-5">
+        @await Html.PartialAsync("_NewsletterPartial")
+        @await Html.PartialAsync("_AdPartial")
+    </div>
+</body>

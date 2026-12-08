@@ -1,0 +1,40 @@
+﻿
+<!-- ad_area -->
+<div>&nbsp;</div>
+<div>&nbsp;</div>
+<section class="section ad_area">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="comments-wrap common-wrap primary-bg radius-14 box-shadow">
+                    <div class="comments-box common-box">
+                        <div class="comments-heading-box common-heading-box">
+                            <h3 class="comments-heading common-heading text-black">Sponsored By</h3>
+                        </div>
+                        <div>&nbsp;</div>
+                        <div class="body-bg radius-10" style="gap:10px; display: flex; justify-content: center;">
+                            <div style="display: flex; align-items: center; gap: 10px;">  <img id="sponsorImage" src="" alt="Sponsored Image" />    </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</section>
+
+<script>
+    // Array of image paths
+    const images = [
+        "/img/Shops/NewMoon.png",
+        "/img/Shops/Hoigaards.png",
+        "/img/Shops/JoesSportingGoods.png"
+        
+    ];
+
+    // Select a random image
+    const randomImage = images[Math.floor(Math.random() * images.length)];
+
+    // Set the src attribute of the image element
+    document.getElementById('sponsorImage').src = randomImage;
+</script>

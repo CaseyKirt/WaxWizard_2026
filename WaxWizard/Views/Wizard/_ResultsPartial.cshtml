@@ -1,0 +1,327 @@
+﻿@model WaxWizard.ViewModels.WaxRecommendationViewModel
+
+
+<section class="section race-area">
+    <div class="container">
+        <div style="display:flex; flex-direction: row; gap: 50px; justify-content: space-between;">
+            <div> <img src="~/img/FastWax_Logo-Alpine_24_Horizonal-Red.png" />    </div>
+            <div><a asp-for="SkiAreaId" asp-controller="Wizard" asp-action="EventList" class="btn-link" style="text-decoration:none">  Back to List</a></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row gap-4 gap-lg-0">
+            <div class="col-lg-8">
+                <div class="race-name-wrap">
+                    <div class="race-name-box radius-14 box-shadow">
+                        <h5 class="race-type-text">@Html.DisplayFor(model => model.EventTypeName) | @Html.DisplayFor(model => model.EventDiscipline)</h5>
+                        <h1 class="race-heading">@Html.DisplayFor(model => model.EventName)</h1>
+                        <h2 class="race-sub-heading">@Html.DisplayFor(model => model.SkiAreaName)  @Html.DisplayFor(model => model.SkiAreaCity) @Html.DisplayFor(model => model.SkiAreaState)</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="date-time-area">
+                    <div class="date-time-wrap radius-14 box-shadow">
+                        <div class="date-time-bg d-flex flex-column align-items-center justify-content-center">
+                            <h5 class="date-time-text text-center">Date | Start Time</h5>
+                            <strong class="date-formate h1 text-center">@Html.DisplayFor(model => model.EventDateForDisplay)</strong>
+                            <h2 class="time-formate text-center">@Html.DisplayFor(model => model.EventTime)</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- end race area -->
+<!-- comments area -->
+<section class="section comments-area">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="comments-wrap common-wrap primary-bg radius-14 box-shadow">
+                    <div class="comments-box common-box">
+                        <div class="comments-heading-box common-heading-box">
+                            <h3 class="comments-heading common-heading">Race Comments</h3>
+                        </div>
+                        <div class="comments-info common-info body-bg radius-10">
+                            <p class="comments-text common-text">@Html.DisplayFor(model => model.EventComments)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- end comments area -->
+<!-- weather area -->
+<section class="section weather-area">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="weather-wrap common-wrap primary-bg radius-14 box-shadow">
+                    <div class="weather-box common-box">
+                        <div class="weather-heading-box common-heading-box">
+                            <h3 class="weather-heading common-heading">Weather</h3>
+                        </div>
+                        <div class="weather-info">
+                            <div class="weather-row d-flex flex-wrap">
+                                <div class="weather-item-col">
+                                    <div class="weather-details-item body-bg radius-10">
+                                        <div class="weather-image">
+                                            <img src="~/img/weather-img1-1.png" alt="weather image">
+                                        </div>
+                                        <h3 class="weather-tem-number">@Html.DisplayFor(model => model.EventWeatherForecast.TempInF) F</h3>
+                                        <h6 class="weather-tem-text">Temp</h6>
+                                    </div>
+                                </div>
+                                <div class="weather-item-col">
+                                    <div class="weather-details-item body-bg radius-10">
+                                        <div class="weather-image">
+                                            <img src="~/img/weather-img1-2.png" alt="weather image">
+                                        </div>
+                                        <h3 class="weather-tem-number">@Html.DisplayFor(model => model.EventWeatherForecast.Humidity)</h3>
+                                        <h6 class="weather-tem-text">Humidity</h6>
+                                    </div>
+                                </div>
+                                <div class="weather-item-col">
+                                    <div class="weather-details-item body-bg radius-10">
+                                        <div class="weather-image">
+                                            <img src="~/img/weather-img1-3.png" alt="weather image">
+                                        </div>
+                                        <h3 class="weather-tem-number">@Html.DisplayFor(model => model.EventWeatherForecast.WindSpeed)</h3>
+                                        <h6 class="weather-tem-text">Wind speed</h6>
+                                    </div>
+                                </div>
+                                <div class="weather-item-col">
+                                    <div class="weather-details-item body-bg radius-10">
+                                        <div class="weather-image">
+                                            <img src="~/img/weather-img1-4.png" alt="weather image">
+                                        </div>
+                                        <h3 class="weather-tem-number">@Html.DisplayFor(model => model.EventWeatherForecast.WindDirection)</h3>
+                                        <h6 class="weather-tem-text">Wind direction</h6>
+                                    </div>
+                                </div>
+                                <div class="weather-item-col">
+                                    <div class="weather-details-item body-bg radius-10">
+                                        <div class="weather-image">
+                                            <img src="~/img/weather-img1-5.png" alt="weather image">
+                                        </div>
+                                        <h5 class="weather-tem-number">@Html.DisplayFor(model => model.EventWeatherForecast.CloudCoverage)</h5>
+                                        <h6 class="weather-tem-text">Cloud coverage</h6>
+                                    </div>
+                                </div>
+                                <div class="weather-item-col">
+                                    <div class="weather-details-item body-bg radius-10">
+                                        <div class="weather-image">
+                                            <img src="~/img/weather-img1-6.png" alt="weather image">
+                                        </div>
+                                        <h3 class="weather-tem-number">@Html.DisplayFor(model => model.EventWeatherForecast.SnowFallAmount)</h3>
+                                        <h6 class="weather-tem-text">Snow Amount</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- end weather area -->
+<!-- wax area -->
+<section class="section wax-area">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="wax-wrap common-wrap primary-bg radius-14 box-shadow recreation-bg">
+                    <div class="wax-box common-box">
+                        <div class="tab-area d-flex">
+                            <div class="wax-heading-box common-heading-box">
+                                <h3 class="wax-heading common-heading">Wax Recommendation</h3>
+                            </div>
+
+                            <ul class="wax-tab-wrap list-unstyled d-flex justify-content-between">
+                                <li data-tab-target="#recreation" class="recreation active"><span>RECREATIONAL LEVEL</span></li>
+                                <li data-tab-target="#professional" class="professional"><span>Professional LEVEL</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="tab-content-area">
+                            <div id="recreation" class="tab-content-wrap active">
+                                <h5 class="recreation-heading">RECREATIONAL LEVEL WAX RECOMMENDATION</h5>
+                                <div class="tab-content">
+                                    <div class="tab-content-item-wrap">
+                                        <div class="tab-content-item">
+                                            <h3 class="tab-content-heading">@Html.DisplayFor(model => model.EventWaxRecommendationRecreationalLevel.Name_0)</h3>
+                                            <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationRecreationalLevel.URL_0)"><span>BUY NOW</span></a>
+                                        </div>
+
+                                        <div class="tab-content-item">
+                                            <h3 class="tab-content-heading">@Html.DisplayFor(model => model.EventWaxRecommendationRecreationalLevel.Name_1)</h3>
+                                            <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationRecreationalLevel.URL_1)"><span>BUY NOW</span></a>
+                                        </div>
+                                    </div>
+
+                                    <div class="tab-content-item-wrap common-info body-bg radius-10">
+                                        <p class="common-text">Looking for more information? Click the Professional Level tab above.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="professional" class="tab-content-wrap">
+                                <h5 class="recreation-heading">Professional LEVEL WAX RECOMMENDATION</h5>
+ 
+
+
+                                 <div class="tab2-content">
+                                    <div class="tab2-content-left">
+                                        <div class="tab-content-item tab2-content-item" >
+                                            <h3 class="tab-content-heading">@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Name_0)</h3>
+                                            <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.URL_0)"><span>BUY NOW</span></a>
+                                        </div>
+
+                                        <div class="number-count body-bg radius-10">
+                                            <h4 class="number-text">@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Confidence_0)</h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="tab2-content-right">
+                                        <div class="tab-content-item tab2-right-item">
+                                            <h5 class="tab-content-heading tab2-content-heading"> <h4>@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Confidence_Statement_0)</h4></h5>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tab2-content">
+                                    <div class="tab2-content-left">
+                                        <div class="tab-content-item tab2-content-item">
+                                            <h3 class="tab-content-heading">@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Name_1)</h3>
+                                            <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.URL_1)"><span>BUY NOW</span></a>
+                                        </div>
+
+                                        <div class="number-count body-bg radius-10">
+                                            <h4 class="number-text"> @Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Confidence_1)</h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="tab2-content-right">
+                                        <div class="tab-content-item tab2-right-item">
+                                            <h5 class="tab-content-heading tab2-content-heading">
+                                                <h4>@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Confidence_Statement_1)</h4>
+                                            </h5>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tab2-content">
+                                    <div class="tab2-content-left">
+                                        <div class="tab-content-item tab2-content-item">
+                                            <h3 class="tab-content-heading"> @Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Name_2)</h3>
+                                            <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.URL_2)"><span>BUY NOW</span></a>
+                                        </div>
+
+                                        <div class="number-count body-bg radius-10">
+                                            <h4 class="number-text">@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Confidence_2)</h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="tab2-content-right">
+                                        <div class="tab-content-item tab2-right-item">
+                                            <h5 class="tab-content-heading tab2-content-heading"> <h4>@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Confidence_Statement_2)</h4></h5>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tab2-content">
+                                    <div class="tab2-content-left">
+                                        <div class="tab-content-item tab2-content-item">
+                                            <h3 class="tab-content-heading">@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Name_3)</h3>
+                                            <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.URL_3)"><span>BUY NOW</span></a>
+                                        </div>
+
+                                        <div class="number-count body-bg radius-10">
+                                            <h4 class="number-text">@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Confidence_3)</h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="tab2-content-right">
+                                        <div class="tab-content-item tab2-right-item">
+                                            <h5 class="tab-content-heading tab2-content-heading"> <h4>@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Confidence_Statement_3)</h4></h5>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tab2-content">
+                                    <div class="tab2-content-left">
+                                        <div class="tab-content-item tab2-content-item">
+                                            <h3 class="tab-content-heading">@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Name_4)</h3>
+                                            <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.URL_4)"><span>BUY NOW</span></a>
+                                        </div>
+
+                                        <div class="number-count body-bg radius-10">
+                                            <h4 class="number-text"> @Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Confidence_4)</h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="tab2-content-right">
+                                        <div class="tab-content-item tab2-right-item">
+                                            <h5 class="tab-content-heading tab2-content-heading"> <h4>@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Confidence_Statement_4)</h4></h5>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <div class="tab2-content">
+                                    <div class="tab2-content-left">
+                                        <div class="tab-content-item tab2-content-item">
+                                            <h3 class="tab-content-heading">@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Name_5)</h3>
+                                            <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.URL_5)"><span>BUY NOW</span></a>
+                                        </div>
+
+                                        <div class="number-count body-bg radius-10">
+                                            <h4 class="number-text"> @Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Confidence_5)</h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="tab2-content-right">
+                                        <div class="tab-content-item tab2-right-item">
+                                            <h5 class="tab-content-heading tab2-content-heading"> <h4>@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Confidence_Statement_5)</h4></h5>
+                                        </div>
+                                    </div>
+                                </div>
+ 
+
+
+
+                                <div class="tab2-content">
+                                    <div class="tab2-content-left">
+                                        <div class="tab-content-item tab2-content-item">
+                                            <h3 class="tab-content-heading">@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Name_6) <span>(optional)</span></h3>
+                                            <a class="btn-design" href="@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.URL_6)"><span>BUY NOW</span></a>
+                                        </div>
+
+                                        <div class="number-count body-bg radius-10">
+                                            <h4 class="number-text"> @Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Confidence_6)</h4>
+                                        </div>
+                                    </div>
+
+                                    <div class="tab2-content-right">
+                                        <div class="tab-content-item tab2-right-item">
+                                            <h5 class="tab-content-heading tab2-content-heading"><h4>@Html.DisplayFor(model => model.EventWaxRecommendationProLevel.Confidence_Statement_6)</h4></h5>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- end wax area -->

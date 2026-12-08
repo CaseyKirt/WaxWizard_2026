@@ -1,0 +1,113 @@
+﻿Hey Daryl,
+
+After thinking about this for years here is the recipe I have for waxing. 
+
+Think of it as you have a baseline and if enough of these rules “trigger / hit” then you go down a level or up a level of wax.		
+
+
+* Wax modifiers Basically it sounds like we are counting cards
+					* Everything below has an impact on what wax to use, but some
+					* have a bigger impact than others
+		   Score	*
+
+		   	100		* Is this an Alpine or Nordic Event 
+							-different Products and application methods
+			95		* Are you going for podium or for fun
+							- Different Products Recommended
+			90		* Temperature at event start
+							-The temp in F in the period the event starts
+								*Set the base wax series
+			85		* Will the event be held on Man-Made snow
+							-This type of snow is more like ice crystals than snow, and tend to generate dry friction
+								*Drop a wax level
+			80		* What will the humidity be at event start
+							-The % of humidity in the period the event starts 
+								* Use a high hydrophobic wax
+			80		* Will there be a large temperature swing during the event
+							- Will the temp change during an event require a different wax this can be warmer or colder
+								*Drop a wax level or Go Up a wax level
+
+			80		* New Snow during the event - will not be incorporated into track
+							- During the event period how much snow will fall
+								*Drop a wax level
+
+			80		* New Snow 4 hours before event - will not be incorporated into track
+							- 4 hours before the event how much snow is in the forecast
+								*More than .5” drop a wax level
+
+			80		* -4 - +4 hours before event will there be a chance for the track to turn to ice
+							- In an 8 hour window, with the event start in the middle will the temps get over and then below freezing
+								*Yes then drop a wax level
+
+
+			75		* Warmest temperature 0-72 hours before the event, did we get over the freezing mark. Warm temps will transform the snow.
+							- What is the warmest temp during this period
+								*Stay at temp wax level
+
+			75		* Will this event be held in the mountains (Dry Air)
+							- Electrostatic friction could be an issue
+								* An additive may be required Moly / Graphite
+
+			70		* Wind 0 to 8 hours before event that is 8 MPH or higher sustained 
+							- If there is new snow the wind will pick up and deposit snow on track
+								*Yes drop a wax level
+
+			70		* Was there snow 8-24 hours before the event and sustained winds, if so odds are snow is transformed
+							- In blizzard conditions the snow will bang into each other and loose their sharp nature
+							- Snow banging into each other may generate electrostatic friction
+								*Stay at temp wax level
+								* Consider additive
+
+			70		* Will there be a chance of rain during the event
+							- This will make the snows wet friction increase significantly
+								*Go up a wax level
+
+			65		* Is there a chance for high wind gusts 4 hours before and during the event
+							- This will blow environmental contaminates on to trail, pine needles, sticks, leaf’s
+								*Stay at temp wax
+								*Use Additive
+
+			60		* New Snow 8 hours before event - may not be incorporated into track
+							- Groomers like to groom the trail for an event with enough time for it to sit and setup for a few hours before the event
+							- Snow that falls during this grooming time will sit on the hard pack trail below and cause dry friction
+								*If more than .5” then drop a level
+			
+			50		* New Snow 24 hours before event - will probably be incorporated into track
+							- Snow at this time will be incorporated into the trail and will most likely be untransformed
+								*If more than 1” then drop one wax level
+
+			50		* Coldest temperature 0 to 8 hours before the event, the snow can act as heat sink and may remain colder than air many hours later
+							- The ski sees the snow temps not the air temp. 
+								*Consider dropping a wax level
+
+			45		* What will the cloud cover look like?
+							- Will the suns UV rays be able to heat up the snowpack faster creating wet friction
+								*If sky’s are clear and temps around freezing go up one level
+		
+		
+			40		* Is this a large event and many other skiers will have gone down the track before you
+							- A large number of people going down the trail will cause the snow to be churned, loosening it up
+								*If things say drop one level of wax, stay at temp
+
+
+
+			30		* Was there snow 48-72 hours before the event, odds are snow is transformed
+							- This is enough time for the sharpness of the snow to lessen and reduce the amount of dry friction
+								*Stay at temp
+
+			30		* New Snow 25-48 hours before the event
+							- Unless there are other factors, like high winds, or lots of sun this snow will remain sharp and increase dry friction
+								*Drop one wax level
+
+			30		* Will this event cross many roads, or have a high likelihood of environmental contamination?
+							- Dirt, gravel may contaminate road crossings and if dirt gets stuck to wax will dramatically increase dry friction, 
+								*May want additive in wax
+
+			20		* Was it a clear, cloudless night
+							- The snow may get colder than predicted 
+								*Drop one wax level
+
+			20		* Will this event be held on a lake
+							- Lakes act as a heat sink and will keep snow slightly warmer than land, the water at 32 degrees heats the snow from below
+								*Depending on actual air temp and distance on lake stay on wax level
+								

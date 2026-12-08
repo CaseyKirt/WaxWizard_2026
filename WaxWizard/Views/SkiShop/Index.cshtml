@@ -1,0 +1,121 @@
+﻿@using WaxWizard.Helpers
+
+@model PaginatedList<WaxWizard.Models.SkiShop>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+
+<div class="page-body" style="width:750px">
+    <h1 class="page-title">Ski Shop Database</h1>
+
+    <div class="header-ctas">
+        <a asp-action="Create" class="btn-link" style="text-decoration:none">Create New Ski Shop</a>
+    </div>
+
+   <form asp-action="Index" asp-controller="SkiAreas" method="get">
+        <div class="form-group search">
+            <input type="text" id="search" name="searchString" value="@ViewBag.CurrentFilter" class="form-control" placeholder="Search ..." />
+            <input type="submit" value="Search" class="btn btn-primary" />
+        </div>
+   </form>
+
+
+<table class="table">
+    <thead>
+        <tr>
+
+            <th scope="col"><a asp-action="Index" asp-route-sortOrder="name" style="text-decoration:none">Name</a></th>
+
+            <th>
+             Shop Type
+            </th>
+            <th>
+             Address
+            </th>
+            <th>
+             City, State Zip
+            </th>
+            <th>
+               Actions
+            </th>
+
+
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.ShopName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Type)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Address1)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.City), @Html.DisplayFor(modelItem => item.StateShort) @Html.DisplayFor(modelItem => item.Zip)
+            </td>
+                        
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.ShopId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.ShopId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.ShopId">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+
+
+
+    <div class="pagination">
+        @if (Model.HasPreviousPage)
+        {
+            <a asp-action="Index"
+               asp-route-pageNumber="@(Model.PageIndex - 1)"
+               asp-route-sortOrder="@ViewBag.CurrentSort"
+               asp-route-currentFilter="@ViewBag.CurrentFilter"
+               style="text-decoration:none">Previous</a>
+        }
+        else
+        {
+            <span>Previous</span>
+        }
+        @for (var i = 1; i <= Model.TotalPages; i++)
+        {
+            if (i == Model.PageIndex)
+            {
+                <span>@i</span>
+            }
+            else
+            {
+                <a asp-action="Index"
+                   asp-route-pageNumber="@i"
+                   asp-route-sortOrder="@ViewData["CurrentSort"]"
+                   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                   style="text-decoration:none">@i</a>
+            }
+        }
+
+        @if (Model.HasNextPage)
+        {
+            <a asp-action="Index"
+               asp-route-pageNumber="@(Model.PageIndex + 1)"
+               asp-route-sortOrder="@ViewData["CurrentSort"]"
+               asp-route-currentFilter="@ViewData["CurrentFilter"]"
+               style="text-decoration:none">Next</a>
+        }
+        else
+        {
+            <span>Next</span>
+        }
+    </div>
+
+
+</div>

@@ -1,0 +1,64 @@
+﻿@model WaxWizard.Models.SkiAreaViewModel
+
+@{
+    ViewData["Title"] = "Edit";
+}
+<div class="page-body" style="width:750px">
+    <h1 class="page-title">Edit Ski Area</h1>
+
+    <a asp-for="SkiAreaId" asp-controller="SkiAreas" asp-action="Details" asp-route-SkiAreaId="@Model.SkiAreaId" class="btn-link" style="text-decoration:none">Back to List</a>
+    <input type="hidden" asp-for="CreateDate" value="@Model.CreateDate" />
+
+    <div>
+    <div class="col-md-3">
+        <form asp-action="Edit" asp-controller="SkiAreas">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="SkiAreaId" />
+                <div class="form-group">
+                <label asp-for="Name" class="control-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Address" class="control-label"></label>
+                <input asp-for="Address" class="form-control" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="City" class="control-label"></label>
+                <input asp-for="City" class="form-control" />
+                <span asp-validation-for="City" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="State" class="control-label"></label>
+                <input asp-for="State" class="form-control" />
+                <span asp-validation-for="State" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Zip" class="control-label"></label>
+                <input asp-for="Zip" class="form-control" />
+                <span asp-validation-for="Zip" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Url" class="control-label"></label>
+                <input asp-for="Url" class="form-control" />
+                <span asp-validation-for="Url" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="SkiAreaTypeID" class="control-label"></label>
+                <select asp-for="SkiAreaTypeID" asp-items="ViewBag.SkiAreasTypes" class="form-control"></select>
+                <span asp-validation-for="SkiAreaTypeID" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

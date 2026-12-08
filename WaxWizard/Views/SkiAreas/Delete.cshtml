@@ -1,0 +1,35 @@
+﻿@model WaxWizard.Models.SkiAreaViewModel
+
+@{
+    ViewData["Title"] = "Delete";
+}
+
+<div class="page-body" style="width:750px">
+    <h1 class="page-body">Delete Ski Area</h1>
+
+    <a asp-for="SkiAreaId" asp-controller="SkiAreas" asp-action="Details" asp-route-SkiAreaId="@Model.SkiAreaId" class="btn-link" style="text-decoration:none">Back to List</a>
+     
+    <hr />
+
+    <dl>
+        <dt class="col-sm-2 Cell-Font-Black">Ski Area Name : @Html.DisplayFor(model => model.Name)</dt>
+
+        <dt class="col-sm-2 Cell-Font-Black">Address : @Html.DisplayFor(model => model.Address)</dt>
+
+        <dt class="col-sm-2 Cell-Font-Black">City : @Html.DisplayFor(model => model.City)</dt>
+
+        <dt class="col-sm-2 Cell-Font-Black">State : @Html.DisplayFor(model => model.State)</dt>
+
+        <dt class="col-sm-2 Cell-Font-Black">Zip : @Html.DisplayFor(model => model.Zip)</dt>
+
+        <dt class="col-sm-2 Cell-Font-Black">URL : @Html.DisplayFor(model => model.Url)</dt>
+            
+    </dl>
+
+        <form asp-action="Delete" >
+        <input type="hidden" asp-for="SkiAreaId" asp-action="Delete" asp-controller="SkiAreas" asp-route-SkiAreaId="@Model.SkiAreaId" />
+
+        <input type="submit" value="Delete" class=" btn btn-primary" />
+   
+        </form>
+</div>

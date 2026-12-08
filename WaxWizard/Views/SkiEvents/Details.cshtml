@@ -1,0 +1,70 @@
+﻿@model WaxWizard.Models.SkiEvents
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<div class="page-body" style="width:750px">
+
+    <h1>Details</h1>
+
+    <div>
+        <h4>SkiEventsModel</h4>
+        <hr />
+        <dl class="row">
+            <dt class = "col-sm-2">
+                @Html.DisplayNameFor(model => model.Name)
+            </dt>
+            <dd class = "col-sm-10">
+                @Html.DisplayFor(model => model.Name)
+            </dd>
+            <dt class = "col-sm-2">
+                @Html.DisplayNameFor(model => model.SubName)
+            </dt>
+            <dd class = "col-sm-10">
+                @Html.DisplayFor(model => model.SubName)
+            </dd>
+            <dt class = "col-sm-2">
+                @Html.DisplayNameFor(model => model.Date)
+            </dt>
+            <dd class = "col-sm-10">
+                @Html.DisplayFor(model => model.Date)
+            </dd>
+            <dt class = "col-sm-2">
+                @Html.DisplayNameFor(model => model.StartTime)
+            </dt>
+            <dd class = "col-sm-10">
+                @Html.DisplayFor(model => model.StartTime)
+            </dd>
+            <dt class = "col-sm-2">
+                @Html.DisplayNameFor(model => model.Comments)
+            </dt>
+            <dd class = "col-sm-10">
+                @Html.DisplayFor(model => model.Comments)
+            </dd>
+            <dt class = "col-sm-2">
+                @Html.DisplayNameFor(model => model.EventDiscipline)
+            </dt>
+            <dd class = "col-sm-10">
+                @Html.DisplayFor(model => model.EventDiscipline.Id)
+            </dd>
+            <dt class = "col-sm-2">
+                @Html.DisplayNameFor(model => model.EventType)
+            </dt>
+            <dd class = "col-sm-10">
+                @Html.DisplayFor(model => model.EventType.Id)
+            </dd>
+            <dt class = "col-sm-2">
+                @Html.DisplayNameFor(model => model.SkiArea)
+            </dt>
+            <dd class = "col-sm-10">
+                @Html.DisplayFor(model => model.SkiArea.Address)
+            </dd>
+        </dl>
+    </div>
+    <div>
+        <a asp-action="Edit" asp-route-EventId="@Model?.EventId">Edit</a> |
+        <a asp-action="Index">Back to List</a>
+    </div>
+
+</div>

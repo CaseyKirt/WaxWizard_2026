@@ -1,0 +1,46 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Log in";
+}
+
+
+<div class="page-body" style="width:400px">
+    <div class="col-md-4">
+        <section>
+            <h1>@ViewData["Title"]</h1>
+
+            <form id="account" method="post">
+            
+                <div style="display: flex; flex-direction: row; justify-content: space-between;">
+                    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                    <div><span asp-validation-for="Input.Email" class="text-danger"></span></div>
+                    <div> <span asp-validation-for="Input.Password" class="text-danger"></span></div>
+
+
+                    <div class="form-floating mb-3" style="display:block; align-items: center">
+                        <div><label asp-for="Input.Email" class="form-label">Emailz</label></div>
+                        <div><input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" style="flex-grow: 1; background-color:white" />                    </div>
+                     
+                    </div>
+
+                    <div class="form-floating mb-3" style="display: block; align-items: center;">
+                        <div> <label asp-for="Input.Password" class="form-label">Password</label>      </div>
+                        <div> <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" style="flex-grow: 1; background-color:white" /></div>
+
+                    </div>
+                </div>
+
+
+                <div style="padding-top:25px">
+                    <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

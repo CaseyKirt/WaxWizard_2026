@@ -1,0 +1,119 @@
+﻿
+@model WaxWizard.Models.SkiAreas
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+
+<div class="page-body" style="width:750px">
+    <h1 class="page-title">Details</h1>
+    <div class="header-ctas">
+        <a asp-action="Create" class="btn-link" asp-controller="SkiEvents" asp-route-SkiAreaId="@Model?.SkiAreaId" style="text-decoration:none">Create Event</a>
+        <a asp-action="Edit" class="btn-link" asp-controller="SkiAreas" asp-route-SkiAreaId="@Model?.SkiAreaId" style="text-decoration:none">Edit</a>
+        <a asp-action="Delete" class="btn-link" asp-controller="SkiAreas" asp-route-SkiAreaId="@Model?.SkiAreaId" style="text-decoration:none">Delete</a>
+
+    </div>
+    <input type="hidden" asp-for="SkiAreaId" value="@Model?.SkiAreaId" />
+    <input type="hidden" asp-for="CreateDate" value="@Model?.CreateDate" />
+<div>
+    
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">Ski Area Name : @Html.DisplayFor(model => model.Name) </div>  
+        </div>
+
+        <div class="row">
+                    <div class="col-md-6">Address : @Html.DisplayFor(model => model.Address)</div>
+        </div>
+
+        <div class="row">
+                    <div class="col-md-6">City : @Html.DisplayFor(model => model.City)</div>
+        </div>          
+
+        <div class="row">
+                    <div class="col-md-6">State : @Html.DisplayFor(model => model.State)</div>
+        </div>
+
+        <div class="row">
+                    <div class="col-md-6">Zip : @Html.DisplayFor(model => model.Zip)</div>
+        </div> 
+            
+        <div class="row">
+                    <div class="col-md-6">URL :  @Html.DisplayFor(model => model.Url) </div>
+        </div>
+
+        <div class="row">
+                    <div class="col-md-6">Ski Area Type : @Html.DisplayFor(model => model.SkiAreaType!.Label)</div>
+        </div>
+
+        <div class="row" style="text-align: center">
+            <h2>Ski Area Events</h2>
+        </div>
+
+</div>
+            @if (Model?.Events.Count == 0) {
+                <div>No event assigned yet.</div>
+            } else
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th class="thead-dark">
+                                Event Name
+                            </th>
+                            <th class="thead-dark">
+                                Event Type
+                            </th>
+                            <th class="thead-dark">
+                                
+                                Date
+                            </th>
+                            <th class="thead-dark">
+                                Action
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var skiEvent in Model!.Events)
+                    {
+                        <tr>
+                            <td>
+                                @Html.DisplayFor(modelItem => skiEvent.Name)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => skiEvent.EventType!.Label)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => skiEvent.Date)
+
+                            </td>
+                            <td class="align-content-center">
+                                 
+                                        <a asp-action="Edit" asp-controller="SkiEvents" asp-route-EventId="@skiEvent.EventId" class="btn-link" style="padding-right:10px">Edit   </a>
+
+                                        <a asp-action="Delete" asp-controller="SkiEvents" asp-route-EventId="@skiEvent.EventId" class="btn-link" style="padding-left:10px">Delete Event</a> 
+
+                                
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+
+</div>
+
+<div class="modal" id="skiAreaDelete">
+    <div class="modal-overlay"></div>
+    <div class="modal-body">
+        <h1>Delete</h1>
+        <h3>Are you sure you want to delete this?</h3>
+        <form asp-action="Delete">
+
+            <input type="submit" value="Delete" class="btn btn-primary" />
+        </form>
+    </div>
+</div>
+
+</div>

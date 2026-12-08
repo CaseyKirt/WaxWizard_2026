@@ -1,0 +1,33 @@
+﻿@model WaxWizard.ViewModels.EventListViewModel
+
+<!-- style_area_red -->
+<section class="section comments-area style_area style_area_red">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="comments-wrap common-wrap primary-bg radius-14 box-shadow">
+                    <div class="comments-box common-box">
+                        <div class="comments-heading-box common-heading-box">
+                            <h3 class="comments-heading common-heading">@Html.DisplayFor(item => item.EventTypeName)</h3>
+                        </div>
+                        <div class="comments-info common-info radius-10">
+                            <div class="style_content">
+                                <div class="style_left text-center text-white">
+                                    <p>@Html.DisplayFor(item => item.EventMonthForDisplay)</p>
+                                    <h4 class="text-white">@Html.DisplayFor(item => item.EventDateForDisplay)</h4>
+                                </div>
+                                <div class="style_right text-white">
+                                    <p>@Html.DisplayFor(item => item.EventSubName)</p>
+                                    <a asp-for="EventId" asp-controller="Wizard" asp-action="EventWaxRecommendation" asp-route-EventId="@Model.EventId">
+                                        <h3 class="common-heading text-white">@Html.DisplayFor(item => item.EventName)</h3>
+                                    </a>
+                                    <p>@Html.DisplayFor(item => item.Name) - @Html.DisplayFor(item => item.City), @Html.DisplayFor(item => item.State)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

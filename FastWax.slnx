@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/WaxWizardService/">
+    <Project Path="WaxWizardService/WaxWizardService.Tests/WaxWizardService.Tests.csproj" />
+  </Folder>
+  <Folder Name="/WaxWizardService/Wax Wizard Class/">
+    <Project Path="WaxWizardService/Wax Wizard Class/Wax Wizard Service.csproj" />
+  </Folder>
+  <Project Path="WaxWizard/WaxWizard.csproj" />
+</Solution>

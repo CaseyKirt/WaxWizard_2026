@@ -1,0 +1,38 @@
+﻿@model WaxWizard.Models.SkiEvents
+
+@{
+    ViewData["Title"] = "Delete";
+}
+
+<div class="page-body" style="width:750px">
+
+    <h1 >Delete Ski Event</h1>
+    <a asp-for="SkiAreaId" asp-controller="SkiAreas" asp-action="Details" asp-route-SkiAreaId="@Model.SkiAreaId" class="btn-link" style="text-decoration:none">Back to List</a>
+    <hr />
+    
+    <dl>
+        <dt class="col-sm-2 Cell-Font-Black"> Ski Area :  @Html.DisplayFor(model => model.SkiArea.Name)</dt>
+
+        <dt class="col-sm-2 Cell-Font-Black"> Name : @Html.DisplayFor(model => model.Name)</dt>
+        
+        <dt class="col-sm-2 Cell-Font-Black"> SubName : @Html.DisplayFor(model => model.SubName)</dt>
+      
+        <dt class="col-sm-2 Cell-Font-Black"> Date : @Html.DisplayFor(model => model.Date)</dt>
+        
+        <dt class="col-sm-2 Cell-Font-Black"> Start Time : @Html.DisplayFor(model => model.StartTime)</dt>
+        
+        <dt class="col-sm-2 Cell-Font-Black"> Event Comments : @Html.DisplayFor(model => model.Comments)</dt>
+        
+        <dt class="col-sm-2 Cell-Font-Black"> Event Disapline : @Html.DisplayFor(model => model.EventDiscipline.Name)</dt>
+        
+        <dt class="col-sm-2 Cell-Font-Black"> Event Type : @Html.DisplayFor(model => model.EventType.Name)</dt>
+    
+    </dl>
+    
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="EventId" value="@Model?.EventId" />
+        <input type="hidden" asp-for="SkiAreaId" value="@Model?.SkiAreaId" />
+
+        <input type="submit" value="Delete" class=" btn btn-primary" />
+    </form>
+</div>

@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/img/android-chrome-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/img/android-chrome-512x512.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.ico">
+ 
+
+    <title>@ViewData["Title"] - Fast Wax Wizard</title>
+   
+
+@*     <link rel="stylesheet" href="/css/bootstrap.css" asp-append-version="true" /> *@
+    <link rel="stylesheet" href="/css/site.css" asp-append-version="true" /> 
+</head>
+
+<body>
+    <header>
+        <nav class="header">
+            <a href="/"><img src="/img/FastWax_Logo-Alpine_24_Horizonal-Red.png" width="200"></a>
+            <partial name="_LoginPartial.cshtml" />
+        </nav>
+    </header>
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            &copy; 2024 - Fast Wax Ski Wax -
+        </div>
+    </footer>
+ 
+    <script src="~/js/jquery-3.7.1.min.js"></script>
+    <script src="~/js/jquery-3.4.1.min.js"></script>
+    <script src="~/js/bootstrap.bundle.js"></script>
+    <script src="~/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/bootstrap.js"></script>
+    <script src="~/js/bootstrap.min.js"></script>
+   
+    <script src="~/js/site.js" asp-append-version="true"></script>
+   
+    
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const toggleButtons = document.querySelectorAll("[toggle-modal]");
+            toggleButtons.forEach((toggleButton) => {
+                toggleButton.addEventListener("click", () => {
+                    const modalId = toggleButton.dataset.modal;
+                    const modal = document.getElementById(modalId);
+                    modal.hasAttribute("open") ? modal.removeAttribute("open") : modal.setAttribute("open", "");
+                    const modalOverlay = modal.querySelector(".modal-overlay");
+                    modalOverlay.addEventListener("click", () => {
+                        modal.hasAttribute("open") ? modal.removeAttribute("open") : modal.setAttribute("open", "");
+                    })
+                })
+            })
+        })
+    </script>
+</body>
+</html>

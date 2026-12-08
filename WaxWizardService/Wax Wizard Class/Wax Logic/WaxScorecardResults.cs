@@ -1,0 +1,66 @@
+﻿
+using Wax_Wizard;
+using Wax_Wizard.Model;
+using Wax_Wizard_Class.Wax_Logic.Wax;
+
+
+namespace Wax_Wizard_Class.Wax_Logic
+{
+    /// <summary>
+    /// This class is to be passed to the wax series logic blocks for processing
+    /// it should contain the values required to make a wax selection
+    /// </summary>
+
+    public class WaxScorecardResults 
+    {
+
+        public int TempAtStart { get; set; } = 0;
+         
+        public int waxmodifier { get; set; } = 0;
+
+        public int waxmodifiertotalscore { get; set; } = 0;
+
+        public int humiditymodifier { get; set; } = 0;
+
+        public int snowmodifier { get; set; } = 0;
+
+        public int transformedsnowmodifier { get; set; } = 0;
+
+        public int additivemodifier { get; set; } = 0;
+
+        public int electrostaticmodifier { get; set; } = 0;
+
+        public EventTypes eventType { get; set; } = EventTypes.CrossCountry;
+
+        public RaceDisciplines disciplines { get; set; } = RaceDisciplines.Nordic;
+
+        public eTempTrend TempSwing { get; set; } = eTempTrend.stable;
+
+        public eAdditveType AdditiveType { get; set; } = eAdditveType.none;
+
+        public WaxRecType waxrectype { get; set; } = WaxRecType.amateur;
+
+        public WaxSeriesBase WaxSeriesToUse { get; set; }
+
+        public IList<Reasoning> Reasons = new List<Reasoning>();
+        
+
+    }
+
+ public class Reasoning
+ {
+        public string Value { get; set; }
+        public string Description { get; set; }
+        public string Effect { get; set; }
+        public int EffectScore { get; set; }
+
+        public Reasoning(string _value, string _description, string _effect, int _score)
+        {
+             Value = _value;
+             Description = _description;
+             Effect = _effect;
+             EffectScore = _score;
+        }
+ }
+
+}

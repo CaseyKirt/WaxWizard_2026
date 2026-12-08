@@ -1,0 +1,87 @@
+// c# program to slice up the Pareto Software, LLC, the owner of Simplemaps.com. database of US Cities
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+ 
+
+class Program
+    {
+        static void Main(string[] args)
+        {
+            string inputFilePath = "C:\\Users\\casey\\OneDrive\\_Fast Wax LLC\\Website\\Wizard Interface\\WaxWizardData.csv";  // Path to the input CSV file
+            string outputFilePath = "C:\\Users\\casey\\OneDrive\\_Fast Wax LLC\\Website\\Wizard Interface\\output.csv"; // Path to the output CSV file
+
+            // Check if the input file exists
+            if (!File.Exists(inputFilePath))
+            {
+                Console.WriteLine("Input file does not exist.");
+                return;
+            }
+
+            try
+            {
+                // Read all lines from the input file
+                var lines = File.ReadAllLines(inputFilePath);
+                string _zipcode;
+
+            string _prefix = "INSERT INTO [dbo].[GeoCode]([ZipCode], [Latitude], [Longitude], [City], [StateNameShort], [StateNameFull], [TimeZone]) Values (";
+
+                using (StreamWriter writer = new StreamWriter(outputFilePath))
+            {
+                    foreach (var line in lines)
+                    {
+                        if (string.IsNullOrWhiteSpace(line))
+                            continue; // Skip empty lines
+
+                        // Split the line by commas to separate the data before the ZIP codes from ZIP codes
+                        string[] parts = line.Split(',');
+
+                        // The ZIP codes are assumed to be the last element in the array
+                        if (parts.Length < 8)
+                        {
+                            Console.WriteLine($"Invalid format in line: {line}");
+                            continue;
+                        }
+                    // '611','18.27698','-66.80688','Angeles','PR',N'Puerto Rico',N'America/Puerto_Rico')
+
+                    //city =0 
+                    // state short =3
+                    // state = 4
+                    //lat =5
+                    //Long = 6
+                    //Time = 7
+
+                    // parse the city name and remove any single quotes
+                    parts[0] = parts[0].Replace("'", " ");
+
+
+                    // The first part of the line before the ZIP codes
+                    string header = "','" + parts[5] + "',' " + parts[6] + "','" + parts[0] + "','" + parts[3] + "','" + parts[4] + "','" + parts[7] + "')";
+
+
+
+
+                        // The last part of the line is the ZIP code list (space-separated)
+                        string zipCodes = parts[8];
+
+                        // Split the ZIP codes by space and create a new line for each ZIP code
+                        string[] zipCodeArray = zipCodes.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
+                        foreach (var zipCode in zipCodeArray)
+                        {
+                        _zipcode = "'" + zipCode;
+                            // Write the header data and the current ZIP code as a new row
+                            writer.WriteLine($"{_prefix}{_zipcode}{header}");
+                        }
+                    }
+                }
+
+                Console.WriteLine("Processing completed. Check the output file.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"An error occurred: {ex.Message}");
+            }
+        }
+    }

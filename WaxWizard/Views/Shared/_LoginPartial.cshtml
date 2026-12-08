@@ -1,0 +1,30 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+    <nav class="navbar navbar-dark bg-dark">
+                <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                    <div class="navbar-nav" padding-right: 30px;>
+                <div class="navbar-text" padding-right: 30px;><a asp-action="Index" asp-controller="SkiShop" class="nav-link" style="text-decoration:none">Shop List</a> |</div>
+                <div class="navbar-text" padding-right: 30px;><a asp-action="Index" asp-controller="SkiAreas" class="nav-link" style="text-decoration:none">Ski Areas List</a> |</div>
+                <div class="navbar-text" padding-right: 30px;><a asp-action="Index" asp-controller="SkiEvents" class="nav-link" style="text-decoration:none">Ski Events List</a> |</div>
+                <div class="navbar-text" padding-right: 30px;><a asp-action="EventList" asp-controller="Wizard" class="nav-link" style="text-decoration:none">Wizard List</a> |</div>
+                <div class="navbar-text" padding-right: 30px;><a asp-action="UsageReport7Day" asp-controller="Home" class="nav-link" style="text-decoration:none">7 Day Usage</a> |</div>
+                <div class="navbar-text" padding-right: 30px;><a asp-action="CacheStatus" asp-controller="Debug" class="nav-link" style="text-decoration:none">Cache Usage</a> |</div>
+
+                <div class="navbar-text"> Authenticated as : @User.Identity?.Name</div>
+                        <div class="navbar-text"><form asp-area="Identity"   asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("", "Wizard", new { area = "" })">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Logout</button></form></div>
+                    </div>
+                </div>
+        </nav>
+}
+else
+    {
+        <div class="navbar-nav">
+            <h3 class="nav-item nav-link">Wax Wizard Management</h3>
+        </div>
+}
+</<div>

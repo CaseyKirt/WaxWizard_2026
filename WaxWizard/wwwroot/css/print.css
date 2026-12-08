@@ -1,0 +1,81 @@
+﻿@media print {
+    /* Ensure the page size is 8.5" x 11" */
+    @page {
+        size: 8.5in 11in;
+        margin: 0.5in; /* Adjust margins as needed */
+    }
+
+    /* General body adjustments */
+    body {
+        font-family: Arial, sans-serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #000; /* Black text for printing */
+    }
+
+    /* Hide elements that shouldn't appear in the printout */
+    img,
+    .btn-design,
+    a,
+    .btn-link,
+    .no-print,
+    .tab-area,
+    .tab-content-area,
+    .wax-tab-wrap {
+        display: none !important;
+    }
+
+    /* Maximize content width for print */
+    .container {
+        width: 100% !important;
+    }
+
+    /* Adjust flex layouts for printing */
+    .row,
+    .d-flex {
+        display: block;
+    }
+
+    /* Ensure tables or lists print nicely */
+    table,
+    .weather-wrap,
+    .race-name-box,
+    .comments-box,
+    .wax-wrap {
+        width: 100%;
+        border: 1px solid #000;
+        border-collapse: collapse;
+    }
+
+        table td,
+        table th {
+            border: 1px solid black;
+            padding: 8px;
+        }
+
+    /* Set page breaks for large content */
+    .section {
+        page-break-after: always;
+    }
+
+    /* Ensure images inside the weather box or content areas don't overflow */
+    .weather-image img,
+    .tab-content img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    /* Hide decorative elements (such as background shadows and radii) for better print clarity */
+    .box-shadow,
+    .radius-14,
+    .radius-10 {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+
+    /* Make sure text headers are not too large for print */
+    h1, h2, h3, h4, h5, h6 {
+        font-size: 1.2em;
+        margin: 0.5em 0;
+    }
+}

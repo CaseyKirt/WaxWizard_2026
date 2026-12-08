@@ -1,0 +1,128 @@
+﻿@using Scorecard.Model;
+
+@model WaxWizard.ViewModels.WaxRecommendationViewModel
+
+@{
+    ViewData["Title"] = "Details";
+    var userdata = ViewBag.ScorecardManualModel as ScorecardManualModel;
+}
+
+
+<div class="page-body" style="width:750px">
+    <h1 class="page-title">Simulation Output</h1>
+    <div class="header-ctas">
+       
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Event & Disipline</th>
+                <th>Temp</th>
+                <th>Humidity</th>
+                <th>New Snow</th>
+                <th>Total Score</th>
+
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+ 
+                <td>@userdata.EventType.ToString() - @userdata.Discipline.ToString()</td>
+                <td>@userdata.Temperature</td>
+                <td>@userdata.Humidity</td>
+                <td>@(userdata.SnowDuringEvent > 0 ? "True" : "False")</td>
+                <td>@Model.ScorecardResults.waxmodifiertotalscore</td>
+            </tr>
+        </tbody>
+
+
+    </table>
+
+
+     <table>
+        <thead>
+            <tr>
+               <th>Score</th>
+                <th>Wax</th>
+            </tr>
+        </thead>
+        <tbody>
+
+            @if (@Model.EventWaxRecommendationProLevel.Confidence_0 > 0)
+            {<tr>
+                <td>@Model.EventWaxRecommendationProLevel.Confidence_0 / @Model.EventWaxRecommendationProLevel.Confidence_Statement_0</td>
+                <td><a href="@Model.EventWaxRecommendationProLevel.URL_0" title=@Model.EventWaxRecommendationProLevel.Description_0> @Model.EventWaxRecommendationProLevel.Name_0</a></td>
+            </tr>}
+
+
+            @if (@Model.EventWaxRecommendationProLevel.Confidence_1 > 0)
+            {<tr>
+                <td>@Model.EventWaxRecommendationProLevel.Confidence_1 / @Model.EventWaxRecommendationProLevel.Confidence_Statement_1</td>
+                <td><a href="@Model.EventWaxRecommendationProLevel.URL_1" title=@Model.EventWaxRecommendationProLevel.Description_1> @Model.EventWaxRecommendationProLevel.Name_1</a></td>
+            </tr>}
+
+            @if (@Model.EventWaxRecommendationProLevel.Confidence_2 > 0)
+                {<tr>
+                <td>@Model.EventWaxRecommendationProLevel.Confidence_2 / @Model.EventWaxRecommendationProLevel.Confidence_Statement_2</td>
+                <td><a href="@Model.EventWaxRecommendationProLevel.URL_2" title=@Model.EventWaxRecommendationProLevel.Description_2> @Model.EventWaxRecommendationProLevel.Name_2</a></td>
+            </tr>}
+
+
+            @if (@Model.EventWaxRecommendationProLevel.Confidence_3 > 0)
+            {<tr>
+                    <td>@Model.EventWaxRecommendationProLevel.Confidence_3 / @Model.EventWaxRecommendationProLevel.Confidence_Statement_3</td>
+                <td><a href="@Model.EventWaxRecommendationProLevel.URL_3" title=@Model.EventWaxRecommendationProLevel.Description_3> @Model.EventWaxRecommendationProLevel.Name_3</a></td>
+            </tr>}
+
+
+            @if (@Model.EventWaxRecommendationProLevel.Confidence_4 > 0)
+            {<tr>
+                <td>@Model.EventWaxRecommendationProLevel.Confidence_4 / @Model.EventWaxRecommendationProLevel.Confidence_Statement_4</td>
+                <td><a href="@Model.EventWaxRecommendationProLevel.URL_4" title=@Model.EventWaxRecommendationProLevel.Description_4> @Model.EventWaxRecommendationProLevel.Name_4</a></td>
+            </tr>}
+
+
+            @if (@Model.EventWaxRecommendationProLevel.Confidence_5 > 0)
+            {<tr>
+                <td>@Model.EventWaxRecommendationProLevel.Confidence_5 / @Model.EventWaxRecommendationProLevel.Confidence_Statement_5</td>
+                <td><a href="@Model.EventWaxRecommendationProLevel.URL_5" title=@Model.EventWaxRecommendationProLevel.Description_5> @Model.EventWaxRecommendationProLevel.Name_5</a></td>
+            </tr>}
+
+            @if (@Model.EventWaxRecommendationProLevel.Confidence_6 > 0)
+            {<tr>
+                 <td>@Model.EventWaxRecommendationProLevel.Confidence_6 / @Model.EventWaxRecommendationProLevel.Confidence_Statement_6</td>
+                <td><a href="@Model.EventWaxRecommendationProLevel.URL_6" title=@Model.EventWaxRecommendationProLevel.Description_6> @Model.EventWaxRecommendationProLevel.Name_6</a></td>
+            </tr>}
+
+
+        </tbody>
+    </table>
+
+
+
+        <table>
+            <thead>
+                <tr>
+                <th>Score</th>
+                <th>Wax Effect</th>
+                <th>Input Value</th>
+                    
+                 
+                </tr>
+            </thead>
+            <tbody>
+        @foreach (var reason in Model.ScorecardResults.Reasons)
+        {
+            <tr>
+                    <td>@reason.EffectScore</td>
+                    <td>@reason.Effect</td>
+                    <td>@reason.Value</td>
+            </tr>
+        }
+            </tbody>
+        </table>
+
+
+    </div>
+ </div>

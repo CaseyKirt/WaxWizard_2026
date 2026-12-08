@@ -1,0 +1,32 @@
+﻿
+Create LOGIN FW_APP 
+WITH PASSWORD = N'RRzb|gp,fmftpzEEzdVfwh1lXLmsFT7_&#$!~<xo{wmpuarkbs'
+ 
+go
+
+use WaxWizard
+go
+
+CREATE ROLE [FW_APP_ROLE]
+
+ALTER AUTHORIZATION ON SCHEMA::[db_ddladmin] TO [FW_APP_ROLE]
+
+ALTER AUTHORIZATION ON SCHEMA::[db_datareader] TO [FW_APP_ROLE]
+
+ALTER AUTHORIZATION ON SCHEMA::[db_datawriter] TO [FW_APP_ROLE]
+
+GRANT EXECUTE,ALTER TO [Dev_AFW_APP_ROLEdmins]
+
+Create USER FW_APP FOR LOGIN FW_APP
+
+EXEC sp_addrolemember N'FW_APP_ROLE', N'FW_APP'
+
+
+ 
+GRANT SELECT ON [dbo].[GeoCode] TO FW_APP
+
+GRANT UPDATE ON [dbo].[GeoCode] TO FW_APP
+
+GRANT INSERT ON [dbo].[GeoCode] TO FW_APP
+
+GRANT DELETE ON [dbo].[GeoCode] TO FW_APP

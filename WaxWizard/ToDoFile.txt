@@ -1,0 +1,97 @@
+﻿// Items to do 
+
+(Done 9-10-2024) Add Fast Wax Branding to Output
+(Done 9-10-2024) Remove Date from Search
+(Done 9-10-2024) Split the Event Type description
+(Done 9-10-2024) Space between City and State on results
+(Done 9-9-2024) Custom DNS look up as https://waxwizard-app-20240907170009.wittygrass-eea8ffc7.centralus.azurecontainerapps.io/ is not tops in the ability for a normal human to remember….
+(Done 9-10-2024) Add tracking / monitoring functionality so we can measure who is using the tool for what event
+(Done 9-10-2024) Create dash board to show useage of the tool
+(Done 9-10-2024) Add additional Events Types like Ski Swap so we can make this function like a calendar as well
+(Done 9-11-2024) Add Custom Recommendation Function, the black search area on the first page does nothing right now.
+(Done 9-12-2024) Upgrade WaxWizardService to .net 8
+(Done 9-12-2024) Added Wax Wizard Service to Source Control
+(Done 9-12-2024) When the requested time is within 6 hours of now pull a current conditions query from USWS
+(Done 9-12-2024) Create no-data response / image for 7 day response
+(Done 9-12-2024) Change the 9 day to be 7 day
+(Done 9-12-2024) Create back button on the WaxWizard response
+(Done 9-12-2024) Thin the fonts on the admin
+(Done 9-12-2024) Fix the table borders on the admin
+(Done 9-12-2024) Fix the backgrounds on the admin
+(Done 9-12-2024) Hide Admin feature better
+(Done 9-13-2024) Task A : Add Calendar functionaly back into UI
+(Done 9-13-2024) Task A : Wire up passed in search date to results
+(Done 9-13-2024) Task A : Additional weather commentary options - Reworked entire commentary logic
+(Done 9-15-2024) Task A : Update the Wizard Service to use objects instead of datatable...
+(Done 9-15-2024) Udated Weather Service Namespaces
+(Done 9-16-2024) Task A : Add Date Object to Event Object, this will contain a single source for all required dates
+(Done 9-15/19-2024) Task A : Update Wax eval object to use the Weather Data Object
+(Done 9-19/24 2024) Task A : Weather object version 3 deployed
+(Done 9-24-2024) Task A : Added model debug option to validate weather data
+(Done 9-25-2024) Task A	: Added Limits debug option 
+(Done 9-25-2024) Task A : Allow weather data json to accept null - error handeling	
+(Done 9-25-2024) Task Z : Merged Wax URLS into Wax Properties class
+(Done 9-26-2024) Task A : Weather object 3.2 now with Event start 
+(Done 9-26-2024) Task A : Merged Observation Data with Forecast Data so Limits / Scorecard has what it needs
+(Done 9-26-2024) Task A : Data is now accurate up through 4 hours after event start (Forecast + Observation in Scorecard)
+(Done 9-26-2024) Task B : Add Timezone Data to the GeoCode database
+(Done 9-27-2024) Task C : Create ad-hoc response razor page
+(Done 9-27-2024) Task B : Use own database of Geocodes ( this is working but database is missing lots of city's)
+(Done 9-27-2024) Task F : Linked to local .js files to speed up page loading
+(Done 9-27-2024) Task B : Wire up zip code look up
+(Done 9-27-2024) Task B : Convert Zip Code to be City & State from GeoCode DB
+(Done 9-29-2024) Task B : Create Database table to store wax recomendation results (24 Hour cache of results)
+(Done 9-29-2024) Task B : Create logic to store and utilize results
+(Done 9-30-2024) Task B : Add Time Zone to Ski Area location, look up Time Zone when saving on the admin side
+(Done 9-30-2024) Task B : Create Database table to store NWS Data for Ski Area - Local Station so we can drop that query
+(Done 10-1-2024) Task B : Update UI so the units of measure match what is calculated
+(Done 10-1-2024) Task A : Purchase Zip Code - City - Long Lat - Time Zone database
+(Done 10-2-2024) Task A : Clean up Input validation
+(Done 10-2-2024) Task A : Install Error pages
+(Done 10-2/7 2024) Task A : PUBLISH RELEASE 1.0 to AZURE
+(Done 10-7-2024) Task A : Make sure the date supplied on ad-hoc is today or greater
+(Done 10-7-2024) Task A : Make sure the City State exist
+(Done 10-7-2024) Task A : Date 8+ days
+(Done 10-7/16-2024) Task A : Clean up the actual wax selection logic
+						-Identify and set weather / event values
+						*** see wax logic file in Wax Logic r00t
+						*** Impact Score (0-100) / Assigned to the rule applied (How much consideration should we apply)
+						*** Impact Modifier (0,.25,.5,.75, 1) / Based on the weather conditions (How much impact will it have)
+						*** Need Scorecard data to be solid before proceeding with this...
+						*** Add additives
+						*** Add Fastraunaut
+						-Apply values to wax selection logic
+(Done 10-16-2024) Task A : Add wxdebug flag
+(Done 10-16-2024) Task A : Add wxdebug Page and inputs
+(Done 10-16/21-2024) Task A : Create object for scorecard results to be pushed back to viewmodel
+(Done 10/21/2024) Task A : Create output Razor page for Scorecard internal information to be presenented back to viewer
+(Done 11-05-2024) Task C : Add 160x300 banner to bottom of event list and rotater
+(Done 11-05-2024) Task Nov : Add Newsletter sign up
+(Done 11-14/17-2024) Task Nov : Added shop database and management tools to solution
+(Done 11-15-2024) Task Nov : Added look up for shop to using GUID to show events close by - Geo Locate Races for shop display
+(Done 11-17-2024) Task Nov : Fixed typo's in commentary
+
+(Done 12-1-2025) Task N : Clean up complier warnings
+
+
+
+
+
+
+
+Release Items
+Split the custom wax search and event list into their own pages
+Clean up the worksheet
+
+
+Task Nov : Make it so you can print the results for the old school shops  -- This is possible but a new Result Page will be needed 
+Task Nov : Add social media links
+Task Nov : Add a look up at what the temp will be 2 / 4 hours in to the event.
+Task Dec : Update the Calendar Javascript to show the next month when on the last day of the month
+Task Dec : Add in Time Zone logic based on zip code, right now the time zone selected is the servers....
+Task Dec : Add Look up table management interfaces (Scaffold practice?)
+Task Dec : Add error logging to the database
+Task Dec : Add Email Alert for errors
+Task N : Add copy event function in Admin
+Task N : Reduce the Width by 70% --- Undecieded
+Task N : Add swtich to display output as metric

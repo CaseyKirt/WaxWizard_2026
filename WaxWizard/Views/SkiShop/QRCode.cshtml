@@ -1,0 +1,21 @@
+﻿@model WaxWizard.ViewModels.QRCodeModel
+
+@{
+    ViewBag.Title = "QR Code Generator";
+}
+
+<h2>QR Code Generator</h2>
+<p>Here is your QR Code:</p>
+
+<div>
+    <h3>QR Code</h3>
+    @if (Model.QRImage != null && Model.QRImage.Length > 0)
+    {
+        string base64Image = (Model.QRImage);
+        <img src="@base64Image" alt="QR Code" />
+    }
+    else
+    {
+        <p>No QR Code available.</p>
+    }
+</div>
