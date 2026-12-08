@@ -10,6 +10,11 @@ namespace WaxWizard.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            // No earlier migration adds GeoCode.WXStation (it was added by hand to the original database),
+            // so a brand-new database would fail on the AlterColumn below. Add it first when it is missing.
+            migrationBuilder.Sql(
+                "IF COL_LENGTH(N'GeoCode', N'WXStation') IS NULL ALTER TABLE [GeoCode] ADD [WXStation] nvarchar(max) NOT NULL DEFAULT N'';");
+
             migrationBuilder.AlterColumn<string>(
                 name: "WXStation",
                 table: "GeoCode",
