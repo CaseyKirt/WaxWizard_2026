@@ -2,7 +2,7 @@
 
 How the Wax Wizard decides whether to stay with the wax for the temperature, go harder (colder) or go softer (warmer), and why.
 
-The logic lives in `WaxWizardService/Wax Wizard Class/Wax Logic/WaxScorecard.cs` (`ProcessResults`). Tests are in `WaxWizardService.Tests/ScorecardVoteTests.cs`.
+The logic lives in `WaxWizardService/Wax Wizard Class/Wax Logic/WaxScorecard.cs` (`ProcessResults`). The two-steps-colder split is in the series classes (`Wax Logic/Wax/Series00Wax.cs` to `Series40Wax.cs`). Tests are in `WaxWizardService.Tests`, mainly `ScorecardVoteTests.cs`, `SnowAmountTests.cs`, `SkyCategoryTests.cs` and `TwoStepsColderTests.cs`.
 
 ## Core principles
 
@@ -136,6 +136,37 @@ When all three hold, the series two below the temperature's series leads (85), t
 
 Every vote appears in the Reasons table with its weight, for example "(−2) Loose, sharp crystals…", followed by a final row with the total and the verdict.
 
+## Where the inputs come from
+
+The Wax Wizard (live forecast) and the Simulation run the same scoring. Only the source of the inputs differs.
+
+| Input | Simulation | Live forecast |
+|---|---|---|
+| Start temperature, humidity | Entered | Forecast at the start |
+| Temperature trend and crash | Start vs. 4 hours after the start | Forecast trend; crash = start minus the lowest forecast temperature during the race |
+| Start time | Entered (default 10:00) | The event's date and time; none means a midday race |
+| Sky cover | Entered (five categories) | Average forecast cloud cover over the race, rounded to eighths |
+| Shaded course, man-made snow | Entered | Not known; assumed off |
+| Snow in the last 8 hours and during the race | Entered, in 1/8-inch steps | Hourly forecast snowfall, summed for each window from the event start (see below) |
+| Snow 8–72 hours before | Entered | Daily forecast totals |
+| Warmest temperature in the last 72 h | Entered | Highest forecast temperature over the last 72 hours |
+| Wind, gusts, clear night, rain, icy track | Checkboxes | Calculated from the forecast |
+
+### Live forecast snow
+
+- **Units:** the weather service reports snowfall in millimetres. It's converted to inches (25.4 mm = 1 inch) before scoring.
+- **Snow, not precipitation:** snow during the race comes from forecast snowfall, so rain isn't counted as snow.
+- **Hourly windows:** each forecast snowfall amount covers a span of hours. It's spread evenly over those hours, keeping the total, then summed for each window:
+
+  | Window | Hours summed |
+  |---|---|
+  | During the race | start to start + 4 h |
+  | Last 4 h | start − 4 h to start |
+  | 4–8 h before | start − 8 h to start − 4 h |
+
+  A span that crosses a window edge is split by hour. That's the finest the forecast allows.
+- **No start time or no hourly data:** the period totals are used instead, and the last 8 hours count once, as the 0–4 h window.
+
 ## Professional-level certainty
 
 - The glide waxes share 100% certainty between them. The split uses largest-remainder rounding, so the shares always add to exactly 100.
@@ -146,8 +177,7 @@ Every vote appears in the Reasons table with its weight, for example "(−2) Loo
 
 - **There's no "last groomed" time yet.** The 8-hour grooming split is a typical stand-in. Now that the start time exists, a groomed-at time could set the split per race.
 - **The event date isn't used yet.** Sun strength also depends on the season: March sun is far stronger than December sun.
-- **Live forecast mapping has gaps:**
-  - The 0–4 h and 4–8 h snow windows read the same forecast value.
+- **Live forecasts can't know the course.** Shaded sections and man-made snow are assumed off until there's a way to record them per venue.
 - **Factors that aren't scored yet:**
   - event on a lake, which keeps the snow slightly warmer;
   - event competitiveness;

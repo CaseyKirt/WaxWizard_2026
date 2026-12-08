@@ -51,3 +51,29 @@ public class ForecastUnitTests
     public void Missing_forecast_amount_is_no_snow()
         => Assert.Equal(0m, Wax_Wizard_Class.Wax_Logic.WaxScorecard.MillimetresToInches(null));
 }
+
+public class ForecastSnowWindowTests
+{
+    private static readonly DateTime Start = new(2026, 12, 8, 10, 0, 0);
+
+    // 6 mm/h from 02:00 to 05:59, then 3 mm/h from 06:00 to 11:59.
+    private static List<Weatherdata.Forecast.ValueAtTimeDouble> Hourly()
+    {
+        var list = new List<Weatherdata.Forecast.ValueAtTimeDouble>();
+        for (int h = 2; h < 6; h++) list.Add(new() { ValidTime = Start.Date.AddHours(h), Value = 6 });
+        for (int h = 6; h < 12; h++) list.Add(new() { ValidTime = Start.Date.AddHours(h), Value = 3 });
+        return list;
+    }
+
+    [Fact]
+    public void Windows_are_summed_separately_from_the_start()
+    {
+        var w = Hourly();
+        // 0–4 h before (06:00–09:59): 4 × 3 mm = 12 mm
+        Assert.Equal(0.472m, Wax_Wizard_Class.Wax_Logic.WaxScorecard.SnowfallBetween(w, Start.AddHours(-4), Start));
+        // 4–8 h before (02:00–05:59): 4 × 6 mm = 24 mm
+        Assert.Equal(0.945m, Wax_Wizard_Class.Wax_Logic.WaxScorecard.SnowfallBetween(w, Start.AddHours(-8), Start.AddHours(-4)));
+        // During (10:00–13:59): 2 × 3 mm = 6 mm
+        Assert.Equal(0.236m, Wax_Wizard_Class.Wax_Logic.WaxScorecard.SnowfallBetween(w, Start, Start.AddHours(4)));
+    }
+}

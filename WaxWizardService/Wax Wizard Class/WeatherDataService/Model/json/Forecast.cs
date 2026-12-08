@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text.Json.Serialization;
 using Wax_Wizard_Class.WeatherDataService.Model.json;
 using WaxRequest.Weather;
@@ -44,6 +44,8 @@ namespace Weatherdata.Forecast
         public IList<ValueAtTimePercentage> _Humidity;
         public IList<ValueAtTimePercentage> _SkyCover;
         public IList<ValueAtTimeDouble> _SnowFallAmount;
+        // Snowfall spread evenly over each hour of its forecast span (mm per hour), so it can be summed for any window.
+        public IList<ValueAtTimeDouble> _SnowFallHourly;
         public IList<ValueAtTimeDouble> _WindChill;
         public IList<ValueAtTimeInt> _WindDirection;
         public IList<ValueAtTimeDouble> _WindGust;
@@ -62,6 +64,7 @@ namespace Weatherdata.Forecast
             _Humidity = new List<ValueAtTimePercentage>();
             _SkyCover = new List<ValueAtTimePercentage>();
             _SnowFallAmount = new List<ValueAtTimeDouble>();
+            _SnowFallHourly = new List<ValueAtTimeDouble>();
             _WindChill = new List<ValueAtTimeDouble>();
             _WindDirection = new List<ValueAtTimeInt>();
             _WindGust = new List<ValueAtTimeDouble>();

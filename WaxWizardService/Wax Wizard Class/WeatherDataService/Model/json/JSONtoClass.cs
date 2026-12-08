@@ -92,6 +92,7 @@ namespace Wax_Wizard_Class.WeatherDataService.Model.json
             ReadOnce("iceAccumulation", v => v, p._IceAccumulation);
             ReadOnce("quantitativePrecipitation", v => v, p._QuantitativePrecipitation);
             ReadOnce("snowfallAmount", v => v, p._SnowFallAmount);
+            ReadSpread("snowfallAmount", p._SnowFallHourly);
 
             return _forecastdata;
         }
@@ -125,6 +126,13 @@ namespace Wax_Wizard_Class.WeatherDataService.Model.json
                 target.Add(new ValueAtTimePercentage { ValidTime = time, Value = RoundToInt(value) });
         }
 
+        // An amount for a span of hours, divided evenly across those hours so the total is kept.
+        private void ReadSpread(string field, IList<ValueAtTimeDouble> target)
+        {
+            foreach (var (time, value) in Values(field, hourly: true, spread: true))
+                target.Add(new ValueAtTimeDouble { ValidTime = time, Value = value });
+        }
+
         private void ReadOnce(string field, Func<double, double> convert, IList<ValueAtTimeDouble> target)
         {
             foreach (var (time, value) in Values(field, hourly: false))
@@ -135,7 +143,7 @@ namespace Wax_Wizard_Class.WeatherDataService.Model.json
         /// Reads one gridpoint field after checking its unit. Entries with no value are skipped rather than
         /// read as zero, which would look like 0°F or calm wind.
         /// </summary>
-        private IEnumerable<(DateTime Time, double Value)> Values(string field, bool hourly)
+        private IEnumerable<(DateTime Time, double Value)> Values(string field, bool hourly, bool spread = false)
         {
             if (_NWSJson["properties"]?[field] is not JsonObject data) yield break;
 
@@ -154,8 +162,9 @@ namespace Wax_Wizard_Class.WeatherDataService.Model.json
                     ?? throw new InvalidDataException($"NWS field '{field}' has a value without a validTime."));
 
                 var hours = hourly ? Math.Max(1, (int)Math.Round(length.TotalHours)) : 1;
+                var each = spread ? value / hours : value;
                 for (var h = 0; h < hours; h++)
-                    yield return (ToLocal(start.AddHours(h)), value);
+                    yield return (ToLocal(start.AddHours(h)), each);
             }
         }
 

@@ -3,6 +3,7 @@ using Wax_Wizard.Model;
 using Scorecard.Model;
 using Wax_Wizard_Class.Wax_Logic.Wax;
 using Weatherdata.Dataset;
+using Weatherdata.Forecast;
 
 namespace Wax_Wizard_Class.Wax_Logic
 {/// <summary>
@@ -111,9 +112,22 @@ namespace Wax_Wizard_Class.Wax_Logic
             // NWS forecast amounts arrive in millimetres; the scorecard works in inches of snow.
             // Snow during the event uses the forecast snowfall for the race, not total precipitation, so rain is not counted as snow.
             var limits = _weather?.Forecast?._periodLimits;
-            _scorecard.SnowDuringEvent.AmtSnowDuringEvent = MillimetresToInches(limits?._afterEventStart?._snowfallamount?.PeriodTotalAmt);
-            _scorecard.Snow4HoursBeforeEvent.AmtSnow4HoursBeforeEvent = MillimetresToInches(limits?._upToEventStart?._snowfallamount?.EndValue);
-            _scorecard.Snow8to4HoursBeforeEvent.AmtSnow8to4HoursBeforeEvent = MillimetresToInches(limits?._upToEventStart?._snowfallamount?.EndValue);
+            // The last 8 hours and the race itself are summed hour by hour from the event start.
+            // Without an event time or hourly data, fall back to the period totals (the last 8 hours then count once, as 0–4 h).
+            var hourly = _weather?.Forecast?._properties?._SnowFallHourly;
+            var eventStart = _request._location?.Event?.EventDateTime;
+            if (eventStart is DateTime start && hourly is { Count: > 0 })
+            {
+                _scorecard.SnowDuringEvent.AmtSnowDuringEvent = SnowfallBetween(hourly, start, start.AddHours(4));
+                _scorecard.Snow4HoursBeforeEvent.AmtSnow4HoursBeforeEvent = SnowfallBetween(hourly, start.AddHours(-4), start);
+                _scorecard.Snow8to4HoursBeforeEvent.AmtSnow8to4HoursBeforeEvent = SnowfallBetween(hourly, start.AddHours(-8), start.AddHours(-4));
+            }
+            else
+            {
+                _scorecard.SnowDuringEvent.AmtSnowDuringEvent = MillimetresToInches(limits?._afterEventStart?._snowfallamount?.PeriodTotalAmt);
+                _scorecard.Snow4HoursBeforeEvent.AmtSnow4HoursBeforeEvent = MillimetresToInches(limits?._upToEventStart?._snowfallamount?.PeriodTotalAmt);
+                _scorecard.Snow8to4HoursBeforeEvent.AmtSnow8to4HoursBeforeEvent = 0;
+            }
             _scorecard.Snow24to8HoursBeforeEvent.AmtSnow24to8HoursBeforeEvent = MillimetresToInches(limits?._Day1?._snowfallamount?.PeriodTotalAmt);
             _scorecard.Snow48to25HoursBeforeEvent.AmtSnow48to25HoursBeforeEvent = MillimetresToInches(limits?._Day2?._snowfallamount?.PeriodTotalAmt);
             _scorecard.Snow72to48HoursBeforeEvent.AmtSnow72to48HoursBeforeEvent = MillimetresToInches(limits?._Day3?._snowfallamount?.PeriodTotalAmt);
@@ -124,6 +138,13 @@ namespace Wax_Wizard_Class.Wax_Logic
 
 
         }
+
+        /// <summary>
+        /// Inches of snow forecast from <paramref name="from"/> (inclusive) to <paramref name="to"/> (exclusive),
+        /// summed from hourly snowfall in millimetres.
+        /// </summary>
+        public static decimal SnowfallBetween(IEnumerable<ValueAtTimeDouble> hourlyMm, DateTime from, DateTime to)
+            => MillimetresToInches(hourlyMm.Where(h => h.ValidTime >= from && h.ValidTime < to).Sum(h => h.Value ?? 0));
 
         /// <summary>Forecast millimetres to inches, to the nearest thousandth; missing data is no snow.</summary>
         public static decimal MillimetresToInches(double? mm)
