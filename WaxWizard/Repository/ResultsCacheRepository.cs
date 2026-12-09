@@ -87,7 +87,8 @@ namespace WaxWizard.Repository
 
             }
 
-            return "no data";
+            // Zip and event-id lookups are not cached yet: report a miss so the caller recalculates
+            return "NOTFOUND";
         }
 
         public async Task<IList<ResultsCacheViewModel>> CacheStatus() 
