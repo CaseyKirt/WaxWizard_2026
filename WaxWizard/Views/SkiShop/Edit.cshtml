@@ -87,7 +87,10 @@
                     <span asp-validation-for="LogoImageData" class="text-danger"></span>
                 </div>
 
-           <img src="data:@Model.LogoImageContentType;base64,@Convert.ToBase64String(Model.LogoImage)" alt="Shop Logo" />
+           @if (Model.LogoImage is { Length: > 0 })
+           {
+               <img src="data:@Model.LogoImageContentType;base64,@Convert.ToBase64String(Model.LogoImage)" alt="Shop Logo" />
+           }
            
            <div class="form-group">
                 <input type="submit" value="Save" class="btn btn-primary" />

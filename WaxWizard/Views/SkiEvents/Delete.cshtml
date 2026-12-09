@@ -11,7 +11,7 @@
     <hr />
     
     <dl>
-        <dt class="col-sm-2 Cell-Font-Black"> Ski Area :  @Html.DisplayFor(model => model.SkiArea.Name)</dt>
+        <dt class="col-sm-2 Cell-Font-Black"> Ski Area :  @Html.DisplayFor(model => model.SkiArea!.Name)</dt>
 
         <dt class="col-sm-2 Cell-Font-Black"> Name : @Html.DisplayFor(model => model.Name)</dt>
         
@@ -23,9 +23,9 @@
         
         <dt class="col-sm-2 Cell-Font-Black"> Event Comments : @Html.DisplayFor(model => model.Comments)</dt>
         
-        <dt class="col-sm-2 Cell-Font-Black"> Event Disapline : @Html.DisplayFor(model => model.EventDiscipline.Name)</dt>
+        <dt class="col-sm-2 Cell-Font-Black"> Event Disapline : @Html.DisplayFor(model => model.EventDiscipline!.Name)</dt>
         
-        <dt class="col-sm-2 Cell-Font-Black"> Event Type : @Html.DisplayFor(model => model.EventType.Name)</dt>
+        <dt class="col-sm-2 Cell-Font-Black"> Event Type : @Html.DisplayFor(model => model.EventType!.Name)</dt>
     
     </dl>
     
