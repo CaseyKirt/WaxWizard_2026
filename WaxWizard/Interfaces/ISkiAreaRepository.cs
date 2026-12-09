@@ -12,7 +12,7 @@ namespace WaxWizard.Interfaces
     {
         Task<PaginatedList<SkiAreas>> GetSkiAreaPage(string sortOrder, string searchString, string currentFilter, int pageNumber);
 
-        Task<SkiAreas> Details(int? id);
+        Task<SkiAreas?> Details(int? id);
 
         Task<IEnumerable<SkiAreaTypes>> GetSkiAreaTypes();
 

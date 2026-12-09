@@ -45,7 +45,11 @@ namespace WaxWizard.Controllers
                 return NotFound();
             }
 
-            SkiAreas _SAM = await _skiAreaRepository.Details(SkiAreaId);
+            SkiAreas? _SAM = await _skiAreaRepository.Details(SkiAreaId);
+            if (_SAM is null)
+            {
+                return NotFound();
+            }
 
             return View(_SAM);
 

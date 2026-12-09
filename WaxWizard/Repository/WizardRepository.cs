@@ -52,7 +52,7 @@ namespace WaxWizard.Repository
                 .Include(s => s.EventDiscipline)
                 .Include(a => a.EventType)
                 .Include(s => s.SkiArea)
-                .ThenInclude(f => f.SkiAreaType)
+                .ThenInclude(f => f!.SkiAreaType)
                 .OrderBy(s => s.Date)
                 .Where(s => s.Date >= _startdate && s.Date <= _enddate)
                 .ToListAsync();
@@ -114,7 +114,7 @@ namespace WaxWizard.Repository
                 .Include(s => s.EventDiscipline)
                 .Include(a => a.EventType)
                 .Include(s => s.SkiArea)
-                .ThenInclude(f => f.SkiAreaType)
+                .ThenInclude(f => f!.SkiAreaType)
                 .OrderBy(s => s.Date)
                 .Where(s => s.Date >= _startdate && s.Date <= _enddate)
                 .ToListAsync();

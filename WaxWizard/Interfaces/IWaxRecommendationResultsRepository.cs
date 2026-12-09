@@ -25,7 +25,7 @@ namespace WaxWizard.Interfaces
 
         Task<WaxRecommendationViewModel> WaxRecByZipCode(string ZipCode, string SearchDate);
 
-        Task<EventQueryViewModel> QueryEventDataEventID(int EventId);
+        Task<EventQueryViewModel?> QueryEventDataEventID(int EventId);
 
 
     }

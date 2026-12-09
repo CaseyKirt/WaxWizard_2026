@@ -38,7 +38,7 @@ namespace WaxWizard.Repository
             _WaxRecModel = new WaxRecommendationViewModel();
             _context = context;
             _ipAddressHelper = new IpAddressFromContext();
-            _httpContext = httpContextAccessor.HttpContext;
+            _httpContext = httpContextAccessor?.HttpContext;
             _request = new WaxServiceRequest();
             _waxwizardservice = new ServiceEntry(_request);
             _geolookupinDB = new GeoLocateRepository(context);
@@ -53,11 +53,13 @@ namespace WaxWizard.Repository
 
         public async Task<WaxRecommendationViewModel> WaxRecByEventId(int EventId)
         {
+            _request._location.Event ??= new global::WaxRequest.Event();
             _request._location.Event.EventId = EventId;
 
             // Copy the event display properties from the database into the return model
             // Gathers Long, Lat, Time Zone, WxStation, WxOffice
-            _eventdataset = await QueryEventDataEventID(EventId);
+            _eventdataset = await QueryEventDataEventID(EventId)
+                ?? throw new KeyNotFoundException($"No ski event with id {EventId}.");
 
             // map event display properties to objects (Weather, Wax Request, Return View Model)
               _vmmapper.MapEventData(_eventdataset, _request, _WaxRecModel);
@@ -90,7 +92,7 @@ namespace WaxWizard.Repository
             _request._location.Zip = ZipCode ?? "55340";
             
             // use the zip code to locate the city and state then run this as a city state query
-            _geodata.ZipCode = ZipCode;
+            _geodata.ZipCode = _request._location.Zip;
 
 
             // Look up and see if we have Long Lat in our DB
@@ -203,31 +205,33 @@ namespace WaxWizard.Repository
         }
 
 
-        public async Task<EventQueryViewModel> QueryEventDataEventID(int EventId)
+        public async Task<EventQueryViewModel?> QueryEventDataEventID(int EventId)
         {
             var eventModel = await _context.SkiEvents
           .Include(s => s.EventDiscipline)
           .Include(a => a.EventType)
           .Include(s => s.SkiArea)
-          .ThenInclude(f => f.SkiAreaType)
+          .ThenInclude(f => f!.SkiAreaType)
           .Where(s => s.EventId == EventId)
+          // This projection runs as SQL: a missing SkiArea/Discipline/Type gives nulls, not a crash,
+          // so the ! operators below only quiet the compiler.
           .Select(e => new EventQueryViewModel()
           {
-              SkiAreaName = e.SkiArea.Name,
+              SkiAreaName = e.SkiArea!.Name,
               EventID = e.EventId,
               EventName = e.Name,
               EventNameSub = e.SubName,
-              SkiAreaCity = e.SkiArea.City,
-              SkiAreaState = e.SkiArea.State,
-              EventDiscipline = e.EventDiscipline.Name,  // Assuming EventDiscipline has a Name property
-              EventTypeName = e.EventType.Name,         // Assuming EventType has a Name property
+              SkiAreaCity = e.SkiArea!.City ?? "",
+              SkiAreaState = e.SkiArea!.State ?? "",
+              EventDiscipline = e.EventDiscipline!.Name,  // Assuming EventDiscipline has a Name property
+              EventTypeName = e.EventType!.Name,         // Assuming EventType has a Name property
               EventDate = e.Date,
               EventTime = e.StartTime,
-              SkiAreaTimeZone = e.SkiArea.TimeZone,
-              WXStation = e.SkiArea.WXStation,
-              Latitude = e.SkiArea.Latitude,
-              Longitude = e.SkiArea.Longitude,
-              WXOffice = e.SkiArea.WXOffice
+              SkiAreaTimeZone = e.SkiArea!.TimeZone,
+              WXStation = e.SkiArea!.WXStation,
+              Latitude = e.SkiArea!.Latitude,
+              Longitude = e.SkiArea!.Longitude,
+              WXOffice = e.SkiArea!.WXOffice
             })
           .FirstOrDefaultAsync();
 
@@ -272,7 +276,10 @@ namespace WaxWizard.Repository
             }
             else
             {
-                _WaxRecModel = System.Text.Json.JsonSerializer.Deserialize<WaxRecommendationViewModel>(_jsonfromcache, WaxWizard.Helpers.JsonDefaults.Options);
+                var cached = System.Text.Json.JsonSerializer.Deserialize<WaxRecommendationViewModel>(_jsonfromcache, WaxWizard.Helpers.JsonDefaults.Options);
+                if (cached is null) return false;   // unreadable cache row: treat as a miss
+
+                _WaxRecModel = cached;
                 return true;
             }
              

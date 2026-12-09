@@ -31,15 +31,16 @@ namespace WaxWizard.Repository
             }
             else
             {
-                _data.SearchDate = (DateTime)_request._location.Event.EventDateTime; 
+                // Same fallback QueryCache uses, so the cached row's key matches the lookup
+                _data.SearchDate = _request._location.Event?.EventDateTime ?? DateTime.Now;
             }
 
             _data.InsertDate = DateTime.Now;
             
-            _data.City = _request._location.City.ToUpper();
-            _data.State = _request._location.State.ToUpper();
+            _data.City = _request._location.City?.ToUpper();
+            _data.State = _request._location.State?.ToUpper();
             _data.ZipCode = _request._location.Zip;
-            _data.EventID = _request._location.Event.EventId;
+            _data.EventID = _request._location.Event?.EventId ?? 0;
             _data.ResultsJson = jsonData;
 
             await _context.ResultsCache.AddAsync(_data);
@@ -58,18 +59,19 @@ namespace WaxWizard.Repository
                 DateTime _querytime = DateTime.Now.AddHours(-1);
                 string _querycity = _request._location.City.ToUpper();
                 string _querystate = _request._location.State.ToUpper();
-                DateTime _queryeventdate = _request._location.Event.EventDateTime ??  DateTime.Now;
+                DateTime _queryeventdate = _request._location.Event?.EventDateTime ?? DateTime.Now;
 
                 var GeoData = await _context.ResultsCache
-                .Where(E => E.City.ToUpper() == _querycity
+                // Runs as SQL, so a null City/State just fails to match; ! only quiets the compiler
+                .Where(E => E.City!.ToUpper() == _querycity
                             && E.SearchDate == _queryeventdate
-                            && E.State.ToUpper() == _querystate
+                            && E.State!.ToUpper() == _querystate
                             && E.InsertDate >= _querytime   // cached results last one hour
                          )
                 .OrderByDescending(E => E.InsertDate)   // newest result wins
                 .FirstOrDefaultAsync();
 
-                if (GeoData != null)
+                if (GeoData?.ResultsJson != null)
                 {
                     return GeoData.ResultsJson;
                 }
@@ -80,7 +82,7 @@ namespace WaxWizard.Repository
             {
 
             }
-            else if (_request._location.Event.EventId != 0)
+            else if (_request._location.Event?.EventId > 0)
             {
 
             }

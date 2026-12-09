@@ -102,8 +102,8 @@ namespace WaxWizard.Repository
                 _GeoCode.ZipCode = skiShopModel.Zip ?? "Not Set";
 
                 await _georepo.LookUpGeoDataSkiAreaID(_GeoCode);
-                skiShopModel.Longitude = (decimal)_GeoCode.Longitude;
-                skiShopModel.Latitude = (decimal)_GeoCode.Latitude;
+                skiShopModel.Longitude = _GeoCode.Longitude;   // stays null if the address lookup failed
+                skiShopModel.Latitude = _GeoCode.Latitude;
 
             _context.Add(skiShopModel);
                 await _context.SaveChangesAsync();
@@ -132,7 +132,7 @@ namespace WaxWizard.Repository
             return true;    
         }
 
-        public async Task<SkiShop> DeleteRecord(int Id)
+        public async Task<SkiShop?> DeleteRecord(int Id)
         {
             var skiShopModel = await _context.SkiShop
             .FirstOrDefaultAsync(m => m.ShopId == Id);

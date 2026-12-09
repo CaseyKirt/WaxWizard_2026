@@ -15,7 +15,7 @@ namespace WaxWizard.Interfaces
 
         Task<bool> UpdateRecord(SkiShop model);
         
-        Task<SkiShop> DeleteRecord(int Id);
+        Task<SkiShop?> DeleteRecord(int Id);
         
         Task<bool> DeleteConfirmed(int Id);
     }

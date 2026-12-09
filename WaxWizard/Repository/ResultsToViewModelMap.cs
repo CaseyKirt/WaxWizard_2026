@@ -17,6 +17,8 @@ namespace WaxWizard.Repository
         public void MapEventData(EventQueryViewModel _eventdataset, WaxServiceRequest _request, WaxRecommendationViewModel _WaxRecModel)
         {
     
+            _request._location.Event ??= new global::WaxRequest.Event();
+
             //    <------ Copy data into WaxWizard so it has the data it needs to run
             //    WAXWIZARD                                         DATASET
             _request._location.Event.EventDateTime = _eventdataset.EventDate.ToDateTime(_eventdataset.EventTime);
@@ -49,6 +51,7 @@ namespace WaxWizard.Repository
         public void MapAdHocEventData(EventQueryViewModel _eventdataset, WaxServiceRequest _request, WaxRecommendationViewModel _WaxRecModel)
         {
             MapDateTimes(_request);
+            _request._location.Event ??= new global::WaxRequest.Event();
 
             // Go pull Long, Lat, time zone, WXStation from the GeoData Table
             //    <------ Copy data into WaxWizard so it has the data it needs to run
@@ -130,37 +133,37 @@ namespace WaxWizard.Repository
             }
 
 
-            _WaxRecModel.EventWaxRecommendationProLevel.Name_0 = Data4VM.Pro.SeriesBasePrep.Name ?? "Base Prep";
-            _WaxRecModel.EventWaxRecommendationProLevel.Confidence_0 = Data4VM.Pro.SeriesBasePrep.Confidence;
+            _WaxRecModel.EventWaxRecommendationProLevel.Name_0 = Data4VM.Pro.SeriesBasePrep?.Name ?? "Base Prep";
+            _WaxRecModel.EventWaxRecommendationProLevel.Confidence_0 = Data4VM.Pro.SeriesBasePrep?.Confidence;
             _WaxRecModel.EventWaxRecommendationProLevel.URL_0 = Data4VM.Pro.SeriesBasePrep?.URL ?? "Not Set";
-            _WaxRecModel.EventWaxRecommendationProLevel.Description_0 = Data4VM.Pro.SeriesBasePrep.Description ?? "Base Prep";
+            _WaxRecModel.EventWaxRecommendationProLevel.Description_0 = Data4VM.Pro.SeriesBasePrep?.Description ?? "Base Prep";
 
             _WaxRecModel.EventWaxRecommendationProLevel.Name_1 = Data4VM.Pro.Series00?.Name ?? "Not Set";
-            _WaxRecModel.EventWaxRecommendationProLevel.Confidence_1 = Data4VM.Pro.Series00.Confidence;
-            _WaxRecModel.EventWaxRecommendationProLevel.URL_1 = Data4VM.Pro.Series00.URL ?? "Not Set";
-            _WaxRecModel.EventWaxRecommendationProLevel.Description_1 = Data4VM.Pro.Series00.Description ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Confidence_1 = Data4VM.Pro.Series00?.Confidence;
+            _WaxRecModel.EventWaxRecommendationProLevel.URL_1 = Data4VM.Pro.Series00?.URL ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Description_1 = Data4VM.Pro.Series00?.Description ?? "Not Set";
 
-            _WaxRecModel.EventWaxRecommendationProLevel.Name_2 = Data4VM.Pro.Series10.Name ?? "Not Set";
-            _WaxRecModel.EventWaxRecommendationProLevel.Confidence_2 = Data4VM.Pro.Series10.Confidence;
-            _WaxRecModel.EventWaxRecommendationProLevel.URL_2 = Data4VM.Pro.Series10.URL ?? "Not Set";
-            _WaxRecModel.EventWaxRecommendationProLevel.Description_2 = Data4VM.Pro.Series10.Description ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Name_2 = Data4VM.Pro.Series10?.Name ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Confidence_2 = Data4VM.Pro.Series10?.Confidence;
+            _WaxRecModel.EventWaxRecommendationProLevel.URL_2 = Data4VM.Pro.Series10?.URL ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Description_2 = Data4VM.Pro.Series10?.Description ?? "Not Set";
 
-            _WaxRecModel.EventWaxRecommendationProLevel.Name_3 = Data4VM.Pro.Series20.Name ?? "Not Set";
-            _WaxRecModel.EventWaxRecommendationProLevel.Confidence_3 = Data4VM.Pro.Series20.Confidence;
-            _WaxRecModel.EventWaxRecommendationProLevel.URL_3 = Data4VM.Pro.Series20.URL ?? "Not Set";
-            _WaxRecModel.EventWaxRecommendationProLevel.Description_3 = Data4VM.Pro.Series20.Description ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Name_3 = Data4VM.Pro.Series20?.Name ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Confidence_3 = Data4VM.Pro.Series20?.Confidence;
+            _WaxRecModel.EventWaxRecommendationProLevel.URL_3 = Data4VM.Pro.Series20?.URL ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Description_3 = Data4VM.Pro.Series20?.Description ?? "Not Set";
 
-            _WaxRecModel.EventWaxRecommendationProLevel.Name_4 = Data4VM.Pro.Series30.Name ?? "Not Set";
-            _WaxRecModel.EventWaxRecommendationProLevel.Confidence_4 = Data4VM.Pro.Series30.Confidence;
+            _WaxRecModel.EventWaxRecommendationProLevel.Name_4 = Data4VM.Pro.Series30?.Name ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Confidence_4 = Data4VM.Pro.Series30?.Confidence;
             _WaxRecModel.EventWaxRecommendationProLevel.URL_4 = Data4VM.Pro.Series30?.URL ?? "Not Set";
             _WaxRecModel.EventWaxRecommendationProLevel.Description_4 = Data4VM.Pro.Series30?.Description ?? "Not Set";
 
-            _WaxRecModel.EventWaxRecommendationProLevel.Name_5 = Data4VM.Pro.Series40.Name ?? "Not Set";
-            _WaxRecModel.EventWaxRecommendationProLevel.Confidence_5 = Data4VM.Pro.Series40.Confidence;
-            _WaxRecModel.EventWaxRecommendationProLevel.URL_5 = Data4VM.Pro.Series40.URL ?? "Not Set";
-            _WaxRecModel.EventWaxRecommendationProLevel.Description_5 = Data4VM.Pro.Series40.Description ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Name_5 = Data4VM.Pro.Series40?.Name ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Confidence_5 = Data4VM.Pro.Series40?.Confidence;
+            _WaxRecModel.EventWaxRecommendationProLevel.URL_5 = Data4VM.Pro.Series40?.URL ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Description_5 = Data4VM.Pro.Series40?.Description ?? "Not Set";
 
-            _WaxRecModel.EventWaxRecommendationProLevel.Name_6 = Data4VM.Pro.Additive.Name ?? "Not Set";
+            _WaxRecModel.EventWaxRecommendationProLevel.Name_6 = Data4VM.Pro.Additive?.Name ?? "Not Set";
             _WaxRecModel.EventWaxRecommendationProLevel.Confidence_6 = Data4VM.Pro.Additive?.Confidence;
             _WaxRecModel.EventWaxRecommendationProLevel.URL_6 = Data4VM.Pro.Additive?.URL ?? "Not Set";
             _WaxRecModel.EventWaxRecommendationProLevel.Description_6 = Data4VM.Pro.Additive?.Description ?? "Not Set";
@@ -170,6 +173,8 @@ namespace WaxWizard.Repository
 
         public void MapDateTimes(WaxServiceRequest _request)
         {
+
+            _request._location.Event ??= new global::WaxRequest.Event();
 
             // Set the date on the EventDateTime Property
             if (string.IsNullOrWhiteSpace(_request._adhocsearch))

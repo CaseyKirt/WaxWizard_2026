@@ -185,8 +185,12 @@ namespace WaxWizard.Repository
 
             skiAreasModel.WXStation = _GeoCode.WXStation ?? "Not Set";
             skiAreasModel.WXOffice = _GeoCode.WXOffice ?? "Not Set";
-            skiAreasModel.Longitude = (decimal)_GeoCode.Longitude;
-            skiAreasModel.Latitude = (decimal)_GeoCode.Latitude;
+            if (_GeoCode.Longitude is null || _GeoCode.Latitude is null)
+            {
+                throw new InvalidOperationException($"Could not find coordinates for {skiAreasModel.City}, {skiAreasModel.State} {skiAreasModel.Zip}.");
+            }
+            skiAreasModel.Longitude = _GeoCode.Longitude.Value;
+            skiAreasModel.Latitude = _GeoCode.Latitude.Value;
             skiAreasModel.TimeZone = _GeoCode.TimeZone;
 
             // set the country got a todo here

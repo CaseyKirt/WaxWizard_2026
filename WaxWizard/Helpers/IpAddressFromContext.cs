@@ -8,8 +8,10 @@
         
         */
 
-        public string GetClientIpAddress(HttpContext httpContext)
+        public string GetClientIpAddress(HttpContext? httpContext)
         {
+            if (httpContext is null) return "UNKNOWN";
+
             // Try to get the IP address from the "X-Forwarded-For" header (if behind a proxy like NGINX)
             var forwardedHeader = httpContext.Request.Headers["X-Forwarded-For"].FirstOrDefault();
            
