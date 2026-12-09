@@ -78,5 +78,6 @@ namespace Wax_Wizard_Class.Wax_Logic
 
 namespace Wax_Wizard_Class.Wax_Logic
 {
-    public enum ReasonKind { Note = 0, Colder = 1, Warmer = 2, Total = 3 }
+    // Checked: a factor the Wizard looked at that did not move the pick, shown as "Also checked" on the results.
+    public enum ReasonKind { Note = 0, Colder = 1, Warmer = 2, Total = 3, Checked = 4 }
 }

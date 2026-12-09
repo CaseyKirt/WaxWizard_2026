@@ -22,7 +22,7 @@
     var allReasons = score.Reasons ?? new List<Wax_Wizard_Class.Wax_Logic.Reasoning>();
     var colder = allReasons.Where(r => r.Kind == Wax_Wizard_Class.Wax_Logic.ReasonKind.Colder).OrderBy(r => r.Weight).ToList();
     var warmer = allReasons.Where(r => r.Kind == Wax_Wizard_Class.Wax_Logic.ReasonKind.Warmer).OrderByDescending(r => r.Weight).ToList();
-    var notes = allReasons.Where(r => r.Kind == Wax_Wizard_Class.Wax_Logic.ReasonKind.Note).ToList();
+    var notes = allReasons.Where(r => r.Kind == Wax_Wizard_Class.Wax_Logic.ReasonKind.Note || r.Kind == Wax_Wizard_Class.Wax_Logic.ReasonKind.Checked).ToList();
 
     // Every glide wax's stated range is the number in its name ±10°F (HS 20 → 10°F to 30°F).
     string? WaxRange(string? name)

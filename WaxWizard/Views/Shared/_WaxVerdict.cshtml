@@ -82,6 +82,37 @@
     int totalVotes = score?.waxvotes ?? 0;
     string Decision(int m) => m <= -2 ? "go two steps colder" : m < 0 ? "go one step colder" : m > 0 ? "go one step warmer" : "stay with the wax for the temperature";
     string whyId = "wv-why-" + Guid.NewGuid().ToString("N")[..8];
+
+    // Factors the Wizard looked at that didn't move the pick. Results cached before this was added have none.
+    var checkedList = reasons.Where(r => r.Kind == ReasonKind.Checked).ToList();
+
+    // The plain-language line under a reason: its effect, with the "go harder" / "no change" tail removed,
+    // since the vote badge or the "Also checked" heading already says which way it pushed.
+    string Explain(Reasoning r)
+    {
+        var e = r.Effect ?? "";
+        int cut = e.LastIndexOf(": ");
+        if (cut > 0 && System.Text.RegularExpressions.Regex.IsMatch(e[(cut + 2)..], @"^(go|lean|no change|stay)", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            e = e[..cut];
+        return e.Length == 0 ? "" : char.ToUpper(e[0]) + e[1..] + (e.EndsWith('.') ? "" : ".");
+    }
+    // A reason's value, unless it is just a yes/no flag.
+    string? Shown(string? v) => string.IsNullOrWhiteSpace(v) || v is "True" or "False" or "rising" or "sinking" or "stable" ? null : v;
+
+    // How settled the pick is: do the reasons agree, or pull against each other?
+    (string Title, string Text) Confidence()
+    {
+        if (colder.Count + warmer.Count == 0)
+            return ("Clear pick.", "Nothing in the forecast pushes away from the wax for the temperature.");
+        if ((colder.Count == 0 || warmer.Count == 0) && modifier == 0)
+            return ("Clear pick.", $"A small nudge {(colder.Count > 0 ? "colder" : "warmer")}, but not enough to change the wax for the temperature.");
+        if (colder.Count == 0 || warmer.Count == 0)
+            return ("Clear pick.", $"Every reason points {(colder.Count > 0 ? "colder" : "warmer")}.");
+        if (Math.Abs(totalVotes) <= 1)
+            return ("Close call.", "Reasons pull both colder and warmer and nearly cancel out, so this is the safe middle choice.");
+        return ("Leaning " + (totalVotes < 0 ? "colder." : "warmer."), "Some reasons pull the other way, but more of them point " + (totalVotes < 0 ? "colder." : "warmer."));
+    }
+    var confidence = Confidence();
 }
 
 @if (show)
@@ -115,6 +146,14 @@
         .wv-why .wv-total { margin: 16px 0 0; padding: 10px 12px; background: #f3f4f6; border-radius: 8px; }
         .wv-why .wv-close { position: absolute; top: 10px; right: 14px; border: none; background: none; font-size: 1.6em; line-height: 1; cursor: pointer; color: #6b7280; }
         .wv-why form { margin: 0; }
+        .wv-why li { flex-wrap: wrap; }
+        .wv-why .wv-explain { flex-basis: 100%; margin: 0 0 4px 44px; font-size: 0.85em; color: #4b5563; font-style: italic; }
+        .wv-why .wv-confidence { margin: 4px 0 12px; padding: 10px 12px; border-radius: 8px; background: #fef3c7; border-left: 4px solid #f59e0b; font-size: 0.92em; }
+        .wv-why .wv-checked { width: 100%; border-collapse: collapse; font-size: 0.88em; }
+        .wv-why .wv-checked td { padding: 4px 6px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+        .wv-why .wv-checked td:first-child { font-weight: 600; white-space: nowrap; }
+        .wv-why .wv-checked td:last-child { color: #6b7280; }
+        .wv-why .wv-fineprint { font-size: 0.8em; color: #6b7280; margin: 12px 0 0; }
         .wv-range { display: block; font-size: 0.75em; font-weight: 600; color: #4b5563; margin-top: 2px; }
         .wv-level { font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; margin-right: 4px; }
     </style>
@@ -143,13 +182,14 @@
             <form method="dialog"><button class="wv-close" aria-label="Close">×</button></form>
             <h3 id="@whyId-title">Why @(leadName ?? "this wax")?</h3>
             <p class="wv-note">Each reason casts a vote. Colder votes are negative, warmer votes are positive.</p>
+            <p class="wv-confidence"><strong>@confidence.Title</strong> @confidence.Text</p>
             @if (colder.Count > 0)
             {
                 <h4>Reasons to go colder</h4>
                 <ul>
                     @foreach (var c in colder)
                     {
-                        <li><span class="wv-w wv-cold">@Signed(c.Weight)</span><span>@Plain(c)</span></li>
+                        <li><span class="wv-w wv-cold">@Signed(c.Weight)</span><span>@Plain(c)@if (Shown(c.Value) is string cv) {<text> (@cv)</text>}</span>@if (Explain(c) is { Length: > 0 } ce) {<span class="wv-explain">@ce</span>}</li>
                     }
                 </ul>
             }
@@ -159,7 +199,7 @@
                 <ul>
                     @foreach (var w in warmer)
                     {
-                        <li><span class="wv-w wv-warm">@Signed(w.Weight)</span><span>@Plain(w)</span></li>
+                        <li><span class="wv-w wv-warm">@Signed(w.Weight)</span><span>@Plain(w)@if (Shown(w.Value) is string wv) {<text> (@wv)</text>}</span>@if (Explain(w) is { Length: > 0 } we) {<span class="wv-explain">@we</span>}</li>
                     }
                 </ul>
             }
@@ -168,6 +208,17 @@
                 <p>Nothing in the forecast pushes the wax colder or warmer, so the temperature decides.</p>
             }
             <p class="wv-total"><strong>Total @Signed(totalVotes)</strong>: @Decision(modifier).</p>
+            @if (checkedList.Count > 0)
+            {
+                <h4>Also checked: no effect</h4>
+                <table class="wv-checked">
+                    @foreach (var k in checkedList)
+                    {
+                        <tr><td>@Plain(k)</td><td>@Shown(k.Value)</td><td>@Explain(k)</td></tr>
+                    }
+                </table>
+            }
+            <p class="wv-fineprint">We can't see your trail's grooming or traffic. Freshly groomed or heavily skied snow often runs a little faster, so lean slightly warmer.</p>
         </dialog>
 
         <div role="img"

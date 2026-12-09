@@ -489,9 +489,10 @@ namespace Wax_Wizard_Class.Wax_Logic
                 });
             }
 
+            // A factor that was looked at but did not change the pick: listed as "Also checked" on the results.
             void Note(string value, string description, string effect, int effectScore)
             {
-                reasoningHandler.AddReasoning(Reasons, value, description, effect, effectScore);
+                Reasons.Add(new Reasoning(value, description, effect, effectScore) { Kind = ReasonKind.Checked, Label = description });
             }
 
             // ---- Has new snow had a chance to transform? ---------------------------------------
@@ -505,7 +506,7 @@ namespace Wax_Wizard_Class.Wax_Logic
             bool fullSunTemp = temp >= fullSunMinTemp && temp <= 31;
 
             if (!shaded && sky.HasSun())
-                Note(season.Label(), "Time of the ski season, which sets how strong the sun is",
+                Note(season.Label(), "Time of season",
                      _scorecard.SeasonOutOfRange
                          ? "Outside the ski season, so the sun is treated as midwinter strength"
                          : season switch
@@ -518,8 +519,8 @@ namespace Wax_Wizard_Class.Wax_Logic
             if (_scorecard.WarmestTemp72HoursBeforeEvent.Value >= 34)
             {
                 _score.transformedsnowmodifier++;
-                Note(_scorecard.WarmestTemp72HoursBeforeEvent.Value.ToString(),
-                     _scorecard.WarmestTemp72HoursBeforeEvent.Description,
+                Note(_scorecard.WarmestTemp72HoursBeforeEvent.Value + "°F",
+                     "Warmest in the last 3 days",
                      "Above-freezing temperatures in the last 72 hours will have rounded off new snow",
                      _scorecard.WarmestTemp72HoursBeforeEvent.EffectScore);
             }
@@ -562,28 +563,38 @@ namespace Wax_Wizard_Class.Wax_Logic
                     Vote(-2, amounts, "2 inches or more of snow during the race",
                          "Fresh snow keeps landing on the track faster than sun or warmth can round it off, and the skis have to push and compact it as well as glide: go harder, and expect a slower track whatever the wax", _scorecard.SnowDuringEvent.EffectScore, label: "heavy snow during the race");
                 else if (snowTransforms)
-                    Vote(-1, amounts, "New snow after grooming or during the event",
-                         "Loose new snow on top of the groomed track, though warmth or sun is rounding it off: go one step harder", _scorecard.Snow4HoursBeforeEvent.EffectScore, label: "new snow on top of the track, though sun or warmth is rounding it off");
+                    Vote(-1, amounts, "New snow in the last 8 hours or during your ski",
+                         "Loose new snow on top of the track, though warmth or sun is rounding it off: go one step harder", _scorecard.Snow4HoursBeforeEvent.EffectScore, label: "new snow on top of the track, though sun or warmth is rounding it off");
                 else
-                    Vote(-2, amounts, "New snow after grooming or during the event",
-                         "Loose, sharp crystals on top of the groomed track are abrasive: go harder", _scorecard.Snow4HoursBeforeEvent.EffectScore, label: "fresh, sharp snow on top of the track");
+                    Vote(-2, amounts, "New snow in the last 8 hours or during your ski",
+                         "Loose, sharp crystals on top of the track are abrasive: go harder", _scorecard.Snow4HoursBeforeEvent.EffectScore, label: "fresh, sharp snow on top of the track");
             }
             else if (groomedIn)
             {
                 string amounts = $"{_scorecard.Snow24to8HoursBeforeEvent.AmtSnow24to8HoursBeforeEvent}\" 8–24 h, "
                                + $"{_scorecard.Snow48to25HoursBeforeEvent.AmtSnow48to25HoursBeforeEvent}\" 24–48 h";
                 if (snowTransforms)
-                    Note(amounts, "New snow 8–48 hours before, milled in by grooming",
-                         "Grooming plus warmth or sun has taken the edge off: no change", _scorecard.Snow24to8HoursBeforeEvent.EffectScore);
+                    Note(amounts, "Snow 8–48 hours ago",
+                         "Packed by grooming or skiers, and warmth or sun has taken the edge off: no change", _scorecard.Snow24to8HoursBeforeEvent.EffectScore);
                 else
-                    Vote(-1, amounts, "New snow 8–48 hours before, milled in by grooming",
-                         "Grooming softens its effect, but the crystals are still fairly sharp: lean harder", _scorecard.Snow24to8HoursBeforeEvent.EffectScore, label: "recent snow milled in by grooming");
+                    Vote(-1, amounts, "Snow 8–48 hours ago",
+                         "Grooming or skier traffic packs it down, but the crystals are still fairly sharp: lean harder", _scorecard.Snow24to8HoursBeforeEvent.EffectScore, label: "recent snow from the last two days");
             }
             else if (olderSnow && !snowTransforms && temp < 15)
             {
                 Vote(-1, $"{_scorecard.Snow72to48HoursBeforeEvent.AmtSnow72to48HoursBeforeEvent}\" 48–72 h",
                      "New snow 48–72 hours old",
                      "Below 15°F with no sun or thaw, snow stays sharp for days even after grooming: lean harder", _scorecard.Snow72to48HoursBeforeEvent.EffectScore, label: "cold snow from 2–3 days ago that hasn't transformed");
+            }
+            else if (olderSnow)
+            {
+                Note($"{_scorecard.Snow72to48HoursBeforeEvent.AmtSnow72to48HoursBeforeEvent}\" 48–72 h", "Snow 2–3 days ago",
+                     "It has had time to settle and round off: no change", 50);
+            }
+            else
+            {
+                Note("None", "New snow in the last 3 days",
+                     "No sharp new crystals, just settled snow: no change", 50);
             }
 
             // ---- Other reasons to go colder --------------------------------------------------
@@ -594,7 +605,7 @@ namespace Wax_Wizard_Class.Wax_Logic
                 Vote(-2, "True", _scorecard.ChanceOfIcyTrack.Description, _scorecard.ChanceOfIcyTrack.Effect, _scorecard.ChanceOfIcyTrack.EffectScore, label: "an icy track");
 
             if (_scorecard.TempSwing.Value == eTempTrend.sinking)
-                Vote(-1, "sinking", _scorecard.TempSwing.Description, "The temperature drops during the event: go harder", _scorecard.TempSwing.EffectScore, temperatureReason: true, label: "a falling temperature");
+                Vote(-1, "sinking", _scorecard.TempSwing.Description, "It cools from start to finish, and colder snow is firmer and sharper: go harder", _scorecard.TempSwing.EffectScore, temperatureReason: true, label: "a falling temperature");
 
             // Wind does not chill snow below the air temperature; its effect is mechanical. It breaks loose snow into
             // fine, packed, abrasive particles and drifts it across the track. Steady wind and gusts count once together,
@@ -607,21 +618,33 @@ namespace Wax_Wizard_Class.Wax_Logic
             if (windy && looseSnowToMove)
                 Vote(-1, windValue, "Wind moving loose new snow",
                      "Wind breaks loose snow into fine, packed, abrasive particles and drifts it across the track: go harder", 70, label: "wind moving loose snow");
+            else if (!windy)
+                Note("Light", "Wind", "Not strong enough to move snow around: no change", 50);
             else if (windy)
-                Note(windValue, "Wind with no loose new snow to move",
-                     "No change to the wax. Wind may blow needles, twigs and dirt onto the track: consider an additive", 50);
+                Note(windValue, "Wind",
+                     "No loose new snow for it to move. It may blow needles, twigs and dirt onto the track, so consider an additive", 50);
 
+
+            if (!_scorecard.CloudlessNightBeforeEvent.Value)
+                Note("Cloudy", "The night before",
+                     "Clouds kept the snow from chilling below the air temperature overnight: no change", 50);
+
+            if (!_scorecard.ChanceOfIcyTrack.Value)
+                Note("No", "Icy track", "No thaw and refreeze in the last few days: no change", 50);
 
             if (_scorecard.CloudlessNightBeforeEvent.Value)
                 Vote(-1, "True", _scorecard.CloudlessNightBeforeEvent.Description, _scorecard.CloudlessNightBeforeEvent.Effect, _scorecard.CloudlessNightBeforeEvent.EffectScore, temperatureReason: true, label: "a clear night before the race");
 
             // ---- Reasons to go warmer (each worth at most 1) ---------------------------------
             if (_scorecard.TempSwing.Value == eTempTrend.rising)
-                Vote(+1, "rising", _scorecard.TempSwing.Description, "The temperature climbs during the event: go softer", _scorecard.TempSwing.EffectScore, label: "a rising temperature");
+                Vote(+1, "rising", _scorecard.TempSwing.Description, "It warms from start to finish, and warmer snow turns wetter, which drags on a hard wax: go softer", _scorecard.TempSwing.EffectScore, label: "a rising temperature");
 
             if (_scorecard.TempSwing.Value == eTempTrend.stable)
-                Note("stable", "Will the temperature change significantly during the event",
-                     "With no real big change in the temp the wax should stay at temp", 80);
+                Note("Steady", "Temperature during your ski",
+                     "No big change from start to finish, so the wax for the start temperature holds up: no change", 80);
+
+            if (!_scorecard.ChanceOfRainDuringEvent.Value)
+                Note("None", "Rain", "No rain in the forecast: no change", 50);
 
             if (_scorecard.ChanceOfRainDuringEvent.Value)
                 Vote(+1, "True", _scorecard.ChanceOfRainDuringEvent.Description, _scorecard.ChanceOfRainDuringEvent.Effect, _scorecard.ChanceOfRainDuringEvent.EffectScore, label: "rain during the race");
@@ -635,6 +658,8 @@ namespace Wax_Wizard_Class.Wax_Logic
             else if (humidity < 50)
                 Vote(-1, humidity + "%", "Low humidity (under 50%)",
                      "Dry air keeps crystals sharp and the snow behaves colder than the temperature: lean harder", 70, label: "dry air");
+            else
+                Note(humidity + "%", "Humidity", "In the normal range, so the snow behaves like the temperature says: no change", 50);
 
             // The sun is strongest 10:00–15:00. It only pushes softer when at least half of the 4-hour race falls in that window.
             if (fullSun && fullSunTemp && season == SunSeason.EarlySeason)
@@ -650,6 +675,10 @@ namespace Wax_Wizard_Class.Wax_Logic
                          : "In the 20s full sun warms the snow surface close to freezing: go softer", 75, label: "strong sun");
             else if (shaded && sky.HasSun())
                 Note(sky.Label(), _scorecard.Sky.Description, "The course is shaded, so the sun does not reach the snow", 50);
+            else if (!sky.HasSun())
+                Note(sky.Label(), "Sun", "Too cloudy for the sun to warm the snow: no change", 50);
+            else if (!fullSun || !fullSunTemp)
+                Note(sky.Label(), "Sun", "Not enough sun at this temperature to soften the snow: no change", 50);
 
             if (_scorecard.EventSizeGreaterThan500Skiers.Value && temp >= 25)
                 Vote(+1, "True", _scorecard.EventSizeGreaterThan500Skiers.Description, _scorecard.EventSizeGreaterThan500Skiers.Effect, _scorecard.EventSizeGreaterThan500Skiers.EffectScore, label: "heavy skier traffic");
