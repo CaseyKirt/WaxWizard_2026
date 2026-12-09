@@ -14,6 +14,9 @@ namespace WaxWizard.Repository
     public class ResultsCacheRepository : IResultsCache
     {
         private readonly ApplicationDbContext _context;
+
+        // Saved results JSON is cleared after this long; the location and date columns are kept
+        private static readonly TimeSpan ResultsJsonRetention = TimeSpan.FromDays(7);
  
         public ResultsCacheRepository(ApplicationDbContext context)
         {
@@ -45,8 +48,24 @@ namespace WaxWizard.Repository
 
             await _context.ResultsCache.AddAsync(_data);
             await _context.SaveChangesAsync();
-            
+
+            await ClearOldResultsJson();
+
             return true;
+        }
+
+        /// <summary>
+        /// Clears ResultsJson on cache rows older than the retention period, keeping the
+        /// location and date columns. Lookups only use rows under an hour old, so this
+        /// never changes a search result.
+        /// </summary>
+        private async Task ClearOldResultsJson()
+        {
+            DateTime cutoff = DateTime.Now - ResultsJsonRetention;   // InsertDate is saved in local time
+
+            await _context.ResultsCache
+                .Where(c => c.InsertDate < cutoff && c.ResultsJson != null)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.ResultsJson, (string?)null));
         }
 
         public async Task<string> QueryCache(WaxServiceRequest _request)
