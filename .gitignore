@@ -21,6 +21,8 @@ mono_crash.*
 
 # Build results
 [Dd]ebug/
+# ...but not the Wax Wizard debug views, which are source, not build output
+!WaxWizard/Views/Wizard/debug/
 [Dd]ebugPublic/
 [Rr]elease/
 [Rr]eleases/

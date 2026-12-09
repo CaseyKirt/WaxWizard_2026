@@ -1,0 +1,69 @@
+﻿@using WaxWizard_Service.Request;
+@model WaxServiceRequest;
+
+
+@{}
+
+<div class="page-body" style="width:750px">
+
+    <div style="align-items">
+        <a asp-controller="Debug" asp-action="PeriodLimits" asp-route-city="@Model._location.City" asp-route-state="@Model._location.State"
+       asp-route-SearchDate="@Uri.EscapeDataString((Model._location.Event?.EventDateTime ?? DateTime.Now).ToString("yyyy-MM-ddTHH:mm"))" class="btn-link" style="text-decoration:none">Period Limits</a>
+        ---------
+        <a asp-controller="Debug" asp-action="WaxRecDebug" asp-route-city="@Model._location.City" asp-route-state="@Model._location.State"
+           asp-route-SearchDate="@Uri.EscapeDataString((Model._location.Event?.EventDateTime ?? DateTime.Now).ToString("yyyy-MM-ddTHH:mm"))" class="btn-link" style="text-decoration:none">Forecast Model</a>
+
+</div>
+   
+
+ <h2>Observations</h2>
+<h4>Times in Server Local</h4>
+<h4>Event Date : @Model._location.Event?.EventDateTime</h4>
+    
+<table>
+        <tbody>
+
+@foreach (var item in Model._weather.Observation)
+{
+                <tr>
+                    <td>Period</td>
+                    <td>@item.Period</td>
+                </tr>
+                <tr>
+                    <td>Temperature</td>
+                    <td>@item.Temperature</td>
+                </tr>
+                <tr>
+                    <td>Dew Point</td>
+                    <td>@item.DewPoint</td>
+                </tr>
+                <tr>
+                    <td>Wind Direction</td>
+                    <td>@item.WindDirection</td>
+                </tr>
+                <tr>
+                    <td>Wind Speed</td>
+                    <td>@item.WindSpeed</td>
+                </tr>
+                <tr>
+                    <td>Wind Gust</td>
+                    <td>@item.WindGust</td>
+                </tr>
+                <tr>
+                    <td>Humidity</td>
+                    <td>@item.RelativeHumidity</td>
+                </tr>
+                <tr>
+                    <td>Wind Precipitation Last Hour</td>
+                    <td>@item.PrecipitationLastHour</td>
+                </tr>
+
+
+
+}
+</tbody>
+</table>
+
+
+</div>
+

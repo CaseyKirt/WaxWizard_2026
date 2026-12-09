@@ -1,0 +1,210 @@
+﻿@using WaxWizard_Service.Request;
+@model WaxServiceRequest;
+
+
+@{}
+<div class="page-body" style="width:1050px">
+    <a asp-controller="Debug" asp-action="Observations" asp-route-city="@Model._location.City" asp-route-state="@Model._location.State"
+       asp-route-SearchDate="@Uri.EscapeDataString((Model._location.Event?.EventDateTime ?? DateTime.Now).ToString("yyyy-MM-ddTHH:mm"))" class="btn-link" style="text-decoration:none">Observations</a>
+    ---------
+    <a asp-controller="Debug" asp-action="WaxRecDebug" asp-route-city="@Model._location.City" asp-route-state="@Model._location.State"
+       asp-route-SearchDate="@Uri.EscapeDataString((Model._location.Event?.EventDateTime ?? DateTime.Now).ToString("yyyy-MM-ddTHH:mm"))" class="btn-link" style="text-decoration:none">Forecast Model</a>
+
+
+
+    <h2>Wax Selection Scorecard</h2>
+    <h4>Times in Server Local</h4>
+    <h4>Event Date : @Model._location.Event?.EventDateTime</h4>
+    
+    <table>
+    <thead>
+        <tr>
+            <th></th>
+            <th>Start+</th>
+            <th>Start</th>
+            <th>Up to Start</th>
+            <th colspan="2">Event -1</th>
+    
+            <th colspan="2">Event -2</th>
+        
+            <th colspan="2">Event -3</th>
+       
+        </tr>
+            <tr>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th>Max</th>
+                <th>Min</th>
+                <th>Max</th>
+                <th>Min</th>
+                <th>Max</th>
+                <th>Min</th>
+            </tr>
+    </thead>
+<tbody>
+            <tr>
+                <td>Temperature</td>
+                
+                <td>@Model._weather.Forecast._periodLimits._afterEventStart._temperature.PeriodMax</td>
+                <td>@Model._weather.EventStart.Temperature</td>
+                <td>@Model._weather.Forecast._periodLimits._upToEventStart._temperature.EndValue</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._temperature.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._temperature.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._temperature.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._temperature.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._temperature.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._temperature.PeriodMin</td>
+
+            </tr>
+            <tr>
+                <td>Humidity</td>
+                
+                <td>@Model._weather.Forecast._periodLimits._afterEventStart._humidity.EndValue</td>
+                <td>@Model._weather.EventStart.RelativeHumidity</td>
+                <td>@Model._weather.Forecast._periodLimits._upToEventStart._humidity.EndValue</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._humidity.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._humidity.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._humidity.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._humidity.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._humidity.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._humidity.PeriodMin</td>
+            </tr>
+            <tr>
+                <td>Dew Point</td>
+                
+                <td>@Model._weather.Forecast._periodLimits._afterEventStart._dewPoint.EndValue</td>
+                <td></td>
+                <td>@Model._weather.Forecast._periodLimits._upToEventStart._dewPoint.EndValue</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._dewPoint.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._dewPoint.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._dewPoint.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._dewPoint.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._dewPoint.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._dewPoint.PeriodMin</td>
+            </tr>
+
+            <tr>
+                <td>Snow Fall Amount</td>
+                
+                <td>@Model._weather.Forecast._periodLimits._afterEventStart._snowfallamount.EndValue</td>
+                <td>@Model._weather.EventStart.SnowFallAmount</td>
+                <td>@Model._weather.Forecast._periodLimits._upToEventStart._snowfallamount.EndValue</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._snowfallamount.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._snowfallamount.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._snowfallamount.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._snowfallamount.EndValue</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._snowfallamount.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._snowfallamount.EndValue</td>
+            </tr>
+            <tr>
+                <td>Ice Accumulation</td>
+                
+                <td>@Model._weather.Forecast._periodLimits._afterEventStart._iceamount.EndValue</td>
+                <td></td>
+                <td>@Model._weather.Forecast._periodLimits._upToEventStart._iceamount.EndValue</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._iceamount.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._iceamount.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._iceamount.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._iceamount.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._iceamount.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._iceamount.PeriodMin</td>
+            </tr>
+            <tr>
+                <td>Precipitation Amount</td>
+                <td>@Model._weather.Forecast._periodLimits._afterEventStart._precipitationamount.EndValue</td>
+                <td></td>
+                <td>@Model._weather.Forecast._periodLimits._upToEventStart._precipitationamount.EndValue</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._precipitationamount.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._precipitationamount.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._precipitationamount.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._precipitationamount.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._precipitationamount.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._precipitationamount.PeriodMin</td>
+            </tr>
+            <tr>
+                <td>Precipitation Probability</td>
+                <td>@Model._weather.Forecast._periodLimits._afterEventStart._probabilityofprecipitation.EndValue</td>
+                <td></td>
+                <td>@Model._weather.Forecast._periodLimits._upToEventStart._probabilityofprecipitation.EndValue</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._probabilityofprecipitation.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._probabilityofprecipitation.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._probabilityofprecipitation.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._probabilityofprecipitation.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._probabilityofprecipitation.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._probabilityofprecipitation.PeriodMin</td>
+            </tr>
+            <tr>
+                <td>Sky Cover</td>
+                <td>@Model._weather.Forecast._periodLimits._afterEventStart._skycover.EndValue</td>
+                <td>@Model._weather.EventStart.SkyCover</td>
+                <td>@Model._weather.Forecast._periodLimits._upToEventStart._skycover.EndValue</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._skycover.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._skycover.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._skycover.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._skycover.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._skycover.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._skycover.PeriodMin</td>
+            </tr>
+            <tr>
+                <td>Wind Speed</td>
+                
+                <td>@Model._weather.Forecast._periodLimits._afterEventStart._windSpeed.EndValue</td>
+                <td>@Model._weather.EventStart.WindSpeed</td>
+                <td>@Model._weather.Forecast._periodLimits._upToEventStart._windSpeed.EndValue</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._windSpeed.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._windSpeed.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._windSpeed.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._windSpeed.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._windSpeed.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._windSpeed.PeriodMin</td>
+            </tr>
+            <tr>
+                <td>Wind Direction</td>
+                <td>@Model._weather.Forecast._periodLimits._afterEventStart._winddirection.EndValue</td>
+                <td>@Model._weather.EventStart.WindDirection</td>
+                <td>@Model._weather.Forecast._periodLimits._upToEventStart._winddirection.EndValue</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._winddirection.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._winddirection.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._winddirection.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._winddirection.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._winddirection.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._winddirection.PeriodMin</td>
+            </tr>
+            <tr>
+                <td>Wind Gust</td>
+                
+                <td>@Model._weather.Forecast._periodLimits._afterEventStart._windGust.EndValue</td>
+                <td></td>
+                <td>@Model._weather.Forecast._periodLimits._upToEventStart._windGust.EndValue</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._windGust.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._windGust.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._windGust.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._windGust.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._windGust.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._windGust.PeriodMin</td>
+            </tr>
+            <tr>
+                <td>Wind Chill</td>
+                <td>@Model._weather.Forecast._periodLimits._afterEventStart._windchill.EndValue</td>
+                <td></td>
+                <td>@Model._weather.Forecast._periodLimits._upToEventStart._windchill.EndValue</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._windchill.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day1._windchill.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._windchill.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day2._windchill.PeriodMin</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._windchill.PeriodMax</td>
+                <td>@Model._weather.Forecast._periodLimits._Day3._windchill.PeriodMin</td>
+            </tr>
+ 
+        </tbody>
+</table>
+
+
+
+
+
+
+
+</div>

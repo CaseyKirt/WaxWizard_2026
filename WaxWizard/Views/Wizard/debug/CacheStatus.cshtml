@@ -1,0 +1,43 @@
+﻿@using WaxWizard.ViewModels;
+@model IList<ResultsCacheViewModel>;
+
+
+<div class="page-body" style="width:750px">
+
+
+<h2>Cache Viewer</h2>
+
+<h2>Last 24 Hours</h2>
+
+
+<table>
+    <thead>
+        <tr>
+            <th>Insert Date</th>
+            <th>Search Date</th>
+            <th>Event ID</th>
+            <th>City</th>
+            <th>State</th>
+            <th>Zip Code</th>
+        </tr>
+    </thead>
+<tbody>
+@foreach (var item in Model)
+{
+    <tr>
+        <td>@item.InsertDate.ToShortDateString()</td>
+                    <td><h6>@item.SearchDate</h6></td>
+        <td>@item.EventID</td>
+        <td>@item.City</td>
+        <td>@item.State</td>
+        <td>@item.ZipCode</td>
+
+    </tr>
+}
+</tbody>
+</table>
+
+
+
+</div>
+

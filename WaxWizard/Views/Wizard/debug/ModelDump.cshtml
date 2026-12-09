@@ -1,0 +1,264 @@
+﻿@using WaxWizard_Service.Request;
+@model WaxServiceRequest;
+
+
+<div class="page-body" style="width:750px">
+
+    <div style="align-content">
+        <a asp-controller="Debug" asp-action="PeriodLimits" asp-route-city="@Model._location.City" asp-route-state="@Model._location.State"
+        asp-route-SearchDate="@Uri.EscapeDataString((Model._location.Event?.EventDateTime ?? DateTime.Now).ToString("yyyy-MM-ddTHH:mm"))" class="btn-link" style="text-decoration:none">Period Limits</a>
+        ---------
+        <a asp-controller="Debug" asp-action="Observations" asp-route-city="@Model._location.City" asp-route-state="@Model._location.State"
+           asp-route-SearchDate="@Uri.EscapeDataString((Model._location.Event?.EventDateTime ?? DateTime.Now).ToString("yyyy-MM-ddTHH:mm"))" class="btn-link" style="text-decoration:none">Observations</a>
+      
+    </div>
+
+    <h2>Forecast Model</h2>
+    <h4>Times in Server Local</h4>
+    <h4>Event Date : @Model._location.Event?.EventDateTime</h4>
+
+
+
+<h2>Temps</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>period</th>
+            <th>Temp F</th>
+        </tr>
+    </thead>
+<tbody>
+@foreach (var item in Model._weather.Forecast._properties._Temperature)
+{
+    <tr>
+        <td>@item.ValidTime</td>
+        <td>@item.Value</td>
+    </tr>
+}
+</tbody>
+</table>
+
+<h2>Humidity</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>period</th>
+            <th>Percentage</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model._weather.Forecast._properties._Humidity)
+        {
+            <tr>
+                <td>@item.ValidTime</td>
+                <td>@item.Value</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2>Dew Points</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>period</th>
+            <th>Temp F</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model._weather.Forecast._properties._DewPoint)
+        {
+            <tr>
+                <td>@item.ValidTime</td>
+                <td>@item.Value</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2>Ice Accumulation</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>period</th>
+            <th>Amount</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model._weather.Forecast._properties._IceAccumulation)
+        {
+            <tr>
+                <td>@item.ValidTime</td>
+                <td>@item.Value</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2>Prob of Precip</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>period</th>
+            <th>Percent</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model._weather.Forecast._properties._ProbabilityOfPrecipitation)
+        {
+            <tr>
+                <td>@item.ValidTime</td>
+                <td>@item.Value</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2>Precip Amount</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>period</th>
+            <th>Amount</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model._weather.Forecast._properties._QuantitativePrecipitation)
+        {
+            <tr>
+                <td>@item.ValidTime</td>
+                <td>@item.Value</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2>Sky Cover</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>period</th>
+            <th>Percentage</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model._weather.Forecast._properties._SkyCover)
+        {
+            <tr>
+                <td>@item.ValidTime</td>
+                <td>@item.Value</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2>Snow Amount</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>period</th>
+            <th>Amount</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model._weather.Forecast._properties._SnowFallAmount)
+        {
+            <tr>
+                <td>@item.ValidTime</td>
+                <td>@item.Value</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2>Wind Speed</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>period</th>
+            <th>MPH</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model._weather.Forecast._properties._WindSpeed)
+        {
+            <tr>
+                <td>@item.ValidTime</td>
+                <td>@item.Value</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2>Wind Directopm</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>period</th>
+            <th>Direction</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model._weather.Forecast._properties._WindDirection)
+        {
+            <tr>
+                <td>@item.ValidTime</td>
+                <td>@item.Value</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2>Wind Chill</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>period</th>
+            <th>Temp F</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model._weather.Forecast._properties._WindChill)
+        {
+            <tr>
+                <td>@item.ValidTime</td>
+                <td>@item.Value</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2>Wind Gust</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>period</th>
+            <th>MPH</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model._weather.Forecast._properties._WindGust)
+        {
+            <tr>
+                <td>@item.ValidTime</td>
+                <td>@item.Value</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+</div>
+
