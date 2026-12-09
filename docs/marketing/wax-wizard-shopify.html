@@ -17,18 +17,12 @@
   html, body { width: 1200px; height: 1200px; overflow: hidden; }
   body {
     font-family: 'WS', sans-serif; color: var(--ink);
-    background: var(--snow);
+    background: #FFFFFF;
     position: relative;
   }
 
   /* Background: snowy slope band + red diagonal */
-  .slope {
-    position: absolute; inset: 0;
-    background:
-      radial-gradient(circle at 12% 18%, #fff 0 2px, transparent 3px) 0 0/90px 90px,
-      radial-gradient(circle at 60% 70%, #fff 0 1.5px, transparent 2.5px) 0 0/70px 70px,
-      linear-gradient(160deg, #DCE6EE 0%, #F4F6F8 55%, #FFFFFF 100%);
-  }
+  .slope { position: absolute; inset: 0; background: #FFFFFF; }
   .stripe {
     position: absolute; left: -200px; top: 1190px; width: 1700px; height: 360px;
     background: var(--site-navy); transform: rotate(-12deg);
