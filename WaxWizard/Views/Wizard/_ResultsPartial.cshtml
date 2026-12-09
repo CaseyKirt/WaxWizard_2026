@@ -25,7 +25,7 @@
                 <div class="race-name-wrap">
                     <div class="race-name-box radius-14 box-shadow">
                         <h5 class="race-type-text">@Html.DisplayFor(model => model.EventTypeName) | @Html.DisplayFor(model => model.EventDiscipline)</h5>
-                        <h1 class="race-heading">@Html.DisplayFor(model => model.EventName)</h1>
+                        <h1 class="race-heading">@Html.DisplayFor(model => model.EventName)@if (Model.EventTypeName == "Custom" && !string.IsNullOrWhiteSpace(Model.EventNameSub)) {<text>, @Model.EventNameSub</text>}</h1>
                         <h2 class="race-sub-heading">@Html.DisplayFor(model => model.SkiAreaName)  @Html.DisplayFor(model => model.SkiAreaCity) @if (Model.AsOfUtc is DateTime asOf) { <time class="js-local-time" data-format="datetime" datetime="@asOf.ToString("o")">@Model.SkiAreaState</time> } else { @Html.DisplayFor(model => model.SkiAreaState) }</h2>
                     </div>
                 </div>
