@@ -64,12 +64,13 @@ namespace Wax_Wizard_Class.Wax_Logic
         // A few words for the one-line verdict, e.g. "fresh snow on top of the track".
         public string? Label { get; set; }
 
-        public Reasoning(string _value, string _description, string _effect, int _score)
+        // Parameter names match the properties so System.Text.Json can rebuild this from cached results
+        public Reasoning(string value, string description, string effect, int effectScore)
         {
-             Value = _value;
-             Description = _description;
-             Effect = _effect;
-             EffectScore = _score;
+             Value = value;
+             Description = description;
+             Effect = effect;
+             EffectScore = effectScore;
         }
  }
 
