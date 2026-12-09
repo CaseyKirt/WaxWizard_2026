@@ -110,6 +110,21 @@
   }
   .headline .l2 { color: var(--site-blue);
   }
+
+  /* Navy variant (open with ?navy): for a navy Shopify section */
+  body.navy, body.navy .slope { background: var(--site-navy); }
+  body.navy .headline { color: #FFFFFF; text-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  body.navy .headline .l2 { color: #5AA8F0; }
+  body.navy .stripe  { background: var(--site-blue); }
+  body.navy .stripe2 { background: #FFFFFF; }
+  body.navy .arrow, body.navy .arrow::after { background: #FFFFFF; }
+  body.navy .arrow::after { background: none; border-left-color: #FFFFFF; }
+  body.navy .cold { color: #9DB4CC; }
+  body.navy .warm { color: #FFFFFF; }
+  body.navy .bar.hot { outline-color: #FFFFFF; }
+  body.navy .phone { background: #0B0B0D; box-shadow: 0 40px 80px rgba(0,0,0,.55), 0 0 0 3px rgba(255,255,255,.08); }
+  body.navy .bar { box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+  body.navy .squares div:last-child { background: #5AA8F0 !important; }
 </style>
 </head>
 <body>
@@ -160,5 +175,6 @@
   <div class="arrow"></div>
   </div>
   <div class="headline">Wax for the<br><span class="l2">forecast.</span></div>
+<script>if (location.search.includes('navy')) document.body.classList.add('navy');</script>
 </body>
 </html>
