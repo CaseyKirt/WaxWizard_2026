@@ -42,6 +42,8 @@ namespace WaxWizard.Controllers
         public async Task<IActionResult> WaxRecDebug(string? City, string? State, string? SearchDate)
         {
 
+            if (string.IsNullOrEmpty(SearchDate)) return BadRequest("SearchDate is required.");
+
             waxServiceRequest = await _wizardrepository.WaxRecByCityStateDebug(City ?? "Hamel", State ?? "MN", Uri.UnescapeDataString(SearchDate));
 
             waxServiceRequest.WXDebug = false;
@@ -53,7 +55,9 @@ namespace WaxWizard.Controllers
         public async Task<IActionResult> PeriodLimits(string? City, string? State, string? SearchDate)
         {
 
-            waxServiceRequest = await _wizardrepository.WaxRecByCityStateDebug(City, State, Uri.UnescapeDataString(SearchDate));
+            if (string.IsNullOrEmpty(SearchDate)) return BadRequest("SearchDate is required.");
+
+            waxServiceRequest = await _wizardrepository.WaxRecByCityStateDebug(City ?? "Hamel", State ?? "MN", Uri.UnescapeDataString(SearchDate));
 
             return View("~/Views/Wizard/Debug/ModelLimits.cshtml", waxServiceRequest);
 
@@ -62,7 +66,9 @@ namespace WaxWizard.Controllers
         public async Task<IActionResult> Observations(string? City, string? State, string? SearchDate)
         {
 
-            waxServiceRequest = await _wizardrepository.WaxRecByCityStateDebug(City, State, Uri.UnescapeDataString(SearchDate));
+            if (string.IsNullOrEmpty(SearchDate)) return BadRequest("SearchDate is required.");
+
+            waxServiceRequest = await _wizardrepository.WaxRecByCityStateDebug(City ?? "Hamel", State ?? "MN", Uri.UnescapeDataString(SearchDate));
 
             return View("~/Views/Wizard/Debug/Observations.cshtml", waxServiceRequest);
 

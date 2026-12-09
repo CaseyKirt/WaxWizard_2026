@@ -24,7 +24,7 @@
             { return "LOCAL HOST"; }
             else
             {
-                return httpContext.Connection.RemoteIpAddress?.ToString();
+                return httpContext.Connection.RemoteIpAddress?.ToString() ?? "UNKNOWN";
             }
         }
 

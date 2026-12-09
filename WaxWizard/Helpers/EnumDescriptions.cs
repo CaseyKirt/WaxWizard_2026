@@ -12,10 +12,10 @@ namespace WaxWizard.Helpers
             return value.GetType()?
            .GetMember(value.ToString())?.First()?
            .GetCustomAttribute<DisplayAttribute>()?
-           .Name;
+           .Name ?? value.ToString();
         }
 
-        public static TAttribute GetAttribute<TAttribute>(this Enum enumValue)
+        public static TAttribute? GetAttribute<TAttribute>(this Enum enumValue)
            where TAttribute : Attribute
         {
             return enumValue.GetType()
@@ -37,7 +37,10 @@ namespace WaxWizard.Helpers
 
         public static string ToDescription(this Enum value)
         {
-            var attributes = (DescriptionAttribute[])value.GetType().GetField(value.ToString()).GetCustomAttributes(typeof(DescriptionAttribute), false);
+            var field = value.GetType().GetField(value.ToString());
+            if (field is null) return value.ToString();
+
+            var attributes = (DescriptionAttribute[])field.GetCustomAttributes(typeof(DescriptionAttribute), false);
             return attributes.Length > 0 ? attributes[0].Description : value.ToString();
         }
 

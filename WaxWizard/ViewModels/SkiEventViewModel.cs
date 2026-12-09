@@ -7,9 +7,9 @@ namespace WaxWizard.ViewModels
     {
         public int EventId { get; set; }
 
-        public string Name { get; set; }
+        public string Name { get; set; } = string.Empty;
 
-        public string SubName { get; set; }
+        public string SubName { get; set; } = string.Empty;
 
         [DataType(DataType.Date)]
         public DateOnly Date { get; set; }

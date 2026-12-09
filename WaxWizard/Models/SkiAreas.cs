@@ -22,7 +22,7 @@ namespace WaxWizard.Models
         public string? State { get; set; } = null;
 
         [DataType(DataType.PostalCode)]
-        public string Zip { get; set; }
+        public string Zip { get; set; } = string.Empty;
 
         [DataType(DataType.Url)]
         public string? Url { get; set; } =null;

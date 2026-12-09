@@ -9,48 +9,31 @@ namespace WaxWizard.Repository
 {
     public class SimulationRepository : ISimulationRespository
     {
-        public EventWaxRecResults Data4VM;         // Wax Recommendation Results
-        public WaxRecommendationViewModel _WaxRecModel = new();  // Data to pass back to UI
-        public WaxServiceRequest _request;  // Data for request
-        public ServiceEntry _waxwizardservice;
-        private ResultsToViewModelMap _vmmapper;
-        
         public async Task<WaxRecommendationViewModel> WaxRecSimulation(ScorecardManualModel _model)
         {
-            _request = new WaxServiceRequest();
-            
-            // copy the Simulation data into the model so we can pass it along
-            _request.SimulationData = _model;
+            var waxRecModel = new WaxRecommendationViewModel();  // Data to pass back to UI
 
-            // Set simulation flag so we can skip the weather look up
-            _request.GetWeatherdata = WaxServiceRequest.RetrieveWeatherData.simulation;
+            var request = new WaxServiceRequest
+            {
+                // copy the Simulation data into the model so we can pass it along
+                SimulationData = _model,
 
-            // run the _request data through the wax logic
-             await ProcessSimulationRequest();
+                // Set simulation flag so we can skip the weather look up
+                GetWeatherdata = WaxServiceRequest.RetrieveWeatherData.simulation
+            };
+
+            // run the request data through the wax logic.
+            // This is a simulation so no event, geodata or weather data required
+            var waxwizardservice = new ServiceEntry(request);
+            EventWaxRecResults results = await waxwizardservice.CreateRecomendation(request);
+
+            // Map wax recommendation to the return view model
+            new ResultsToViewModelMap().MapWaxData(results, waxRecModel);
 
             // Add scorecard data to view model output
-            _WaxRecModel.ScorecardResults = _request.SimulationResults;
+            waxRecModel.ScorecardResults = request.SimulationResults;
 
-            // View Model Data
-            return _WaxRecModel;
+            return waxRecModel;
         }
-
-        private async Task ProcessSimulationRequest()
-        {
-            // This is a simulation so no event, geodata or weather data required
-
-            // Create wax wizard service object to use
-            _waxwizardservice = new ServiceEntry(_request);
-            _vmmapper = new ResultsToViewModelMap();
-
-            // Hand off processing to Wax Wizard Service
-            Data4VM = await _waxwizardservice.CreateRecomendation(_request);
-            
-            // Map wax recommendation to the return view model                      
-            _vmmapper.MapWaxData(Data4VM, _WaxRecModel);
-
-        }
-
-
     }
 }

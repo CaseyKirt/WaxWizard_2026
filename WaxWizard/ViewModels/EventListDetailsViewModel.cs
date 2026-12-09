@@ -7,9 +7,9 @@ namespace WaxWizard.ViewModels
     {
         public int EventId { get; set; }
 
-        public string EventName { get; set; }
+        public string EventName { get; set; } = string.Empty;
 
-        public string EventSubName { get; set; }
+        public string EventSubName { get; set; } = string.Empty;
 
         public DateTime CreateDate { get; set; }
 
@@ -25,9 +25,9 @@ namespace WaxWizard.ViewModels
         [DataType(DataType.Text)]
         public string? Comments { get; set; } = "";
 
-        public string EventDisciplineName { get; set; } 
+        public string EventDisciplineName { get; set; } = string.Empty;
 
-        public string EventTypeName { get; set; }
+        public string EventTypeName { get; set; } = string.Empty;
 
         
 
