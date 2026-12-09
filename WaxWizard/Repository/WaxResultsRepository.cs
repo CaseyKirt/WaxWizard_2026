@@ -136,7 +136,12 @@ namespace WaxWizard.Repository
             // Check Cache here 
             if (await GetFromCache(_request) == true)
             {
-                // Cache Hit Returned Cached Model Data
+                // Cache Hit Returned Cached Model Data. The cache is keyed to the hour, so the
+                // saved page may be for 9:00 when 9:15 was asked: show the time actually asked for.
+                if (_request._location.Event?.EventStartTime is TimeOnly askedStart)
+                {
+                    _WaxRecModel.EventTime = askedStart.ToString("h:mm tt");
+                }
                 return _WaxRecModel;
             }
 

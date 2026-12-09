@@ -29,54 +29,74 @@
                             <h3 class="comments-heading common-heading text-black">Your Wax Recommendation</h3>
                         </div>
                         <div class="search-info body-bg radius-10">
-                           
-                            <div class="form_grup">
-                                <form asp-controller="Wizard" asp-action="CustomWaxRecommendation" method="post">
-                                    @Html.AntiForgeryToken()
+                            <form asp-controller="Wizard" asp-action="CustomWaxRecommendation" method="post" class="wizard-search">
+                                @Html.AntiForgeryToken()
 
-                                    <div style="display: flex; align-items: center; gap: 10px;">
-                                    
-                                                <input type="text" name="City" placeholder="CITY" style="width:250px" value=@ViewBag.City>
+                                <fieldset class="search-group">
+                                    <legend>1 &middot; Where</legend>
+                                    <div class="search-row">
+                                        <div class="form_grup">
+                                            <input type="text" name="City" placeholder="CITY" aria-label="City" style="width:165px" value="@ViewBag.City">
+                                        </div>
+                                        <div class="form_grup">
+                                            @Html.DropDownList("State", states, "STATE", new { @class = "form_grup", @style = "width:100px", aria_label = "State" })
+                                        </div>
+                                        <span class="search-or">OR</span>
+                                        <div class="form_grup">
+                                            <input type="text" name="ZipCode" placeholder="ZIP" aria-label="ZIP code" style="width:92px" value="@ViewBag.Zip">
+                                        </div>
+                                    </div>
+                                </fieldset>
 
-                                                @Html.DropDownList("State", states, "STATE", new { @class = "form_grup", @style = "width:100px" })
+                                <fieldset class="search-group">
+                                    <legend>2 &middot; When</legend>
+                                    <div class="search-row">
+                                        <div class="pick_date_wrap position-relative">
+                                            <div class="form_grup">
+                                                <label for="SearchDate">DATE</label>
+                                                <input type="text" id="SearchDate" name="SearchDate" class="pick_date" placeholder="MO / DAY / YR" style="width:178px" />
 
-                                                <span style="color:#fff; font-weight:700; font-style:italic; font-size:20px;">OR</span>
-                                                                       
-                                                <input type="text" name="ZipCode" placeholder="ZIP" style="width:100px" value=@ViewBag.Zip>
-
-
-                                                <div class="pick_date_wrap position-relative">
-
-                                                    <div class="form_grup">
-                                                <label for="#">DATE &nbsp; </label><input type="text" name="SearchDate" class="pick_date" placeholder="MO / DAY / YR" style="width:200px" />
-                                         
-
-                                                        <!-- calender_wrapper -->
-                                                        <div class="calender_wrapper">
-                                                            <div id="calendar-container">
-                                                                <div class="month_year_wrap d-flex align-items-center justify-content-between">
-                                                                    <span class="current_month_year" id="current-month-year"></span>
-                                                                    <span style="display: none;" class="current_month"></span>
-                                                                    <span style="display: none;" class="current_year"></span>
-                                                                </div>
-
-                                                                <div id="calendar">
-                                                                    <!-- Calendar content will be added dynamically using js -->
-                                                                </div>
-                                                            </div>
+                                                <!-- calender_wrapper -->
+                                                <div class="calender_wrapper">
+                                                    <div id="calendar-container">
+                                                        <div class="month_year_wrap d-flex align-items-center justify-content-between">
+                                                            <span class="current_month_year" id="current-month-year"></span>
+                                                            <span style="display: none;" class="current_month"></span>
+                                                            <span style="display: none;" class="current_year"></span>
                                                         </div>
-                                                 </div>
-                                             </div>
- 
-                                            <button type="submit">
-                                                <img src="~/img/search_icon.svg" alt="search_icon">
-                                            </button>
-                                      
-                                   </div>
 
-                                </form>
+                                                        <div id="calendar">
+                                                            <!-- Calendar content will be added dynamically using js -->
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="form_grup">
+                                            <label for="SearchTime">START</label>
+                                            @{
+                                                // Whole hours only: the forecast and the results cache both work by the hour
+                                                string selectedHour = (ViewBag.SearchTime as string) ?? "12:00";
+                                            }
+                                            <select id="SearchTime" name="SearchTime" class="search-hour" title="Start time">
+                                                @for (int h = 6; h <= 21; h++)
+                                                {
+                                                    string value = $"{h:00}:00";
+                                                    string text = new TimeOnly(h, 0).ToString("h tt");
+                                                    if (value == selectedHour) { <option value="@value" selected>@text</option> }
+                                                    else { <option value="@value">@text</option> }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                <button type="submit" class="search-go" aria-label="Get my wax recommendation">
+                                    <img src="~/img/search_icon.svg" alt="">
+                                </button>
+                            </form>
                         </div>
-                    </div>
                 </div>
             </div>
         </div>

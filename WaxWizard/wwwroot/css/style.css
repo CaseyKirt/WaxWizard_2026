@@ -1081,3 +1081,66 @@ textarea:focus {
   border-left: 0.6rem solid #EC1C24;
   border-radius: 0.6rem;
 }
+
+/* Search form: a "Where" box (city/state or ZIP) and a "When" box (date, optional time). */
+/* .search-info is a multi-column grid on small screens; the form takes the whole row */
+.wizard-search {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: stretch;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+}
+.wizard-search .form_grup label { padding-top: 0; }
+.search-group {
+  margin: 0;
+  min-width: 0;
+  padding: 0.4rem 1.6rem 1.6rem;
+  border: 2px solid #3a3a3a;
+  border-radius: 1rem;
+}
+.search-group legend {
+  float: none;            /* Bootstrap floats legends; keep it in the border line */
+  width: auto;
+  margin: 0;
+  padding: 0 0.8rem;
+  font-family: 'Work Sans', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #EC1C24;
+}
+.search-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.search-or {
+  align-self: center;
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 700;
+  font-style: italic;
+}
+.wizard-search select.search-hour { width: 120px; }
+.search-optional {
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: #9a9a9a;
+  text-transform: lowercase;
+}
+.wizard-search .search-go {
+  align-self: flex-end;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 991px) {
+  .wizard-search { flex-direction: column; }
+  .search-group { width: 100%; }
+  .search-group .search-row input:not([type=time]) { flex: 1 1 auto; }
+  .wizard-search .search-go { width: 100%; align-self: stretch; }
+}

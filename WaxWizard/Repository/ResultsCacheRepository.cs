@@ -28,15 +28,9 @@ namespace WaxWizard.Repository
         {
             ResultsCache _data = new ResultsCache();
 
-            if (_request._adhocsearch != string.Empty)
-            {
-                _data.SearchDate = DateTime.Parse(_request._adhocsearch.ToString()).AddHours(12);  // Map this to noon all ad-hoc is done at noon
-            }
-            else
-            {
-                // Same fallback QueryCache uses, so the cached row's key matches the lookup
-                _data.SearchDate = _request._location.Event?.EventDateTime ?? DateTime.Now;
-            }
+            // Key the row by the same hour QueryCache looks up. For ad-hoc searches MapDateTimes
+            // has already set the start to the chosen time, or noon without one.
+            _data.SearchDate = CacheKeyHour(_request._location.Event?.EventDateTime ?? DateTime.Now);
 
             _data.InsertDate = DateTime.Now;
             
@@ -53,6 +47,13 @@ namespace WaxWizard.Repository
 
             return true;
         }
+
+        /// <summary>
+        /// Cache rows are keyed to the start hour: the forecast comes in hourly blocks, so
+        /// 9:00 and 9:15 share one saved result. The page still shows the exact time asked for.
+        /// </summary>
+        private static DateTime CacheKeyHour(DateTime start) =>
+            new DateTime(start.Year, start.Month, start.Day, start.Hour, 0, 0, start.Kind);
 
         /// <summary>
         /// Clears ResultsJson on cache rows older than the retention period, keeping the
@@ -78,7 +79,7 @@ namespace WaxWizard.Repository
                 DateTime _querytime = DateTime.Now.AddHours(-1);
                 string _querycity = _request._location.City.ToUpper();
                 string _querystate = _request._location.State.ToUpper();
-                DateTime _queryeventdate = _request._location.Event?.EventDateTime ?? DateTime.Now;
+                DateTime _queryeventdate = CacheKeyHour(_request._location.Event?.EventDateTime ?? DateTime.Now);
 
                 var GeoData = await _context.ResultsCache
                 // Runs as SQL, so a null City/State just fails to match; ! only quiets the compiler

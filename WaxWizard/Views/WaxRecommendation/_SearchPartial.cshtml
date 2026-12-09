@@ -66,6 +66,20 @@
                                                         </div>
                                                  </div>
                                              </div>
+
+                                                <div class="form_grup">
+                                                    <label for="SearchTime">START &nbsp; </label>
+                                                    @{ string selectedHour = (ViewBag.SearchTime as string) ?? "12:00"; }
+                                                    <select id="SearchTime" name="SearchTime" class="search-hour" title="Start time">
+                                                        @for (int h = 6; h <= 21; h++)
+                                                        {
+                                                            string value = $"{h:00}:00";
+                                                            string text = new TimeOnly(h, 0).ToString("h tt");
+                                                            if (value == selectedHour) { <option value="@value" selected>@text</option> }
+                                                            else { <option value="@value">@text</option> }
+                                                        }
+                                                    </select>
+                                                </div>
  
                                             <button type="submit">
                                                 <img src="~/img/search_icon.svg" alt="search_icon">

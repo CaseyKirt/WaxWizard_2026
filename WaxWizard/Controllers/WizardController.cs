@@ -108,7 +108,7 @@ namespace WaxWizard.Controllers
 
         }
 
-        public async Task<IActionResult> CustomWaxRecommendation(string? City, string? State, string? SearchDate, string? ZipCode)
+        public async Task<IActionResult> CustomWaxRecommendation(string? City, string? State, string? SearchDate, string? ZipCode, string? SearchTime)
         {
             if (City == "DEBUG" && ZipCode == "55331")
             {
@@ -139,6 +139,23 @@ namespace WaxWizard.Controllers
                 ViewBag.SearchDate = SearchDate;
                 // Error return to page
                 return await ReturntoPage();
+            }
+
+            // Optional start time: fold it into the search date. Without one the Wizard uses noon.
+            if (!string.IsNullOrWhiteSpace(SearchTime))
+            {
+                if (!TimeOnly.TryParse(SearchTime, out TimeOnly startTime))
+                {
+                    ViewBag.ErrorMessage = "Please enter a valid start time, such as 10:00 AM.";
+                    ViewBag.City = City;
+                    ViewBag.State = State;
+                    ViewBag.Zip = ZipCode;
+                    return await ReturntoPage();
+                }
+
+                DateOnly searchDay = DateOnly.FromDateTime(DateTime.Parse(SearchDate));
+                SearchDate = searchDay.ToDateTime(startTime).ToString("yyyy-MM-ddTHH:mm");
+                ViewBag.SearchTime = SearchTime;
             }
 
 
