@@ -206,7 +206,7 @@ namespace WaxWizard_Service.WaxSelectionLogic
             // Populate the period start values
             if (_period.PeriodCount == 1)
             {
-                _period.PeriodStartTime = weather.ValidTime;
+                if (weather != null) _period.PeriodStartTime = weather.ValidTime;
                 _period.StartValue = _value;
                 _period.PeriodMin = _value;
             }
@@ -242,7 +242,7 @@ namespace WaxWizard_Service.WaxSelectionLogic
             { _period.PeriodMin = _value; }
  
             // Calculate the average
-            _period.PeriodAve = _period.PeriodTotalAmt.Value / _period.PeriodCount.Value;
+            _period.PeriodAve = (_period.PeriodTotalAmt ?? 0) / (_period.PeriodCount ?? 0);
 
             // Set the trend flag for period
             if (_period.StartValue < _period.EndValue)

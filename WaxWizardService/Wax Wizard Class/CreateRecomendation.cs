@@ -79,7 +79,8 @@ namespace Wax_Wizard
             _weatherservice = new WeatherForecast();
 
             // Go and populate the weather objects in the model
-            _weatherDataset = await _weatherservice.GetWeather(_request);
+            _weatherDataset = await _weatherservice.GetWeather(
+                _request ?? throw new InvalidOperationException("GetWeather called before the request was set."));
 
             // Pass the weather to the Wax Service Request Object
             _request._weather = _weatherDataset;

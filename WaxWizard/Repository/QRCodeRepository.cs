@@ -12,7 +12,6 @@ namespace WaxWizard.Repository
     public class QRCodeRepository : IQRCodeRepository
     {
         public qrOutputType outputtype;
-        private int id;
         private readonly ApplicationDbContext _context;
 
         public QRCodeRepository(ApplicationDbContext context)

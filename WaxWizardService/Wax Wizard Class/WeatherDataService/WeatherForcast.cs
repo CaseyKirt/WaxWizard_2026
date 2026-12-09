@@ -44,7 +44,8 @@ namespace Wax_Wizard_Class.WeatherDataService
 
                 await _WeatherServiceAPI.GetObservations(latitude, longitude);
 
-                _myresponse = _WeatherServiceAPI._weatherDataset;
+                _myresponse = _WeatherServiceAPI._weatherDataset
+                    ?? throw new InvalidOperationException("The weather service returned no forecast data.");
 
                 return _myresponse;
             }
